@@ -1,0 +1,42 @@
+{
+	"authority": "quovadis",
+	"documents": [
+		{
+			"title": "DigiCert Europe Time-Stamp Policy and Practice Statement",
+			"version": "3.1 (effective 2026-10-14)",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-europe-tspp-3-01.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "5af6711101d702b0a9e0aca2c6cad8eb7c72e194b798f3eb754c1077ccfe6400",
+			"size": 382651,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_digicert-europe-time-stamp-policy-and-practice-statement.pdf"
+		},
+		{
+			"title": "DigiCert Europe Time-Stamp Policy and Practice Statement (archived)",
+			"version": "3.0 (2025-11-07)",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicerteurope-tspps.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "3eb6098378cc13266ba2e0a279d58fa89513fac4ff1ac9139526ca7a9584009d",
+			"size": 371151,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_digicert-europe-time-stamp-policy-and-practice-statement-archived.pdf"
+		},
+		{
+			"title": "DigiCert Europe legal repository",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.digicert.com/legal-repository/europe",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "d61183bee2d8394cf27dfe000e20ac35f3243f6d8066432d5f987b17898c1947",
+			"size": 170592,
+			"content_type": "text/html",
+			"file": "2026-11-26_digicert-europe-legal-repository.html"
+		}
+	],
+	"failures": []
+}

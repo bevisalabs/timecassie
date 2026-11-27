@@ -1,0 +1,30 @@
+{
+	"authority": "certum",
+	"documents": [
+		{
+			"title": "Certum Polityka Urzedu Znacznika Czasu",
+			"version": "1.7",
+			"lang": "pl",
+			"url": "https://certum.pl/pl/wp-content/uploads/2025/01/Polityka-Urzedu-Znacznika-Czasu_v1.7.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "e6b62f64db69575992f9341d0a3b76962820973b16144ecfb4f94c7cf97887af",
+			"size": 536164,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_certum-polityka-urzedu-znacznika-czasu.pdf"
+		},
+		{
+			"title": "Certum Certification Practice Statement",
+			"version": "8.3",
+			"lang": "en",
+			"url": "https://www.certum.eu/en/wp-content/uploads/2026/03/Certification-Practice-Statement-of-Certum-Certification-Services_v8.3.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "5f77d4f59c7c83aea6216aa2610a8f7ddebdbd6b40700657d3b74adc9ed172ce",
+			"size": 1814048,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_certum-certification-practice-statement.pdf"
+		}
+	],
+	"failures": []
+}

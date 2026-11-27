@@ -1,0 +1,30 @@
+{
+	"authority": "belgium",
+	"documents": [
+		{
+			"title": "Algemene gebruiksvoorwaarden Time Stamping Service",
+			"version": "2019-08-30",
+			"lang": "nl",
+			"url": "https://repository.eid.belgium.be/downloads/timestamp/nl/timestamping.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "8d6c7279876dc2cf9425f88c1dd4b83d57641077cb38bf664b62dba10bcfc8b0",
+			"size": 64761,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_algemene-gebruiksvoorwaarden-time-stamping-service.pdf"
+		},
+		{
+			"title": "Conditions generales d'utilisation Time Stamping Authority",
+			"version": "2019-08-30",
+			"lang": "fr",
+			"url": "https://repository.eid.belgium.be/downloads/timestamp/fr/timestamping.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "176f2b3998d9d23979bdeba373bd424ded0b4f0701654753aa7cb0c66883a7bd",
+			"size": 66869,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_conditions-generales-d-utilisation-time-stamping-authority.pdf"
+		}
+	],
+	"failures": []
+}

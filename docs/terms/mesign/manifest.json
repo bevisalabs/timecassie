@@ -1,0 +1,30 @@
+{
+	"authority": "mesign",
+	"documents": [
+		{
+			"title": "MeSign TSA page (en)",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.mesign.com/en-us/tsa/index.html",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "c37fe50f803cfa97ee0b8f4064d0f0b6931a79b8e116a25467ac9ed090b1bbe6",
+			"size": 13841,
+			"content_type": "text/html",
+			"file": "2026-11-26_mesign-tsa-page-en.html"
+		},
+		{
+			"title": "MeSign TSA page (zh)",
+			"version": null,
+			"lang": "zh",
+			"url": "https://www.mesign.com/zh-cn/tsa/index.html",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "6a3784fd296de0a48737b8d709c4b2db46fb8dd02693d4b0b940820cad283239",
+			"size": 12904,
+			"content_type": "text/html",
+			"file": "2026-11-26_mesign-tsa-page-zh.html"
+		}
+	],
+	"failures": []
+}

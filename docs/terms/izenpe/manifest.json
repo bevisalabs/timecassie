@@ -1,0 +1,30 @@
+{
+	"authority": "izenpe",
+	"documents": [
+		{
+			"title": "Izenpe Politica de Sellado de Tiempo",
+			"version": "1.4 (2022-10-21)",
+			"lang": "es",
+			"url": "https://www.euskadi.eus/contenidos/informacion/dptsa/es_def/adjuntos/DOC_P_PC_TSA_v1.4.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "a273b9a4a0483f0431240240b698da5885ff3029530adde0b899146732bdd5ad",
+			"size": 938879,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_izenpe-politica-de-sellado-de-tiempo.pdf"
+		},
+		{
+			"title": "Izenpe Denbora-zigilatze politika",
+			"version": "1.5 (2023-10-19)",
+			"lang": "eu",
+			"url": "https://www.euskadi.eus/contenidos/informacion/dptsa/eu_def/adjuntos/DOC_P_PC_TSA_b1.5_eu.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "1f266c59f808bcd411f241aa75b7eb0c23558fe2672da2eedc2225899dec7bae",
+			"size": 659472,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_izenpe-denbora-zigilatze-politika.pdf"
+		}
+	],
+	"failures": []
+}

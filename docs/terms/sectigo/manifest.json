@@ -1,0 +1,90 @@
+{
+	"authority": "sectigo",
+	"documents": [
+		{
+			"title": "Sectigo Code Signing CP/CPS",
+			"version": "1.0.9",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/Code-Signing-Certification-Practice-Statement-1.0.9.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "7b08dfc9b45a341f56bbbf0651b8bc6b8e7bb94c2911e0cc03f68ff6583b41aa",
+			"size": 333208,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_sectigo-code-signing-cp-cps.pdf"
+		},
+		{
+			"title": "Sectigo Document Signing CP/CPS",
+			"version": "1.1.1",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/Document-Signing-Combined-CP-CPS-v1.1.1.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "10a2dea854da26bdbf6a6d5363194655863fd191004ea430f2991428688d7562",
+			"size": 320814,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_sectigo-document-signing-cp-cps.pdf"
+		},
+		{
+			"title": "Sectigo United Terms and Conditions",
+			"version": "1.1",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/backgrounds/United-Terms-and-Conditions-Online-Version-v1.1.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "5d162200c293ea2c62e19f40fa2244d2937016f2c2240969ecc75cd2e9a25b7f",
+			"size": 288576,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_sectigo-united-terms-and-conditions.pdf"
+		},
+		{
+			"title": "Sectigo website terms of use",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.sectigo.com/terms-of-use",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "151a1d692947b7b288564382fa7872c7395e809a08ddd1df1a01ab3cf445f84e",
+			"size": 506763,
+			"content_type": "text/html",
+			"file": "2026-11-26_sectigo-website-terms-of-use.html"
+		},
+		{
+			"title": "Sectigo Relying Party Agreement",
+			"version": "2.6",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/backgrounds/Sectigo-Relying-Party-Agreement-v2.6.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "9726c58c40153f510cbab695196ffa45ad09d40342e65888a0e2f357ca17932f",
+			"size": 350991,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_sectigo-relying-party-agreement.pdf"
+		},
+		{
+			"title": "Sectigo help: Comodo time stamping service expiration",
+			"version": null,
+			"lang": "en",
+			"url": "https://help.sectigostore.com/support/solutions/articles/22000266029",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "a3b969c4be63f01c37fc1c0ed7f2d9a1b932fab7b68dfc6f22f54141990e4e87",
+			"size": 46120,
+			"content_type": "text/html",
+			"file": "2026-11-26_sectigo-help-comodo-time-stamping-service-expiration.html"
+		},
+		{
+			"title": "Entrust CPS (Sectigo archive)",
+			"version": "3.28",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/EntrustPolicyArchive/Entrust_CPS_3.28.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "e01bbc2855ca244914c0bbbdafa33e96209f9c93ad33da3c254ddf61ca423179",
+			"size": 1115021,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_entrust-cps-sectigo-archive.pdf"
+		}
+	],
+	"failures": []
+}

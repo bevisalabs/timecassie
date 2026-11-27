@@ -1,0 +1,42 @@
+{
+	"authority": "sslcom",
+	"documents": [
+		{
+			"title": "SSL.com CP/CPS",
+			"version": "1.35",
+			"lang": "en",
+			"url": "https://legal.ssl.com/documents/SSLcom-CP-CPS.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "863e6cf968e79b567de70717cede638ddec81478f97b9aba92756d9c7fbad7c7",
+			"size": 695402,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_ssl-com-cp-cps.pdf"
+		},
+		{
+			"title": "SSL.com terms of use",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.ssl.com/terms-of-use/",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "adfaa7d4b38858210aeab81da0bba017d81e4d858f01586763433e45f17d5261",
+			"size": 207415,
+			"content_type": "text/html",
+			"file": "2026-11-26_ssl-com-terms-of-use.html"
+		},
+		{
+			"title": "SSL.com timestamping page",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.ssl.com/timestamping/",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "a968566b421e269e75c28ed24b89d5c328aaf340e46b862ee336658adaefed0d",
+			"size": 245262,
+			"content_type": "text/html",
+			"file": "2026-11-26_ssl-com-timestamping-page.html"
+		}
+	],
+	"failures": []
+}

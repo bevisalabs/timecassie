@@ -1,0 +1,55 @@
+import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
+import { problem } from '#lib/server/api/http.ts';
+import { getContainer } from '#lib/server/container.ts';
+
+/** Fail at start, not at the first request, if configuration, registry or key are unusable. */
+export const init: ServerInit = () => {
+	const c = getContainer();
+	c.health.start();
+	if (c.config.stampMode === 'batched') c.batches.start();
+};
+
+const SECURITY_HEADERS: Record<string, string> = {
+	'X-Content-Type-Options': 'nosniff',
+	'Referrer-Policy': 'no-referrer',
+	'X-Frame-Options': 'DENY',
+	'Cross-Origin-Opener-Policy': 'same-origin',
+	'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+};
+
+function hostOf(origin: string): string | null {
+	try {
+		return new URL(origin).host;
+	} catch {
+		return null;
+	}
+}
+
+export const handle: Handle = async ({ event, resolve }) => {
+	const isApi = event.url.pathname.startsWith('/api/');
+	const origin = event.request.headers.get('origin');
+	const allowed = getContainer().config.corsAllowOrigins;
+	// Compared by host: behind a TLS proxy the scheme seen here can differ from the browser's
+	// unless ORIGIN or PROTOCOL_HEADER is configured, and a scheme mismatch alone is no attack.
+	const crossOrigin = origin !== null && hostOf(origin) !== event.url.host;
+	const corsOk = crossOrigin && (allowed.includes('*') || allowed.includes(origin));
+
+	if (isApi && crossOrigin && !corsOk && event.request.method !== 'GET' && event.request.method !== 'HEAD') {
+		// Browsers of other sites may not spend this service's quota. Non-browser clients send no Origin.
+		return problem(403, 'cross-origin requests are not allowed');
+	}
+	if (isApi && corsOk && event.request.method === 'OPTIONS') {
+		return new Response(null, {
+			status: 204,
+			headers: { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600', Vary: 'Origin' }
+		});
+	}
+
+	const response = await resolve(event);
+	for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
+	if (isApi && corsOk) {
+		response.headers.set('Access-Control-Allow-Origin', origin);
+		response.headers.append('Vary', 'Origin');
+	}
+	return response;
+};

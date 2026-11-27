@@ -1,0 +1,30 @@
+{
+	"authority": "freetsa",
+	"documents": [
+		{
+			"title": "FreeTSA service information and usage policy",
+			"version": null,
+			"lang": "en",
+			"url": "https://freetsa.org/freetsa.html",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "7890c11764bfd43b10ffca2d1fc0ecc06389cb64b49476c15fc8e4791838e942",
+			"size": 9673,
+			"content_type": "text/html",
+			"file": "2026-11-26_freetsa-service-information-and-usage-policy.html"
+		},
+		{
+			"title": "FreeTSA index",
+			"version": null,
+			"lang": "en",
+			"url": "https://freetsa.org/index_en.php",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "95e21c446cf16634afc338f671daf7d0bc7595194ffd5e1eb41b7112cfa58c56",
+			"size": 32770,
+			"content_type": "text/html",
+			"file": "2026-11-26_freetsa-index.html"
+		}
+	],
+	"failures": []
+}

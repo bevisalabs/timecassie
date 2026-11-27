@@ -1,0 +1,42 @@
+{
+	"authority": "dfn",
+	"documents": [
+		{
+			"title": "DFN Zeitstempeldienst",
+			"version": null,
+			"lang": "de",
+			"url": "https://doku.tid.dfn.de/de:dfnpki:zeitstempeldienst",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "432e918ec7e3b9cddd8d5daf5cc505d7d61e75d985e83b46d449d4c495d5df73",
+			"size": 28551,
+			"content_type": "text/html",
+			"file": "2026-11-26_dfn-zeitstempeldienst.html"
+		},
+		{
+			"title": "DFN Zeitstempeldienst FAQ",
+			"version": null,
+			"lang": "de",
+			"url": "https://doku.tid.dfn.de/de:dfnpki:zeitstempeldienst:faq",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "3ae09570a16970a73b70ec9b49abf683dee058523bca35655a4cec2796b49d2f",
+			"size": 30590,
+			"content_type": "text/html",
+			"file": "2026-11-26_dfn-zeitstempeldienst-faq.html"
+		},
+		{
+			"title": "DFN-PKI Betriebstagung slides",
+			"version": "2026-03-17",
+			"lang": "de",
+			"url": "https://dfn.de/wp-content/uploads/2026/01/BT84_Forum_Sicherheit-DFN-PKI.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "3f5cec516841b6d51ba31953330544183059f27c3a5ec2d9c33e33a47a7cb45b",
+			"size": 383633,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_dfn-pki-betriebstagung-slides.pdf"
+		}
+	],
+	"failures": []
+}

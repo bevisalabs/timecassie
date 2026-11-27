@@ -1,0 +1,30 @@
+{
+	"authority": "gdca",
+	"documents": [
+		{
+			"title": "GDCA CP and CPS",
+			"version": "6.7",
+			"lang": "zh",
+			"url": "https://www.gdca.com.cn/export/sites/default/customer_service/.content/attachments/GDCA-CP-and-CPS-V6.7.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "9c83d30e117876b0bf789beee6127774d4cacd1fd221e0d84d645b14dd45c8a6",
+			"size": 1762216,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_gdca-cp-and-cps.pdf"
+		},
+		{
+			"title": "GDCA PDF signing guide",
+			"version": null,
+			"lang": "zh",
+			"url": "https://www.trustauth.cn/pdf-guide/23753.html",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "b29691c9854086e8a0dd83e2b2681671fa7788638049437facc41693317289c2",
+			"size": 78932,
+			"content_type": "text/html",
+			"file": "2026-11-26_gdca-pdf-signing-guide.html"
+		}
+	],
+	"failures": []
+}

@@ -1,0 +1,42 @@
+{
+	"authority": "microsoft",
+	"documents": [
+		{
+			"title": "Artifact Signing: set up signing integrations",
+			"version": null,
+			"lang": "en",
+			"url": "https://learn.microsoft.com/en-us/azure/artifact-signing/how-to-signing-integrations",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "a8c884fb0fd0ab2698f7a82e7f6ab0bc5933dade1ac2012c00da6c4ff46f29de",
+			"size": 66044,
+			"content_type": "text/html",
+			"file": "2026-11-26_artifact-signing-set-up-signing-integrations.html"
+		},
+		{
+			"title": "Artifact Signing FAQ",
+			"version": null,
+			"lang": "en",
+			"url": "https://learn.microsoft.com/en-us/azure/artifact-signing/faq",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "d1a0fffc3918c1abf2aa3685cdb63a2f08daf9b9e5e62689a55d040fdbac1561",
+			"size": 128309,
+			"content_type": "text/html",
+			"file": "2026-11-26_artifact-signing-faq.html"
+		},
+		{
+			"title": "Microsoft PKI repository",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.microsoft.com/pkiops/docs/repository.htm",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "2e1150fdf31d1304a3f5c421d4332ba89d23815ca504ee1094f54bb93ee3c4b7",
+			"size": 389529,
+			"content_type": "text/html",
+			"file": "2026-11-26_microsoft-pki-repository.html"
+		}
+	],
+	"failures": []
+}

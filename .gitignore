@@ -1,0 +1,16 @@
+node_modules/
+.svelte-kit/
+build/
+.env
+.env.*
+!.env.example
+data/
+service_key.pem
+*.pem.key
+__pycache__/
+*.pyc
+.vite/
+coverage/
+# Third-party terms documents: kept locally, not republished. Manifests are committed.
+docs/terms/*/*
+!docs/terms/*/manifest.json

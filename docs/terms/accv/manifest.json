@@ -1,0 +1,30 @@
+{
+	"authority": "accv",
+	"documents": [
+		{
+			"title": "ACCV Politica de Sellado de Tiempo",
+			"version": "3.0.1 (2024-07-02)",
+			"lang": "es",
+			"url": "https://www.accv.es/fileadmin/Archivos/Politicas_pdf/PoliticaSelladoTiempov3.0.1-ES-2024_pub.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "9aa841526ce910272a292833310f712730c12cc2682c7044ce8960a9a16d37a7",
+			"size": 613208,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_accv-politica-de-sellado-de-tiempo.pdf"
+		},
+		{
+			"title": "ACCV Sellado de tiempo service page",
+			"version": null,
+			"lang": "es",
+			"url": "https://www.accv.es/servicios/sellado-de-tiempo/",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "b096c7c7267673825cea5279a545985cf00daa800073176966d50c019d98e821",
+			"size": 92581,
+			"content_type": "text/html",
+			"file": "2026-11-26_accv-sellado-de-tiempo-service-page.html"
+		}
+	],
+	"failures": []
+}

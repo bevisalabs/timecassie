@@ -1,0 +1,184 @@
+<script lang="ts">
+	/** The authority table used on the Authorities and Stamp tabs: same columns, same details. */
+	import type { AuthorityInfo } from '#lib/core/schemas.ts';
+	import { t } from '#lib/i18n/index.svelte.ts';
+	import { algorithmText, conditionText, errorText, termsKey } from './format.ts';
+	import { app, toggle } from './state.svelte.ts';
+	import Time from './Time.svelte';
+
+	let {
+		members,
+		selectable = true,
+		mode = 'select',
+		onremove
+	}: { members: AuthorityInfo[]; selectable?: boolean; mode?: 'select' | 'remove'; onremove?: (id: string) => void } = $props();
+
+	let open = $state<string | null>(null);
+	const regionNames = $derived.by(() => {
+		try {
+			return new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' });
+		} catch {
+			return null;
+		}
+	});
+	const countryName = (code: string) => (code === 'ZZ' ? t('auth.country_unknown') : (regionNames?.of(code) ?? code));
+	const seconds = (ms: number | null) => (ms === null ? '–' : (ms / 1000).toFixed(1));
+</script>
+
+{#snippet details(a: AuthorityInfo)}
+	<tr class="detail">
+		<td></td>
+		<td colspan="7">
+			<div class="grid cols-2">
+				<div>
+					<strong>{t('auth.col.terms')}</strong>
+					<p>
+						{t('terms.mode.public')}: <span class="badge terms-{a.terms.public ?? a.terms.status}">{t(`terms.${a.terms.public ?? a.terms.status}`)}</span>
+						· {t('terms.mode.dedicated')}: <span class="badge terms-{a.terms.dedicated ?? a.terms.status}">{t(`terms.${a.terms.dedicated ?? a.terms.status}`)}</span>
+					</p>
+					{#if a.terms.conditions.length}
+						<ul>
+							{#each a.terms.conditions as c (c.code)}<li>{conditionText(c)}</li>{/each}
+						</ul>
+					{/if}
+					{#if a.terms.summary}<p class="hint">{a.terms.summary}</p>{/if}
+					{#if a.terms.contact}<p><small>{t('terms.contact')}: <span class="mono">{a.terms.contact}</span></small></p>{/if}
+					{#if a.terms.reviewed}<p><small>{t('terms.reviewed', { date: a.terms.reviewed })}</small></p>{/if}
+					{#if a.terms.sources.length}
+						<details>
+							<summary class="hint">{t('terms.sources', { count: a.terms.sources.length })}</summary>
+							<ul>
+								{#each a.terms.sources as url (url)}<li><a href={url} rel="noreferrer noopener" target="_blank" class="mono">{url}</a></li>{/each}
+							</ul>
+						</details>
+					{/if}
+				</div>
+				<div>
+					<strong>{t('auth.technical')}</strong>
+					<p class="mono">{a.url}</p>
+					{#if a.aliases.length}<p><small>{t('auth.aliases')}: <span class="mono">{a.aliases.join(', ')}</span></small></p>{/if}
+					<p><small>{t('auth.algorithm')}: <span class="mono">{algorithmText(a.algorithm)}</span></small></p>
+					{#if a.health.observed_algorithm}
+						<p>
+							<small>{t('auth.observed', { algorithm: a.health.observed_algorithm })}</small>
+							{#if a.health.algorithm_mismatch}<span class="badge terms-prohibited">{t('auth.mismatch')}</span>{/if}
+						</p>
+					{/if}
+					<p><small>{t('auth.anchor', { source: t(`anchor.${a.anchor_source}`) })}</small></p>
+					{#if a.quality_evidence}
+						<p>
+							<small>
+								{t('auth.evidence', {
+									country: countryName(a.quality_evidence.list_country),
+									provider: a.quality_evidence.provider,
+									service: a.quality_evidence.service,
+									matched: t(`auth.matched.${a.quality_evidence.matched}`),
+									checked: a.quality_evidence.checked
+								})}
+							</small>
+						</p>
+					{/if}
+					{#if a.health.checked_ms}<p><small>{t('auth.health.checked')}: <Time ms={a.health.checked_ms} /></small></p>{/if}
+					{#if a.health.state === 'down' && a.health.error}<p><small>{errorText(a.health.error)}</small></p>{/if}
+					<p class="row">
+						{#if a.availability === 'usable' || a.availability === 'time_shift'}<a class="button" href="/statistics?authorities={a.id}">{t('auth.statistics')}</a>{/if}
+						<a href="/request?authority={a.id}">{t('auth.manual_request')}</a>
+					</p>
+				</div>
+			</div>
+		</td>
+	</tr>
+{/snippet}
+
+{#snippet row(a: AuthorityInfo, selectable: boolean)}
+	<tr class:blocked={!selectable}>
+		<td>
+			{#if mode === 'remove'}
+				<button class="chip remove" type="button" aria-label={t('stamp.remove', { name: a.name })} title={t('stamp.remove', { name: a.name })} onclick={() => onremove?.(a.id)}>×</button>
+			{:else}
+				<input type="checkbox" aria-label={a.name} disabled={!selectable} checked={selectable && app.selected.includes(a.id)} onchange={(e) => toggle(a.id, e.currentTarget.checked)} />
+			{/if}
+		</td>
+		<td>
+			<button class="name" type="button" aria-expanded={open === a.id} onclick={() => (open = open === a.id ? null : a.id)}>{a.name}</button><br />
+			<span class="mono hint">{a.id}</span>
+			{#if a.in_default}<span class="badge">{t('auth.default')}</span>{/if}
+		</td>
+		<td>{a.operator}</td>
+		<td><span class="badge mono">{a.country}</span> {countryName(a.country)}<br /><small>{t(`auth.region.${a.region}`)}</small></td>
+		<td><span class="badge {a.quality}" title={t(`auth.quality.${a.quality}.long`)}>{t(`auth.quality.${a.quality}`)}</span></td>
+		<td><span class="badge terms-{termsKey(a)}" title={t(`terms.${termsKey(a)}.long`)}>{t(`terms.${termsKey(a)}`)}</span></td>
+		<td class="mono">{algorithmText(a.algorithm)}</td>
+		<td>
+			<span class="dot {a.health.state}"></span>{t(`auth.health.${a.health.state}`)}
+			{#if a.health.state === 'up'}
+				<br /><small>{t('auth.health.detail', { latency: a.health.latency_ms ?? '–', offset: seconds(a.health.clock_offset_ms), successes: a.health.successes, checks: a.health.checks })}</small>
+			{/if}
+			<button class="chip more" type="button" aria-expanded={open === a.id} aria-label={t('auth.details')} title={t('auth.details')} onclick={() => (open = open === a.id ? null : a.id)}>{open === a.id ? '−' : '+'}</button>
+		</td>
+	</tr>
+	{#if open === a.id}{@render details(a)}{/if}
+{/snippet}
+
+{#snippet table(rows: AuthorityInfo[], selectable: boolean)}
+	<div class="table-scroll">
+		<table>
+			<thead>
+				<tr>
+					<th></th>
+					<th>{t('auth.col.name')}</th>
+					<th>{t('auth.col.operator')}</th>
+					<th>{t('auth.col.location')}</th>
+					<th>{t('auth.col.quality')}</th>
+					<th>{t('auth.col.terms')}</th>
+					<th>{t('auth.col.algorithm')}</th>
+					<th>{t('auth.col.health')}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each rows as a (a.id)}{@render row(a, selectable)}{/each}
+			</tbody>
+		</table>
+	</div>
+{/snippet}
+
+{@render table(members, selectable)}
+
+<style>
+	.name {
+		all: unset;
+		font-weight: 700;
+		cursor: pointer;
+		border-radius: 4px;
+	}
+	.name:hover {
+		color: var(--signal);
+		text-decoration: underline;
+	}
+	.name:focus-visible {
+		outline: 2px solid var(--signal);
+		outline-offset: 2px;
+	}
+	tr.blocked td {
+		color: var(--muted);
+	}
+	.more {
+		padding: 1px 9px;
+		margin-left: 6px;
+	}
+	.detail td {
+		border-top: 0;
+		padding-top: 0;
+	}
+	.detail p {
+		margin: 4px 0;
+		max-width: 80ch;
+	}
+	.detail ul {
+		margin: 4px 0 8px;
+		padding-left: 18px;
+	}
+	.remove {
+		padding: 0 9px;
+	}
+</style>

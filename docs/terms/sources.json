@@ -1,0 +1,412 @@
+{
+	"quovadis": [
+		{
+			"title": "DigiCert Europe Time-Stamp Policy and Practice Statement",
+			"version": "3.1 (effective 2026-10-14)",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-europe-tspp-3-01.pdf"
+		},
+		{
+			"title": "DigiCert Europe Time-Stamp Policy and Practice Statement (archived)",
+			"version": "3.0 (2025-11-07)",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicerteurope-tspps.pdf"
+		},
+		{
+			"title": "DigiCert Europe legal repository",
+			"lang": "en",
+			"url": "https://www.digicert.com/legal-repository/europe"
+		}
+	],
+	"sectigo-qualified": [
+		{
+			"title": "Sectigo eIDAS TSA Disclosure Statement",
+			"version": "1.0.6 (effective 2026-03-18)",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/eIDAS/Sectigo-eIDAS-TSA-Disclosure-Statement-1.0.6.pdf"
+		},
+		{
+			"title": "Sectigo eIDAS TSA Policy and Practice Statement",
+			"version": "1.1.1 (effective 2024-10-25)",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/eIDAS/Sectigo_eIDAS_TSPPS_v1.1.1.pdf"
+		},
+		{
+			"title": "Sectigo ET Terms of Use",
+			"version": "1.1",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/backgrounds/ET-Terms-of-Use-v1.1.pdf"
+		},
+		{
+			"title": "Sectigo time-stamping server page",
+			"lang": "en",
+			"url": "https://sectigo.com/resource-library/time-stamping-server"
+		}
+	],
+	"accv": [
+		{
+			"title": "ACCV Politica de Sellado de Tiempo",
+			"version": "3.0.1 (2024-07-02)",
+			"lang": "es",
+			"url": "https://www.accv.es/fileadmin/Archivos/Politicas_pdf/PoliticaSelladoTiempov3.0.1-ES-2024_pub.pdf"
+		},
+		{
+			"title": "ACCV Sellado de tiempo service page",
+			"lang": "es",
+			"url": "https://www.accv.es/servicios/sellado-de-tiempo/"
+		}
+	],
+	"izenpe": [
+		{
+			"title": "Izenpe Politica de Sellado de Tiempo",
+			"version": "1.4 (2022-10-21)",
+			"lang": "es",
+			"url": "https://www.euskadi.eus/contenidos/informacion/dptsa/es_def/adjuntos/DOC_P_PC_TSA_v1.4.pdf"
+		},
+		{
+			"title": "Izenpe Denbora-zigilatze politika",
+			"version": "1.5 (2023-10-19)",
+			"lang": "eu",
+			"url": "https://www.euskadi.eus/contenidos/informacion/dptsa/eu_def/adjuntos/DOC_P_PC_TSA_b1.5_eu.pdf"
+		}
+	],
+	"belgium": [
+		{
+			"title": "Algemene gebruiksvoorwaarden Time Stamping Service",
+			"version": "2019-08-30",
+			"lang": "nl",
+			"url": "https://repository.eid.belgium.be/downloads/timestamp/nl/timestamping.pdf"
+		},
+		{
+			"title": "Conditions generales d'utilisation Time Stamping Authority",
+			"version": "2019-08-30",
+			"lang": "fr",
+			"url": "https://repository.eid.belgium.be/downloads/timestamp/fr/timestamping.pdf"
+		}
+	],
+	"portugal": [
+		{
+			"title": "POL32 Declaracao de Divulgacao de Principios da Entidade de Validacao Cronologica",
+			"version": "7.0 (2026-02)",
+			"lang": "pt",
+			"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL32.Declaracao_de_Divulgacao_de_Principios_da_Entidade_deValidacao_Cronologica_do_Cartao_de_Cidadao.pdf"
+		},
+		{
+			"title": "POL31 Declaracao de Praticas da Entidade de Validacao Cronologica",
+			"version": "6.0 (2026-02)",
+			"lang": "pt",
+			"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL31.Declaracao_de_Praticas_da_Entidade_de_Validacao_Cronologica_do_Cartao_de_Cidadao.pdf"
+		},
+		{
+			"title": "POL26 Politica de selo temporal qualificado",
+			"version": "3.0 (2026-02)",
+			"lang": "pt",
+			"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL26-Politica_de_selo_temporal_qualificado.pdf"
+		},
+		{
+			"title": "Cartao de Cidadao PKI portal",
+			"lang": "pt",
+			"url": "http://www.cartaodecidadao.pt/index.php"
+		}
+	],
+	"digicert": [
+		{
+			"title": "DigiCert RFC3161 TSA server knowledge base",
+			"version": null,
+			"lang": "en",
+			"url": "https://knowledge.digicert.com/general-information/rfc3161-compliant-time-stamp-authority-server"
+		},
+		{
+			"title": "DigiCert Master Services Agreement",
+			"version": "2025-09-01",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/Master-Services-Agreement.pdf"
+		},
+		{
+			"title": "DigiCert Online Services Acceptable Use Policy",
+			"version": "2019-03",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-online-services-acceptable-use-policy.pdf"
+		},
+		{
+			"title": "DigiCert Public Trust CP/CPS",
+			"version": "7.10",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-public-trust-cp-cps-v7-10.pdf"
+		}
+	],
+	"sectigo": [
+		{
+			"title": "Sectigo Code Signing CP/CPS",
+			"version": "1.0.9",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/Code-Signing-Certification-Practice-Statement-1.0.9.pdf"
+		},
+		{
+			"title": "Sectigo Document Signing CP/CPS",
+			"version": "1.1.1",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/Document-Signing-Combined-CP-CPS-v1.1.1.pdf"
+		},
+		{
+			"title": "Sectigo United Terms and Conditions",
+			"version": "1.1",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/backgrounds/United-Terms-and-Conditions-Online-Version-v1.1.pdf"
+		},
+		{
+			"title": "Sectigo website terms of use",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.sectigo.com/terms-of-use"
+		},
+		{
+			"title": "Sectigo Relying Party Agreement",
+			"version": "2.6",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/backgrounds/Sectigo-Relying-Party-Agreement-v2.6.pdf"
+		},
+		{
+			"title": "Sectigo help: Comodo time stamping service expiration",
+			"version": null,
+			"lang": "en",
+			"url": "https://help.sectigostore.com/support/solutions/articles/22000266029"
+		},
+		{
+			"title": "Entrust CPS (Sectigo archive)",
+			"version": "3.28",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/EntrustPolicyArchive/Entrust_CPS_3.28.pdf"
+		}
+	],
+	"globalsign": [
+		{
+			"title": "GlobalSign Timestamping Practice Statement",
+			"version": "1.1",
+			"lang": "en",
+			"url": "https://www.globalsign.com/en/repository/GlobalSign-TPS-v1.1.pdf"
+		},
+		{
+			"title": "GlobalSign Subscriber Agreement",
+			"version": "5.8",
+			"lang": "en",
+			"url": "https://www.globalsign.com/en/repository/GlobalSign_Subscriber_Agreement.pdf"
+		},
+		{
+			"title": "GlobalSign Generic CP/CPS",
+			"version": "1.1",
+			"lang": "en",
+			"url": "https://www.globalsign.com/en/repository/GlobalSign-Generic-CPCPS-v1.1.pdf"
+		},
+		{
+			"title": "GlobalSign timestamp service page",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.globalsign.com/en/timestamp-service"
+		}
+	],
+	"certum": [
+		{
+			"title": "Certum Polityka Urzedu Znacznika Czasu",
+			"version": "1.7",
+			"lang": "pl",
+			"url": "https://certum.pl/pl/wp-content/uploads/2025/01/Polityka-Urzedu-Znacznika-Czasu_v1.7.pdf"
+		},
+		{
+			"title": "Certum Certification Practice Statement",
+			"version": "8.3",
+			"lang": "en",
+			"url": "https://www.certum.eu/en/wp-content/uploads/2026/03/Certification-Practice-Statement-of-Certum-Certification-Services_v8.3.pdf"
+		}
+	],
+	"sslcom": [
+		{
+			"title": "SSL.com CP/CPS",
+			"version": "1.35",
+			"lang": "en",
+			"url": "https://legal.ssl.com/documents/SSLcom-CP-CPS.pdf"
+		},
+		{
+			"title": "SSL.com terms of use",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.ssl.com/terms-of-use/"
+		},
+		{
+			"title": "SSL.com timestamping page",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.ssl.com/timestamping/"
+		}
+	],
+	"identrust": [
+		{
+			"title": "IdenTrust Timestamping Authority Server Agreement",
+			"version": "170914.09.b",
+			"lang": "en",
+			"url": "https://www.identrust.com/sites/default/files/resources/forms_packet_identrust_timestamping_authority_server_170914.09.b_0.pdf"
+		},
+		{
+			"title": "IdenTrust timestamping authority server page",
+			"version": null,
+			"lang": "en",
+			"url": "https://identrust.com/timestamping-authority-server"
+		}
+	],
+	"microsoft": [
+		{
+			"title": "Artifact Signing: set up signing integrations",
+			"version": null,
+			"lang": "en",
+			"url": "https://learn.microsoft.com/en-us/azure/artifact-signing/how-to-signing-integrations"
+		},
+		{
+			"title": "Artifact Signing FAQ",
+			"version": null,
+			"lang": "en",
+			"url": "https://learn.microsoft.com/en-us/azure/artifact-signing/faq"
+		},
+		{
+			"title": "Microsoft PKI repository",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.microsoft.com/pkiops/docs/repository.htm"
+		}
+	],
+	"sigstore": [
+		{
+			"title": "LF Projects Hosted Project Tools Terms of Use",
+			"version": null,
+			"lang": "en",
+			"url": "https://lfprojects.org/policies/hosted-project-tools-terms-of-use/"
+		},
+		{
+			"title": "Sigstore timestamp-authority policy",
+			"version": null,
+			"lang": "en",
+			"url": "https://raw.githubusercontent.com/sigstore/timestamp-authority/main/docs/tsa-policy.md"
+		}
+	],
+	"freetsa": [
+		{
+			"title": "FreeTSA service information and usage policy",
+			"version": null,
+			"lang": "en",
+			"url": "https://freetsa.org/freetsa.html"
+		},
+		{
+			"title": "FreeTSA index",
+			"version": null,
+			"lang": "en",
+			"url": "https://freetsa.org/index_en.php"
+		}
+	],
+	"dfn": [
+		{
+			"title": "DFN Zeitstempeldienst",
+			"version": null,
+			"lang": "de",
+			"url": "https://doku.tid.dfn.de/de:dfnpki:zeitstempeldienst"
+		},
+		{
+			"title": "DFN Zeitstempeldienst FAQ",
+			"version": null,
+			"lang": "de",
+			"url": "https://doku.tid.dfn.de/de:dfnpki:zeitstempeldienst:faq"
+		},
+		{
+			"title": "DFN-PKI Betriebstagung slides",
+			"version": "2026-03-17",
+			"lang": "de",
+			"url": "https://dfn.de/wp-content/uploads/2026/01/BT84_Forum_Sicherheit-DFN-PKI.pdf"
+		}
+	],
+	"cesnet": [
+		{
+			"title": "CESNET TSA overview",
+			"version": null,
+			"lang": "en",
+			"url": "https://pki.cesnet.cz/en/tsa-overview"
+		}
+	],
+	"lex-persona": [
+		{
+			"title": "Lex Persona / Goodflag TSP repository",
+			"version": null,
+			"lang": "fr",
+			"url": "https://goodflag.com/lptsp/"
+		}
+	],
+	"apple": [
+		{
+			"title": "Apple Timestamp CPS",
+			"version": "2.0",
+			"lang": "en",
+			"url": "https://images.apple.com/certificateauthority/pdf/Apple_Timestamp_CPS_v2.0.pdf"
+		}
+	],
+	"signfiles": [
+		{
+			"title": "TSA Server product page",
+			"version": null,
+			"lang": "en",
+			"url": "https://tsaserver.com/"
+		},
+		{
+			"title": "Signfiles legal notes",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.signfiles.com/legal-notes/"
+		}
+	],
+	"mesign": [
+		{
+			"title": "MeSign TSA page (en)",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.mesign.com/en-us/tsa/index.html"
+		},
+		{
+			"title": "MeSign TSA page (zh)",
+			"version": null,
+			"lang": "zh",
+			"url": "https://www.mesign.com/zh-cn/tsa/index.html"
+		}
+	],
+	"wotrus": [
+		{
+			"title": "WoSign TSA timestamp solution page",
+			"version": null,
+			"lang": "zh",
+			"url": "https://www.wosign.com/solution/tsa-timestamp.htm"
+		},
+		{
+			"title": "WoTrus global CPS",
+			"version": "2.0",
+			"lang": "en",
+			"url": "https://download.wotrus.com/wotrus/cp-cps/webtrust/wotrus-global-cps-v2.0.pdf"
+		}
+	],
+	"gdca": [
+		{
+			"title": "GDCA CP and CPS",
+			"version": "6.7",
+			"lang": "zh",
+			"url": "https://www.gdca.com.cn/export/sites/default/customer_service/.content/attachments/GDCA-CP-and-CPS-V6.7.pdf"
+		},
+		{
+			"title": "GDCA PDF signing guide",
+			"version": null,
+			"lang": "zh",
+			"url": "https://www.trustauth.cn/pdf-guide/23753.html"
+		}
+	],
+	"georgia": [
+		{
+			"title": "Order No. 315 of the Minister of Justice of Georgia (consolidated)",
+			"version": "2025-10-02",
+			"lang": "ka",
+			"url": "https://matsne.gov.ge/ka/document/view/4240656"
+		}
+	]
+}

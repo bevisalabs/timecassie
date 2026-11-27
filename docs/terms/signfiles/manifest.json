@@ -1,0 +1,30 @@
+{
+	"authority": "signfiles",
+	"documents": [
+		{
+			"title": "TSA Server product page",
+			"version": null,
+			"lang": "en",
+			"url": "https://tsaserver.com/",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "505a6506b250f14ee46bf385c8cd6fc1527c565869da295f9341a6b365ab9cb7",
+			"size": 12667,
+			"content_type": "text/html",
+			"file": "2026-11-26_tsa-server-product-page.html"
+		},
+		{
+			"title": "Signfiles legal notes",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.signfiles.com/legal-notes/",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "d5ae51f2844acc3752a1045ceecee76b639017a5c71ff25cfce929095f7e4210",
+			"size": 11664,
+			"content_type": "text/html",
+			"file": "2026-11-26_signfiles-legal-notes.html"
+		}
+	],
+	"failures": []
+}

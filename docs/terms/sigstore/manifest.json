@@ -1,0 +1,30 @@
+{
+	"authority": "sigstore",
+	"documents": [
+		{
+			"title": "LF Projects Hosted Project Tools Terms of Use",
+			"version": null,
+			"lang": "en",
+			"url": "https://lfprojects.org/policies/hosted-project-tools-terms-of-use/",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "6b48a120cd950a7e22fbf7d4bb68285ae2751b9be1b3e2da2a5ba9529b8bd973",
+			"size": 165326,
+			"content_type": "text/html",
+			"file": "2026-11-26_lf-projects-hosted-project-tools-terms-of-use.html"
+		},
+		{
+			"title": "Sigstore timestamp-authority policy",
+			"version": null,
+			"lang": "en",
+			"url": "https://raw.githubusercontent.com/sigstore/timestamp-authority/main/docs/tsa-policy.md",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "8529ba25783d7789db0b475c42361b982f9355b3d21483c49ca1917d5eeb9909",
+			"size": 39216,
+			"content_type": "text/plain",
+			"file": "2026-11-26_sigstore-timestamp-authority-policy.txt"
+		}
+	],
+	"failures": []
+}

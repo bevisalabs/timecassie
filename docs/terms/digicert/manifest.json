@@ -1,0 +1,54 @@
+{
+	"authority": "digicert",
+	"documents": [
+		{
+			"title": "DigiCert RFC3161 TSA server knowledge base",
+			"version": null,
+			"lang": "en",
+			"url": "https://knowledge.digicert.com/general-information/rfc3161-compliant-time-stamp-authority-server",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "4852f8615bb91938ac9395e351a0bc89d0665b3744361da249a8a517660a7c6c",
+			"size": 54815,
+			"content_type": "text/html",
+			"file": "2026-11-26_digicert-rfc3161-tsa-server-knowledge-base.html"
+		},
+		{
+			"title": "DigiCert Master Services Agreement",
+			"version": "2025-09-01",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/Master-Services-Agreement.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "6e402c14662763cca8f5efaea3cbf2fcae015c52c4b8b64af7147fa4b0fc948e",
+			"size": 299290,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_digicert-master-services-agreement.pdf"
+		},
+		{
+			"title": "DigiCert Online Services Acceptable Use Policy",
+			"version": "2019-03",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-online-services-acceptable-use-policy.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "c66337a8e4dae8facc990f27c2a78fd8e81e00b9d63cfe86ac7cf07eef0a1e75",
+			"size": 123208,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_digicert-online-services-acceptable-use-policy.pdf"
+		},
+		{
+			"title": "DigiCert Public Trust CP/CPS",
+			"version": "7.10",
+			"lang": "en",
+			"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-public-trust-cp-cps-v7-10.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "222e8ff6662b4d9febbb0ed22f28ca8f749921774f9e2b1f481300f70dd6637e",
+			"size": 1589746,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_digicert-public-trust-cp-cps.pdf"
+		}
+	],
+	"failures": []
+}

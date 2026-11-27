@@ -1,0 +1,18 @@
+{
+	"authority": "lex-persona",
+	"documents": [
+		{
+			"title": "Lex Persona / Goodflag TSP repository",
+			"version": null,
+			"lang": "fr",
+			"url": "https://goodflag.com/lptsp/",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "f137f5cc650c13dab77383f84a4618ede4649d565c16779180cb03656d247bb7",
+			"size": 182244,
+			"content_type": "text/html",
+			"file": "2026-11-26_lex-persona-goodflag-tsp-repository.html"
+		}
+	],
+	"failures": []
+}

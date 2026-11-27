@@ -1,0 +1,48 @@
+{
+	"authority": "portugal",
+	"documents": [
+		{
+			"title": "POL32 Declaracao de Divulgacao de Principios da Entidade de Validacao Cronologica",
+			"version": "7.0 (2026-02)",
+			"lang": "pt",
+			"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL32.Declaracao_de_Divulgacao_de_Principios_da_Entidade_deValidacao_Cronologica_do_Cartao_de_Cidadao.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "475e9f3032dd60fdadcc868a581ec43f31f1a1cdc2c6af474aacd770b1bafe77",
+			"size": 1265320,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_pol32-declaracao-de-divulgacao-de-principios-da-entidade-de-validacao-cronologic.pdf"
+		},
+		{
+			"title": "POL31 Declaracao de Praticas da Entidade de Validacao Cronologica",
+			"version": "6.0 (2026-02)",
+			"lang": "pt",
+			"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL31.Declaracao_de_Praticas_da_Entidade_de_Validacao_Cronologica_do_Cartao_de_Cidadao.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "3943c42c4dde7bbfa35f03f73d7dec278a82c7110008d38ae11e71b60d0a24c5",
+			"size": 1638755,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_pol31-declaracao-de-praticas-da-entidade-de-validacao-cronologica.pdf"
+		},
+		{
+			"title": "POL26 Politica de selo temporal qualificado",
+			"version": "3.0 (2026-02)",
+			"lang": "pt",
+			"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL26-Politica_de_selo_temporal_qualificado.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "aa2616714b7172006ce428a74c0d36bf004cb3b69a52e1eb693a7ea071ce621e",
+			"size": 1274960,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_pol26-politica-de-selo-temporal-qualificado.pdf"
+		}
+	],
+	"failures": [
+		{
+			"url": "http://www.cartaodecidadao.pt/index.php",
+			"date": "2026-11-26",
+			"error": "<urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1085)>"
+		}
+	]
+}

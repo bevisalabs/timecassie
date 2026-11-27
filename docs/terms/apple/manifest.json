@@ -1,0 +1,18 @@
+{
+	"authority": "apple",
+	"documents": [
+		{
+			"title": "Apple Timestamp CPS",
+			"version": "2.0",
+			"lang": "en",
+			"url": "https://images.apple.com/certificateauthority/pdf/Apple_Timestamp_CPS_v2.0.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "5bd9f71947dbc2a2b2af7c89615c42c276b9c76981d250b3e4f39dc03d05af94",
+			"size": 174265,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_apple-timestamp-cps.pdf"
+		}
+	],
+	"failures": []
+}

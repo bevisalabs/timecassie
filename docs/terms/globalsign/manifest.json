@@ -1,0 +1,54 @@
+{
+	"authority": "globalsign",
+	"documents": [
+		{
+			"title": "GlobalSign Timestamping Practice Statement",
+			"version": "1.1",
+			"lang": "en",
+			"url": "https://www.globalsign.com/en/repository/GlobalSign-TPS-v1.1.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "6cc2e896fd69d8db1d3318e113c11682b527e9cbf230d66a26abaf0fb2e73e68",
+			"size": 468098,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_globalsign-timestamping-practice-statement.pdf"
+		},
+		{
+			"title": "GlobalSign Subscriber Agreement",
+			"version": "5.8",
+			"lang": "en",
+			"url": "https://www.globalsign.com/en/repository/GlobalSign_Subscriber_Agreement.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "a6a9f3a1260827febc22dba276adf2f4d318c9067b9e938b53da250255e84fdd",
+			"size": 295557,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_globalsign-subscriber-agreement.pdf"
+		},
+		{
+			"title": "GlobalSign Generic CP/CPS",
+			"version": "1.1",
+			"lang": "en",
+			"url": "https://www.globalsign.com/en/repository/GlobalSign-Generic-CPCPS-v1.1.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "eaf501ea18a4cc33e8d61740d128762661f8e10c01e4b9320c8fb12d350d22b6",
+			"size": 1994218,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_globalsign-generic-cp-cps.pdf"
+		},
+		{
+			"title": "GlobalSign timestamp service page",
+			"version": null,
+			"lang": "en",
+			"url": "https://www.globalsign.com/en/timestamp-service",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "2735303390f283e9ca3b539b6cacaa324465521ad18ac8d70bd9538b0c655996",
+			"size": 108893,
+			"content_type": "text/html",
+			"file": "2026-11-26_globalsign-timestamp-service-page.html"
+		}
+	],
+	"failures": []
+}

@@ -1,0 +1,30 @@
+{
+	"authority": "wotrus",
+	"documents": [
+		{
+			"title": "WoSign TSA timestamp solution page",
+			"version": null,
+			"lang": "zh",
+			"url": "https://www.wosign.com/solution/tsa-timestamp.htm",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "50d4e905320443b5c02c21c042bfa31902186bea3611f63d5ee3b6aceafae5e7",
+			"size": 38246,
+			"content_type": "text/html",
+			"file": "2026-11-26_wosign-tsa-timestamp-solution-page.html"
+		},
+		{
+			"title": "WoTrus global CPS",
+			"version": "2.0",
+			"lang": "en",
+			"url": "https://download.wotrus.com/wotrus/cp-cps/webtrust/wotrus-global-cps-v2.0.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "cb2a939f378bc4a6f0a25c561cc098df6cc7495f87fed81625873016c5b4dd46",
+			"size": 610969,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_wotrus-global-cps.pdf"
+		}
+	],
+	"failures": []
+}

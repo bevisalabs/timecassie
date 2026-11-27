@@ -1,0 +1,54 @@
+{
+	"authority": "sectigo-qualified",
+	"documents": [
+		{
+			"title": "Sectigo eIDAS TSA Disclosure Statement",
+			"version": "1.0.6 (effective 2026-03-18)",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/eIDAS/Sectigo-eIDAS-TSA-Disclosure-Statement-1.0.6.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "561147748991c116d3eba5cdc42f8cbfe87364670ef4bbbc74b65b964190baa7",
+			"size": 57672,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_sectigo-eidas-tsa-disclosure-statement.pdf"
+		},
+		{
+			"title": "Sectigo eIDAS TSA Policy and Practice Statement",
+			"version": "1.1.1 (effective 2024-10-25)",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/legal/eIDAS/Sectigo_eIDAS_TSPPS_v1.1.1.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "3a27e025086a20a0e89cb73034c7e162df3d0e34857254830dcbfe988df0b152",
+			"size": 643879,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_sectigo-eidas-tsa-policy-and-practice-statement.pdf"
+		},
+		{
+			"title": "Sectigo ET Terms of Use",
+			"version": "1.1",
+			"lang": "en",
+			"url": "https://www.sectigo.com/uploads/backgrounds/ET-Terms-of-Use-v1.1.pdf",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "73327b51e0c1e4a7e26fa81af46507cdf1fe85c6e55969b01cb5d1f37bbe4747",
+			"size": 534745,
+			"content_type": "application/pdf",
+			"file": "2026-11-26_sectigo-et-terms-of-use.pdf"
+		},
+		{
+			"title": "Sectigo time-stamping server page",
+			"version": null,
+			"lang": "en",
+			"url": "https://sectigo.com/resource-library/time-stamping-server",
+			"retrieved": "2026-11-26",
+			"last_seen": "2026-11-26",
+			"sha256": "4facc3d4e99ece22c3b1b97d7ab80163c0889f6402d82e3553a6416ef6010069",
+			"size": 468053,
+			"content_type": "text/html",
+			"file": "2026-11-26_sectigo-time-stamping-server-page.html"
+		}
+	],
+	"failures": []
+}
