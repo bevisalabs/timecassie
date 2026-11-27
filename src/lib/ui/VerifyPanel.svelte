@@ -162,11 +162,14 @@
 		const proven = new Map(given.map((f) => [blindedOf.get(f.hash) ?? f.hash, f.name]));
 		const matched = new Set(report.checks.filter((c) => c.code === 'document_match').map((c) => String(c.params?.hash)));
 		const named = new Map(namedInFile.map((d) => [d.hash, d.name]));
+		const fileOf = new Map(report.checks.filter((c) => c.blinding).map((c) => [c.blinding!.blinded, c.blinding!.file_hash]));
 		return report.receipt.hashes.map((leaf) => ({
 			hash: leaf.hash,
 			position: leaf.index + 1,
 			proven: matched.has(leaf.hash) ? (proven.get(leaf.hash) ?? '') : null,
-			named: named.get(leaf.hash) ?? null
+			named: named.get(leaf.hash) ?? null,
+			/** The plain SHA-256 of the visitor's file behind this hash (salted, or the same value). */
+			fileHash: matched.has(leaf.hash) ? (fileOf.get(leaf.hash) ?? leaf.hash) : null
 		}));
 	});
 	/** The hash the diagram follows: the one the visitor's file proves, else the named one, else the first. */
@@ -271,14 +274,19 @@
 			{#if unmatched && report.valid}<p><strong>{t('verify.no_file', { count: report.receipt.hashes.length })}</strong></p>{/if}
 			<ul class="hashes">
 				{#each hashRows as row (row.hash)}
+					<!-- The same two lines for every hash: the file (or a placeholder), then the stamped value. -->
 					<li class:proven={row.proven !== null} class:named={row.proven === null && row.named !== null}>
-						<span class="mono hash">{row.hash}</span>
-						<small class="where">{t('verify.hash_position', { position: row.position, size: report.receipt.tree.size })}</small>
-						{#if row.proven !== null}
-							<span class="tag ok" title={row.proven}>✓ {t('verify.hash_proven', { name: shortName(row.proven || t('verify.hash_unnamed'), 28) })}</span>
-						{:else if row.named !== null}
-							<span class="tag" title={row.named}>{t('verify.hash_named', { name: shortName(row.named, 28) })}</span>
-						{/if}
+						<dl class="pair">
+							{#if row.proven !== null && row.fileHash}
+								<dt class="file" title={row.proven}>✓ {shortName(row.proven || t('verify.hash_unnamed'), 28)}</dt>
+								<dd class="mono">{row.fileHash}</dd>
+							{:else}
+								<dt class:file-named={row.named !== null} title={row.named ?? undefined}>{row.named !== null ? shortName(row.named, 28) : t('verify.pair.file_label')}</dt>
+								<dd><span class="ph">{verifying && given.length > 0 ? t('verify.ph.computing') : row.named !== null ? t('verify.ph.add_file') : t('verify.ph.not_given')}</span></dd>
+							{/if}
+							<dt>{salt ? t('verify.pair.stamped_salted') : t('verify.pair.stamped_same')}</dt>
+							<dd><span class="mono hash">{row.hash}</span> <small class="where">{t('verify.hash_position', { position: row.position, size: report.receipt.tree.size })}</small></dd>
+						</dl>
 					</li>
 				{/each}
 			</ul>
@@ -308,7 +316,24 @@
 						</div>
 					</header>
 					<ul>
-						{#each checksOf(part) as c, i (i)}
+						{#if part === 'batch' && report.receipt}
+							<li class="root">
+								<span class="symbol" aria-hidden="true">⌂</span>
+								<div>{t('verify.batch.root', { size: report.receipt.tree.size })}<br /><span class="mono hash-line">{report.receipt.tree.root}</span></div>
+							</li>
+							<!-- Every hash of the receipt, known from the start; its check fills in when done. -->
+							{#each report.receipt.hashes as leaf (leaf.hash)}
+								{@const c = checksOf('batch').find((x) => x.params?.hash === leaf.hash)}
+								<li>
+									<span class="status-{c?.status ?? 'info'} symbol">{c ? SYMBOL[c.status] : '…'}</span>
+									<div>
+										{#if c}{text(c)}{:else}<span class="ph">{t('verify.ph.computing')}</span>{/if}
+										<br /><span class="mono hash-line">{leaf.hash}</span>
+									</div>
+								</li>
+							{/each}
+						{/if}
+						{#each part === 'batch' ? checksOf(part).filter((x) => !x.params?.hash) : checksOf(part) as c, i (i)}
 							<li>
 								<span class="status-{c.status} symbol">{SYMBOL[c.status]}</span>
 								<div>
@@ -317,6 +342,19 @@
 										<span class="hint mono">({c.authority})</span>
 									{/if}
 									{text(c)}
+									{#if c.code === 'document_not_given' && report.receipt}
+										{#each report.receipt.hashes as h (h.hash)}<br /><span class="mono hash-line">{h.hash}</span>{/each}
+									{/if}
+									{#if c.code === 'document_salted' && salt}
+										<dl class="salt">
+											<dt>{t('salt.file')}</dt>
+											<dd><span class="ph">{t('verify.ph.add_file')}</span></dd>
+											<dt>{t('salt.salt')}</dt>
+											<dd class="mono">{salt}</dd>
+											<dt>{t('salt.blinded')}</dt>
+											<dd><span class="ph">{t('verify.ph.add_file')}</span></dd>
+										</dl>
+									{/if}
 									{#if c.blinding}
 										<dl class="salt">
 											<dt>{t('salt.file')}{#if documentNames[i]} <small title={documentNames[i]}>({shortName(documentNames[i], 24)})</small>{/if}</dt>
@@ -573,6 +611,44 @@
 		border-radius: var(--radius-small);
 		border-left: 3px solid transparent;
 		color: var(--muted);
+	}
+	/* A hash that is not there (yet): same place and width as a hash, plainly marked. */
+	.ph {
+		display: inline-block;
+		min-width: min(64ch, 100%);
+		padding: 0 8px;
+		border: 1px dashed var(--line-strong);
+		border-radius: 4px;
+		font: italic 12.5px var(--mono);
+		color: var(--muted);
+		text-align: center;
+	}
+	.pair dt.file-named {
+		color: var(--signal);
+		font-weight: 600;
+	}
+	.hash-line {
+		font-size: 13px;
+		overflow-wrap: anywhere;
+	}
+	.pair {
+		flex-basis: 100%;
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 1px 12px;
+		margin: 2px 0 0;
+		font-size: 13px;
+	}
+	.pair dt {
+		color: var(--muted);
+	}
+	.pair dt.file {
+		color: var(--ok);
+		font-weight: 600;
+	}
+	.pair dd {
+		margin: 0;
+		overflow-wrap: anywhere;
 	}
 	.hashes .hash {
 		overflow-wrap: anywhere;
