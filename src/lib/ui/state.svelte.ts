@@ -10,8 +10,12 @@ export const app = $state({
 	loadError: false,
 	/** Authority ids a stamp will use. */
 	selected: [] as string[],
-	/** A receipt handed from the stamp panel to the verify panel. */
-	handover: null as ReceiptFile | null
+	/**
+	 * A receipt handed from the stamp panel to the verify panel, with the plain SHA-256 of
+	 * the stamped files (so the salt step and the match are checked at once) and the name
+	 * it was downloaded under.
+	 */
+	handover: null as { file: ReceiptFile; documents: { name: string; hash: string }[]; savedAs: string } | null
 });
 
 /** What a stamp uses until the visitor chooses: the community-run authorities. */

@@ -113,6 +113,9 @@ describe('limits', () => {
 	it('rate limits per client address and says when to retry', async () => {
 		const tight = makeWorld({ rateLimitPerMinute: 60, rateLimitBurst: 2 });
 		setContainer(tight.container);
+		// Frozen time: at 60 per minute a slow stamp (over 1 s) would otherwise refill the bucket.
+		const frozen = Date.now();
+		tight.clock.now = () => frozen + tight.clock.offset;
 		try {
 			const statuses = [];
 			for (let i = 0; i < 3; i++) statuses.push((await call(postStamp as Handler, '/api/v1/stamps', text(HASH), {}, '198.51.100.7')).status);

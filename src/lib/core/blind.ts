@@ -24,12 +24,20 @@ export interface ReceiptFile {
 	documents?: { name: string; hash: string }[];
 }
 
-export function unwrapReceiptFile(input: unknown): { receipt: unknown; salt: string | null } {
+/**
+ * The receipt, the salt and the file names a saved receipt file carries. Names are only
+ * labels (not part of the proof); malformed entries are dropped, never trusted.
+ */
+export function unwrapReceiptFile(input: unknown): { receipt: unknown; salt: string | null; documents: { name: string; hash: string }[] } {
 	if (typeof input === 'object' && input !== null && (input as ReceiptFile).timething === 1 && 'receipt' in input) {
 		const file = input as ReceiptFile;
 		const salt = file.blinding?.salt;
 		if (salt !== undefined && !/^[0-9a-f]{64}$/.test(salt)) throw new Error('invalid blinding salt');
-		return { receipt: file.receipt, salt: salt ?? null };
+		const documents = (Array.isArray(file.documents) ? file.documents : [])
+			.filter((d) => typeof d?.name === 'string' && d.name.length > 0 && d.name.length <= 1024 && typeof d?.hash === 'string' && /^[0-9a-f]{64}$/.test(d.hash))
+			.slice(0, 10_000)
+			.map((d) => ({ name: d.name, hash: d.hash }));
+		return { receipt: file.receipt, salt: salt ?? null, documents };
 	}
-	return { receipt: input, salt: null };
+	return { receipt: input, salt: null, documents: [] };
 }

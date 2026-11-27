@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { unwrapReceiptFile } from '#lib/core/blind.ts';
 	import type { Check, Part, Report } from '#lib/core/verify.ts';
-	import { accuracyText } from './format.ts';
+	import { accuracyText, shortName } from './format.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import Code from './Code.svelte';
 	import FileField from './FileField.svelte';
@@ -13,8 +13,20 @@
 	let salt = $state<string | null>(null);
 	let receiptName = $state('');
 	let documentFiles = $state<File[]>([]);
+	/** File names the receipt file records for its (blinded) hashes: labels, not proof. */
+	let namedInFile = $state<{ name: string; hash: string }[]>([]);
+	/** Hashes of this verification's files, by the hash as it stands in the receipt. */
+	let given = $state<{ name: string; hash: string }[]>([]);
+	/** Files stamped a moment ago on the Stamp page, already hashed there. */
+	let handedDocuments = $state<{ name: string; hash: string }[]>([]);
+	const documentNames = $derived([...handedDocuments.map((d) => d.name || d.hash.slice(0, 12) + '…'), ...documentFiles.map((f) => f.name)]);
 	let quorum = $state<number | null>(null);
-	let online = $state(false);
+	// Network checks, each separately; on by default (the page's CSP allows exactly these hosts).
+	let checkBeacon = $state(true);
+	let checkAnchor = $state(true);
+	/** The part being checked right now; null when nothing runs. */
+	let running = $state<Part | null>(null);
+	let verifying = $state(false);
 	let pin = $state(true);
 	let busy = $state(false);
 	let error = $state('');
@@ -29,11 +41,13 @@
 		const handed = app.handover;
 		if (!handed) return;
 		app.handover = null;
-		const unwrapped = unwrapReceiptFile(handed);
+		const unwrapped = unwrapReceiptFile(handed.file);
 		receiptInput = unwrapped.receipt;
 		salt = unwrapped.salt;
-		receiptName = 'receipt.json';
-		void run();
+		namedInFile = unwrapped.documents;
+		receiptName = handed.savedAs;
+		handedDocuments = handed.documents;
+		void run().then(() => (message = t('verify.handed', { name: shortName(handed.savedAs, 40) })));
 	});
 
 	async function loadReceipt(file: File | undefined) {
@@ -44,11 +58,23 @@
 			const unwrapped = unwrapReceiptFile(JSON.parse(await file.text()));
 			receiptInput = unwrapped.receipt;
 			salt = unwrapped.salt;
+			namedInFile = unwrapped.documents;
 			receiptName = file.name;
+			handedDocuments = [];
 		} catch {
 			receiptInput = null;
 			error = t('verify.error.json');
+			return;
 		}
+		// Loading a receipt is the request to check it.
+		void run();
+	}
+
+	/** Choosing the stamped files re-checks a loaded receipt with them. */
+	function loadDocuments(chosen: File[]) {
+		documentFiles = chosen;
+		handedDocuments = [];
+		if (receiptInput !== null) void run();
 	}
 
 	/**
@@ -62,26 +88,42 @@
 		return { trust: trustListOf(document), sources: verifierSourcesOf(document) };
 	}
 
+	/** A run asked for while one is going: the current one finishes, then one more runs with the new input. */
+	let again = false;
 	async function run() {
+		if (verifying) return void (again = true);
 		error = message = '';
 		if (receiptInput === null) return void (error = t('verify.error.receipt'));
-		busy = true;
+		busy = verifying = true;
+		report = null;
 		try {
 			const { verifyReceipt } = await import('#lib/core/verify.ts');
-			const documentHashes = await Promise.all(documentFiles.map((f) => hashFile(f)));
+			const files = [...handedDocuments.map((d) => ({ name: d.name, hash: d.hash })), ...(await Promise.all(documentFiles.map(async (f) => ({ name: f.name, hash: await hashFile(f) }))))];
+			const documentHashes = files.map((f) => f.hash);
+			given = files;
 			report = await verifyReceipt($state.snapshot(receiptInput), {
 				...(await trustOptions()),
 				quorum: quorum ?? undefined,
 				documentHashes,
 				salt: salt ?? undefined,
 				serviceKey: pin ? app.service?.public_key : undefined,
-				online: online ? { fetch: (url, init) => fetch(url, init) } : undefined
+				online: checkBeacon || checkAnchor ? { fetch: (url, init) => fetch(url, init), beacon: checkBeacon, anchor: checkAnchor } : undefined,
+				// Every result shows as soon as it is known; `running` marks the part being checked.
+				onProgress: (partial, part) => {
+					report = partial;
+					running = part;
+				}
 			});
 		} catch (e) {
 			report = null;
 			error = (e as Error).message;
 		} finally {
-			busy = false;
+			busy = verifying = false;
+			running = null;
+			if (again) {
+				again = false;
+				void run();
+			}
 		}
 	}
 
@@ -105,8 +147,31 @@
 		}
 	}
 
+	/**
+	 * Each hash of the receipt and what ties it to the visitor: `proven` when a given file
+	 * (salted with the receipt file's salt) produced it, `named` when the receipt file only
+	 * names the file it came from.
+	 */
+	const hashRows = $derived.by(() => {
+		if (!report?.receipt) return [];
+		const blindedOf = new Map(report.checks.filter((c) => c.blinding).map((c) => [c.blinding!.file_hash, c.blinding!.blinded]));
+		const proven = new Map(given.map((f) => [blindedOf.get(f.hash) ?? f.hash, f.name]));
+		const matched = new Set(report.checks.filter((c) => c.code === 'document_match').map((c) => String(c.params?.hash)));
+		const named = new Map(namedInFile.map((d) => [d.hash, d.name]));
+		return report.receipt.hashes.map((leaf) => ({
+			hash: leaf.hash,
+			position: leaf.index + 1,
+			proven: matched.has(leaf.hash) ? (proven.get(leaf.hash) ?? '') : null,
+			named: named.get(leaf.hash) ?? null
+		}));
+	});
 	const checksOf = (part: Part): Check[] => report?.checks.filter((c) => c.part === part) ?? [];
-	const partStatus = (part: Part) => (checksOf(part).some((c) => c.status === 'fail') ? 'fail' : checksOf(part).some((c) => c.status === 'ok') ? 'ok' : 'info');
+	/** ok / fail / info when done; running while checked; waiting until its turn. */
+	const partStatus = (part: Part) => {
+		if (verifying && running === part) return 'running';
+		if (verifying && (running === null || PARTS.indexOf(part) > PARTS.indexOf(running))) return 'waiting';
+		return checksOf(part).some((c) => c.status === 'fail') ? 'fail' : checksOf(part).some((c) => c.status === 'ok') ? 'ok' : 'info';
+	};
 	const text = (c: Check) => t(`check.${c.code}`, { ...c.params, ...(c.params?.reason ? { reason: t(`token.reason.${c.params.reason}`) } : {}) });
 	const commands = $derived(report?.receipt ? manualCommands(report.receipt, location.origin) : null);
 </script>
@@ -118,7 +183,8 @@
 	</div>
 	<div class="field">
 		<span class="label">{t('verify.document')}</span>
-		<FileField id="document" label={t('file.choose')} multiple onfiles={(f) => (documentFiles = f)} />
+		<FileField id="document" label={t('file.choose')} multiple onfiles={loadDocuments} />
+		{#if handedDocuments.length}<small title={documentNames.join('\n')}>{t('verify.handed_files', { names: handedDocuments.map((d) => shortName(d.name || d.hash.slice(0, 12) + '…')).join(', ') })}</small>{/if}
 	</div>
 	<div class="field row">
 		<label for="vquorum" style="margin: 0">{t('verify.quorum')}</label>
@@ -127,8 +193,12 @@
 	</div>
 	<div class="field">
 		<label class="inline" style="margin-bottom: 10px">
-			<input type="checkbox" bind:checked={online} />
-			<span>{t('verify.online')}<br /><small>{t('verify.online_hint')}</small></span>
+			<input type="checkbox" bind:checked={checkBeacon} />
+			<span>{t('verify.online_beacon')}<br /><small>{t('verify.online_beacon_hint')}</small></span>
+		</label>
+		<label class="inline" style="margin-bottom: 10px">
+			<input type="checkbox" bind:checked={checkAnchor} />
+			<span>{t('verify.online_anchor')}<br /><small>{t('verify.online_anchor_hint')}</small></span>
 		</label>
 		<label class="inline"><input type="checkbox" bind:checked={pin} /><span>{t('verify.pin')}</span></label>
 	</div>
@@ -141,11 +211,28 @@
 </div>
 
 {#if report}
-	<div class="verdict note {report.valid ? 'ok' : 'bad'}" aria-live="polite">
-		<strong class={report.valid ? 'status-ok' : 'status-fail'}>{report.valid ? `✓ ${t('verify.valid')}` : `✕ ${t('verify.invalid')}`}</strong>
+	<div class="verdict note {verifying ? '' : report.valid ? 'ok' : 'bad'}" aria-live="polite" aria-busy={verifying}>
+		{#if verifying}
+			<strong class="checking"><span class="spinner" aria-hidden="true"></span>{t('verify.checking', { part: running ? t(`part.${running}`) : '…' })}</strong>
+		{:else}
+			<strong class={report.valid ? 'status-ok' : 'status-fail'}>{report.valid ? `✓ ${t('verify.valid')}` : `✕ ${t('verify.invalid')}`}</strong>
+		{/if}
 		{#if report.window && report.receipt}
 			<p>{t('verify.summary', { count: report.receipt.hashes.length })}</p>
-			{#if salt}<p>{t(documentFiles.length ? 'verify.salted' : 'verify.salted_no_file')}</p>{/if}
+			<ul class="hashes">
+				{#each hashRows as row (row.hash)}
+					<li class:proven={row.proven !== null} class:named={row.proven === null && row.named !== null}>
+						<span class="mono hash">{row.hash}</span>
+						<small class="where">{t('verify.hash_position', { position: row.position, size: report.receipt.tree.size })}</small>
+						{#if row.proven !== null}
+							<span class="tag ok" title={row.proven}>✓ {t('verify.hash_proven', { name: shortName(row.proven || t('verify.hash_unnamed'), 28) })}</span>
+						{:else if row.named !== null}
+							<span class="tag" title={row.named}>{t('verify.hash_named', { name: shortName(row.named, 28) })}</span>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+			{#if salt}<p>{t(documentNames.length ? 'verify.salted' : 'verify.salted_no_file')}</p>{/if}
 			<div class="grid cols-2">
 				<div><small>{t('result.not_before')}</small><br /><Time ms={report.window.not_before_ms} large /></div>
 				<div><small>{t('result.not_after')}</small><br /><Time ms={report.window.not_after_ms} large /></div>
@@ -166,6 +253,7 @@
 						<span class="step">{index + 1}</span>
 						<div>
 							<strong>{t(`part.${part}`)}</strong>
+							{#if partStatus(part) === 'running'}<span class="state running"><span class="spinner" aria-hidden="true"></span>{t('verify.part_running')}</span>{:else if partStatus(part) === 'waiting'}<span class="state">{t('verify.part_waiting')}</span>{/if}
 							<p class="hint">{t(`part.${part}.attests`)}</p>
 						</div>
 					</header>
@@ -181,7 +269,7 @@
 									{text(c)}
 									{#if c.blinding}
 										<dl class="salt">
-											<dt>{t('salt.file')}{#if documentFiles[i]} <small>({documentFiles[i].name})</small>{/if}</dt>
+											<dt>{t('salt.file')}{#if documentNames[i]} <small title={documentNames[i]}>({shortName(documentNames[i], 24)})</small>{/if}</dt>
 											<dd class="mono">{c.blinding.file_hash}</dd>
 											<dt>{t('salt.salt')}</dt>
 											<dd class="mono">{c.blinding.salt}</dd>
@@ -272,6 +360,48 @@
 	.part.fail {
 		border-left-color: var(--bad);
 	}
+	.part.running {
+		border-left-color: var(--signal);
+	}
+	.part.waiting {
+		opacity: 0.55;
+	}
+	.state {
+		margin-left: 10px;
+		font-size: 13px;
+		color: var(--muted);
+	}
+	.state.running {
+		color: var(--signal);
+	}
+	.checking {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.spinner {
+		display: inline-block;
+		width: 0.9em;
+		height: 0.9em;
+		margin-right: 6px;
+		vertical-align: -0.1em;
+		border: 2px solid currentColor;
+		border-right-color: transparent;
+		border-radius: 50%;
+		animation: spin 0.8s linear infinite;
+	}
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.spinner {
+			animation: none;
+			border-right-color: currentColor;
+			opacity: 0.6;
+		}
+	}
 	.part header {
 		display: flex;
 		gap: 14px;
@@ -334,11 +464,60 @@
 		display: block;
 		margin-bottom: 6px;
 	}
+	.hashes {
+		list-style: none;
+		margin: 4px 0 14px;
+		padding: 0;
+		display: grid;
+		gap: 4px;
+	}
+	.hashes li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 2px 12px;
+		padding: 4px 8px;
+		border-radius: var(--radius-small);
+		border-left: 3px solid transparent;
+		color: var(--muted);
+	}
+	.hashes .hash {
+		overflow-wrap: anywhere;
+		font-size: 13px;
+	}
+	.hashes .where {
+		font-size: 12px;
+	}
+	.hashes li.proven {
+		color: var(--ink);
+		border-left-color: var(--ok);
+		background: color-mix(in srgb, var(--ok) 12%, transparent);
+	}
+	.hashes li.proven .hash {
+		font-weight: 600;
+	}
+	.hashes li.named {
+		color: var(--ink);
+		border-left-color: var(--signal);
+		background: color-mix(in srgb, var(--signal) 8%, transparent);
+	}
+	.tag {
+		font-size: 12.5px;
+		font-weight: 600;
+		color: var(--signal);
+	}
+	.tag.ok {
+		color: var(--ok);
+	}
 	.salt {
 		display: grid;
 		grid-template-columns: max-content 1fr;
 		gap: 2px 12px;
 		margin: 6px 0 2px;
+	}
+	.salt dt {
+		max-width: 16em;
+		overflow-wrap: anywhere;
 	}
 	.salt dd {
 		margin: 0;

@@ -222,6 +222,21 @@ describe('optional evidence', () => {
 		expect(codes(offline, 'info')).toContain('beacon_unchecked');
 		const online = await verifyReceipt(receipt, { ...verifier(), online: { fetch: w.onlineFetch } });
 		expect(codes(online, 'ok')).toContain('beacon_online_ok');
+		// Each network check separately: beacon off, anchor on leaves the beacon unchecked.
+		const noBeacon = await verifyReceipt(receipt, { ...verifier(), online: { fetch: w.onlineFetch, beacon: false, anchor: true } });
+		expect(codes(noBeacon, 'info')).toContain('beacon_unchecked');
+		// Progress: every part is announced in order, results arrive before the end, then null.
+		const seen: (string | null)[] = [];
+		let firstChecks = -1;
+		await verifyReceipt(receipt, {
+			...verifier(),
+			onProgress: (partial, part) => {
+				if (seen.at(-1) !== part) seen.push(part);
+				if (firstChecks < 0) firstChecks = partial.checks.length;
+			}
+		});
+		expect(seen).toEqual(['document', 'batch', 'service', 'lower', 'upper', 'window', 'beacon', 'anchor', null]);
+		expect(firstChecks).toBeGreaterThan(0);
 
 		// The beacon value is part of what the authorities stamped: changing it breaks the lower edge.
 		const other = clone(receipt);

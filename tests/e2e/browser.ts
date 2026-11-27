@@ -9,7 +9,7 @@
  * built-in WebSocket, so no browser automation package is required.
  */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -55,6 +55,10 @@ try {
 		writeFileSync(join(shots, name), Buffer.from(data, 'base64'));
 	};
 
+	// Downloads land in a throw-away folder, so the test can see the saved receipt.
+	const downloads = mkdtempSync(join(tmpdir(), 'timething-e2e-'));
+	await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
+	await send('DOM.enable');
 	await send('Runtime.enable');
 	await send('Log.enable');
 	await send('Page.enable');
@@ -81,22 +85,63 @@ try {
 	await js(`(() => { for (const id of ['sslcom', 'georgia']) [...document.querySelectorAll('#authorities tbody tr')].find((r) => r.textContent.includes(id))?.querySelector('input').click(); })()`);
 	check('ticking single boxes builds the selection', (await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`)) === 'Georgian Public Service Development Agency TSA|SSL.com Timestamping Unit', await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`));
 	check('every file picker is the styled one', (await js(`document.querySelectorAll('input[type=file]:not(.native)').length`)) === 0);
+	// A quorum the selection cannot reach is explained, and Stamp is disabled until fixed.
+	await js(`(() => { const q = document.querySelector('#quorum'); q.value = '5'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+	check('an impossible quorum says why', await until(`/needs 5 independent operators; your selection has 2/.test(document.querySelector('.quorum-why')?.innerText ?? '') && document.querySelector('.actionbar button.primary').disabled`, 3000));
+	await js(`(() => { const q = document.querySelector('#quorum'); q.value = '2'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+	check('a reachable quorum enables Stamp again', await until(`!document.querySelector('.quorum-why') && !document.querySelector('.actionbar button.primary').disabled`, 3000));
 	const hash = 'c0ffee'.padEnd(64, 'a');
 	await js(`(() => { const i = document.querySelector('#hash'); i.value = '${hash}'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('form button.primary').click(); })()`);
-	check('stamp returns a receipt', await until(`!!document.querySelector('.result')`));
-	const result = await js(`document.querySelector('.result')?.innerText ?? document.querySelector('[role=alert]')?.innerText`);
-	check('receipt shows both edges in UTC and local time', /Not before[\s\S]*UTC[\s\S]*your time[\s\S]*Not after[\s\S]*UTC/.test(result ?? ''), (result ?? '').slice(0, 80));
-	await shot('1-stamped.png');
-
-	// Verify tab via the hand-over button
-	await js(`[...document.querySelectorAll('.result button')].find((b) => b.textContent.includes('Verify'))?.click()`);
-	check('in-browser verification finishes', await until(`location.pathname === '/verify' && !!document.querySelector('.verdict')`, 60_000));
+	check('the receipt opens verified on the Verify tab', await until(`location.pathname === '/verify' && !!document.querySelector('.verdict')`, 60_000));
+	check('the Verify tab says where the receipt was saved', await until(`/Receipt saved as receipt-[^ ]+\.json/.test(document.body.innerText)`, 10_000));
+	const saved = readdirSync(downloads).filter((f) => /^receipt-.+\.json$/.test(f));
+	const savedFile = saved.length ? JSON.parse(readFileSync(join(downloads, saved[0]), 'utf8')) : null;
+	check('the receipt file was downloaded, with its salt', savedFile?.timething === 1 && /^[0-9a-f]{64}$/.test(savedFile?.blinding?.salt ?? ''), saved.join(', '));
 	const verdict = (await js(`document.querySelector('.verdict')?.innerText`)) ?? '';
+	check('the stamped hash went through the salt step', (await js(`document.querySelectorAll('dl.salt').length`)) === 1);
+	check('the first card lists the hash, highlighted as yours', (await js(`(() => { const li = document.querySelector('.verdict .hashes li.proven'); return li ? /^[0-9a-f]{64}$/.test(li.querySelector('.hash').textContent) : false; })()`)) === true);
+	check('both network checks are on by default', (await js(`[...document.querySelectorAll('input[type=checkbox]')].filter((c) => /drand|Bitcoin anchor/.test(c.closest('label')?.innerText ?? '')).map((c) => c.checked).join()`)) === 'true,true');
 	check('verdict is Valid', /Valid/.test(verdict) && !/Not valid/.test(verdict), verdict.split('\n')[0]);
 	check('all eight parts are explained', (await js(`document.querySelectorAll('.part').length`)) === 8);
 	check('no part failed', (await js(`document.querySelectorAll('.part.fail').length`)) === 0);
 	check('a salted receipt says so in the overview', /Salted/.test(verdict), verdict.split('\n').slice(0, 3).join(' / '));
 	await shot('2-verified.png');
+	// Results show while the rest is still being checked.
+	await js(`[...document.querySelectorAll('button.primary')].find((b) => b.textContent.trim() === 'Verify').click()`);
+	check('parts show their state while checking', await until(`!!document.querySelector('.part.running') || /Checking/.test(document.querySelector('.verdict')?.innerText ?? '')`, 10_000));
+	check('verification completes again', await until(`!document.querySelector('.part.running, .part.waiting') && /Valid/.test(document.querySelector('.verdict')?.innerText ?? '')`, 60_000));
+
+	// A very long file name is shortened in the middle next to the hashes; the full name stays in the title.
+	const longName = 'quarterly-financial-statement-of-the-holding-and-all-subsidiaries-final-signed-version-2026.pdf';
+	writeFileSync(join(downloads, longName), 'long name test ' + Date.now());
+	await go('/', `document.querySelectorAll('#authorities tbody tr').length >= 10`);
+	const { root } = await send('DOM.getDocument');
+	const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: 'input[type=file]' });
+	await send('DOM.setFileInputFiles', { nodeId, files: [join(downloads, longName)] });
+	await until(`/^[0-9a-f]{64}$/.test(document.querySelector('#hash').value)`, 10_000);
+	await js(`document.querySelector('.actionbar button.primary').click()`);
+	check('long file: verified on the Verify tab', await until(`location.pathname === '/verify' && /Valid/.test(document.querySelector('.verdict')?.innerText ?? '') && !document.querySelector('.part.running')`, 60_000));
+	const shown = await js(`(() => { const s = document.querySelector('dl.salt dt small'); return s ? [s.textContent, s.title] : null; })()`);
+	check('long file name is shortened next to the hashes', !!shown && shown[0].length <= 28 && shown[0].includes('…') && shown[0].endsWith('.pdf)') && shown[1] === longName, shown?.[0]);
+	await shot('8-long-name.png');
+
+	// Loading files starts the check: no button press.
+	const receiptFile = readdirSync(downloads).find((f) => f.startsWith('receipt-quarterly'));
+	// Wait for the running app (the service key is loaded in the browser), not just the server-rendered field.
+	await go('/verify', `!!document.querySelector('#receipt') && /Service key/.test(document.querySelector('footer')?.innerText ?? '')`);
+	const setFile = async (selector: string, path: string) => {
+		const { root: r } = await send('DOM.getDocument');
+		const { nodeId: n } = await send('DOM.querySelector', { nodeId: r.nodeId, selector });
+		await send('DOM.setFileInputFiles', { nodeId: n, files: [path] });
+	};
+	await setFile('#receipt', join(downloads, receiptFile ?? 'missing.json'));
+	check('a loaded receipt is checked at once', await until(`/Valid/.test(document.querySelector('.verdict')?.innerText ?? '') && !document.querySelector('.part.running')`, 60_000), receiptFile);
+	check('without the file, the salt step waits for it', /add the file/i.test(await js(`document.querySelector('.verdict').innerText`)));
+	check('without the file, the hash is marked as named in the receipt file', /quarterly-fin.*named in your receipt file/.test((await js(`document.querySelector('.verdict .hashes li.named')?.innerText`)) ?? ''), await js(`document.querySelector('.verdict .hashes')?.innerText`));
+	await setFile('#document', join(downloads, longName));
+	check('choosing the stamped file re-checks with the salt step', await until(`document.querySelectorAll('dl.salt').length === 1 && /Valid/.test(document.querySelector('.verdict')?.innerText ?? '')`, 60_000));
+	check('with the file, the hash is proven yours', /your file quarterly-fin/.test((await js(`document.querySelector('.verdict .hashes li.proven')?.innerText`)) ?? ''), await js(`document.querySelector('.verdict .hashes')?.innerText`));
+	await shot('9-hash-list.png');
 
 	// Manual request page
 	check('request page shows commands for a usable authority', await go('/request?authority=sslcom', `/openssl ts -query/.test(document.body.innerText) && /ts\.ssl\.com/.test(document.body.innerText)`));

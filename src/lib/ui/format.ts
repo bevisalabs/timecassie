@@ -29,3 +29,14 @@ export function errorText(code: string | null): string {
 	if (code.startsWith('token_')) return t('probe.error.token', { reason: t(`token.reason.${code.slice(6)}`) });
 	return t(`probe.error.${code}`);
 }
+
+/**
+ * A file name shortened in the middle, keeping its start and its end (with the extension):
+ * the user knows the file, and the receipt keeps the full name. Full name for `title`.
+ */
+export function shortName(name: string, max = 32): string {
+	const chars = [...name];
+	if (chars.length <= max) return name;
+	const tail = Math.min(12, Math.floor(max / 3));
+	return `${chars.slice(0, max - tail - 1).join('')}…${chars.slice(-tail).join('')}`;
+}

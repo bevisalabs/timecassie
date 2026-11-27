@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { blindHash, type ReceiptFile } from '#lib/core/blind.ts';
-	import type { Receipt, TokenEntry } from '#lib/core/schemas.ts';
+	import type { Receipt } from '#lib/core/schemas.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { goto } from '$app/navigation';
 	import AuthorityTable from './AuthorityTable.svelte';
@@ -29,6 +29,9 @@
 	let now = $state(Date.now());
 
 	const operators = $derived(operatorsIn(app.selected));
+	/** Independent operators among all usable authorities: the highest quorum this server can reach. */
+	const allOperators = $derived(operatorsIn(app.authorities.filter((a) => a.availability === 'usable').map((a) => a.id)));
+	const quorumTooHigh = $derived(app.loaded && Number.isInteger(quorum) && quorum > operators);
 	async function take(chosen: File[]) {
 		hashing = true;
 		try {
@@ -92,6 +95,11 @@
 			else throw new Error(body.detail ?? body.title ?? String(response.status));
 			salt = newSalt;
 			documents = chosen.filter((d) => d.name).map((d, i) => ({ name: d.name, hash: submitted[i] }));
+			// Keep it, check it: save the receipt file at once, then show its verification.
+			const savedAs = name();
+			download(savedAs, receiptFile());
+			app.handover = { file: receiptFile(), documents: chosen.map((d) => ({ name: d.name, hash: d.hash })), savedAs };
+			void goto('/verify');
 		} catch (e) {
 			receipt = null;
 			error = t('stamp.error.failed', { detail: (e as Error).message });
@@ -102,15 +110,6 @@
 
 	const receiptFile = (): ReceiptFile => ({ timething: 1, receipt, ...(salt ? { blinding: { salt } } : {}), ...(documents.length ? { documents } : {}) });
 	const name = () => `receipt-${(files.length === 1 ? files[0].name : receipt!.hashes[0].hash.slice(0, 12)).replace(/[^\w.-]+/g, '_')}.json`;
-	function handOver() {
-		app.handover = receiptFile();
-		void goto('/verify');
-	}
-	/** How exact a token's time is: its step (1 s for whole seconds) and the accuracy it states. */
-	const precision = (token: TokenEntry) =>
-		`(${t('result.step', { step: token.resolution_ms === 1000 ? '1 s' : `${token.resolution_ms} ms` })}, ${
-			token.accuracy_ms === null ? t('clock.not_stated') : `${token.accuracy_ms >= 1000 ? `±${token.accuracy_ms / 1000} s` : `±${token.accuracy_ms} ms`} ${t(`clock.source.${token.accuracy_source}`)}`
-		})`;
 	const countdown = $derived(waiting ? Math.max(0, Math.ceil((waiting.readyMs - now) / 1000)) : 0);
 </script>
 
@@ -132,9 +131,15 @@
 		</label>
 		<div class="field row">
 			<label for="quorum" style="margin: 0">{t('stamp.quorum')}</label>
-			<input id="quorum" type="number" min="1" max={Math.max(1, operators)} bind:value={quorum} />
-			<small style="flex: 1 1 200px">{t('stamp.quorum_hint', { operators })}</small>
+			<input id="quorum" type="number" min="1" bind:value={quorum} aria-invalid={quorumTooHigh} aria-describedby="quorum-help" class:invalid={quorumTooHigh} />
+			<small id="quorum-help" style="flex: 1 1 200px">{t('stamp.quorum_hint', { operators })}</small>
 		</div>
+		{#if quorumTooHigh}
+			<p class="note bad quorum-why" role="alert">
+				{t('stamp.quorum_too_high', { quorum, operators })}
+				{t(quorum > allOperators ? 'stamp.quorum_beyond_all' : 'stamp.quorum_add', { all: allOperators })}
+			</p>
+		{/if}
 		<label class="inline field">
 			<input type="checkbox" bind:checked={strict} />
 			<span>{t('stamp.strict')}<br /><small>{t('stamp.strict_hint')}</small></span>
@@ -155,23 +160,25 @@
 		</div>
 	</div>
 
-	<section id="authorities" class="authorities" style="grid-column: 1 / -1" aria-labelledby="authorities-title">
-		<h3 id="authorities-title">{t('stamp.authorities')}</h3>
-		<AuthorityTable />
-	</section>
-
 	{#if app.service?.stamp_mode === 'batched'}
 		<p class="note" style="grid-column: 1 / -1">{t('stamp.batched_mode', { seconds: app.service.batch_at_seconds.map((n) => `:${String(n).padStart(2, '0')}`).join(', ') })}</p>
 	{/if}
-	<!-- Always in reach, however long the list: what a stamp will use, and the button. -->
+	<!-- What a stamp will use, and the button; the list below changes the selection. -->
 	<div class="actionbar" style="grid-column: 1 / -1">
 		<div class="summary">
 			<strong>{t('stamp.bar', { count: app.selected.length, operators, quorum })}</strong>
-			{#if app.loaded && operators < quorum}<small class="status-fail">{t('stamp.default_short', { operators })}</small>{/if}
+			{#if quorumTooHigh}<small class="status-fail">{t('stamp.quorum_too_high', { quorum, operators })}</small>{/if}
 			{#if error}<small class="status-fail" role="alert">{error}</small>{/if}
 		</div>
-		<button class="primary" disabled={busy || hashing}>{waiting ? t('stamp.waiting') : busy ? t('stamp.working') : t('stamp.submit')}</button>
+		<button class="primary" disabled={busy || hashing || quorumTooHigh} title={quorumTooHigh ? t('stamp.quorum_too_high', { quorum, operators }) : undefined}>{waiting ? t('stamp.waiting') : busy ? t('stamp.working') : t('stamp.submit')}</button>
 	</div>
+
+	<div id="authorities" class="authorities" role="region" style="grid-column: 1 / -1" aria-labelledby="authorities-title">
+		<h3 id="authorities-title">{t('stamp.authorities')}</h3>
+		<AuthorityTable />
+	</div>
+
+
 </form>
 
 {#if waiting}
@@ -185,58 +192,6 @@
 	</div>
 {/if}
 
-{#if receipt}
-	<div class="result" aria-live="polite">
-		<h3>{t('result.title')}</h3>
-		<div class="grid cols-2">
-			<div class="panel">
-				<small>{t('result.not_before')}</small><br />
-				<Time ms={receipt.window.not_before_ms} large />
-			</div>
-			<div class="panel">
-				<small>{t('result.not_after')}</small><br />
-				<Time ms={receipt.window.not_after_ms} large />
-			</div>
-		</div>
-		<p class="hint" style="margin-top: 12px">{t('result.width', { seconds: Math.max(0, (receipt.window.not_after_ms - receipt.window.not_before_ms) / 1000).toFixed(3) })}</p>
-		{#if receipt.window.quorum_met}
-			<p class="note ok">{t('result.quorum_met', { quorum: receipt.window.quorum })}</p>
-		{:else}
-			<p class="note warn">{t('result.quorum_short', { quorum: receipt.window.quorum, requested: receipt.window.quorum_requested })}</p>
-		{/if}
-		<p class="hint">
-			{receipt.tree.size === receipt.hashes.length
-				? t('result.batch_own', { count: receipt.hashes.length })
-				: t('result.batch_shared', { count: receipt.hashes.length, size: receipt.tree.size })}
-		</p>
-		{#if receipt.anchor}
-			<p class="note">{t('result.anchor_pending')}</p>
-		{:else}
-			<p class="note warn">{t('result.no_anchor')}</p>
-		{/if}
-		{#if salt}<p class="note">{t('result.blinded')}</p>{/if}
-		<div class="grid cols-2">
-			{#each [['lower', receipt.pre], ['upper', receipt.post]] as const as [edge, tokens] (edge)}
-				<div class="panel">
-					<strong>{t(`result.${edge}`)}</strong>
-					<ul class="tokens">
-						{#each tokens as token (token.authority)}
-							<li>
-								<span class="mono">{token.authority}</span>
-								<span class="hint mono">{new Date(token.time_ms).toISOString().slice(11, 23)} UTC · {(token.time_ms / 1000).toFixed(3)} {precision(token)}</span>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			{/each}
-		</div>
-		<div class="row" style="margin-top: 16px">
-			<button type="button" class="primary" onclick={() => download(name(), receiptFile())}>{t('result.download')}</button>
-			<button type="button" onclick={handOver}>{t('result.verify')}</button>
-			<small style="flex: 1 1 240px">{t('result.keep')}</small>
-		</div>
-	</div>
-{/if}
 
 <style>
 	.label {
@@ -264,43 +219,26 @@
 	.batch-wait p {
 		margin: 2px 0;
 	}
-	.result {
-		margin-top: 26px;
-		padding-top: 6px;
-		border-top: 1px solid var(--line);
-	}
-	.result .note {
-		margin: 10px 0;
-	}
-	.tokens {
-		margin: 8px 0 0;
-		padding: 0;
-		list-style: none;
-	}
-	.tokens li {
-		display: flex;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 3px 0;
-	}
 	.authorities h3 {
 		margin: 8px 0 10px;
 	}
+	input.invalid {
+		border-color: var(--bad);
+		outline-color: var(--bad);
+	}
+	.quorum-why {
+		margin: -6px 0 14px;
+	}
 	.actionbar {
-		position: sticky;
-		bottom: 0;
-		z-index: 5;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 10px 18px;
 		align-items: center;
 		justify-content: space-between;
-		margin: 4px -12px -12px;
-		padding: 12px;
-		border-top: 1px solid var(--line-strong);
-		border-radius: 0 0 var(--radius) var(--radius);
-		background: color-mix(in srgb, var(--raised) 88%, transparent);
-		backdrop-filter: blur(10px);
+		padding: 12px 14px;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		background: var(--raised);
 	}
 	.actionbar .summary {
 		display: flex;

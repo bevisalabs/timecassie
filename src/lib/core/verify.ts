@@ -1,6 +1,6 @@
 /**
- * Receipt verification. Runs offline by default; network lookups (beacon, Bitcoin) are
- * opt-in through `online`. The result is a list of checks, each saying which part of the
+ * Receipt verification. Runs offline by default; network lookups (beacon round, Bitcoin
+ * block) are opt-in through `online`, each separately. The result is a list of checks, each saying which part of the
  * receipt was examined and what that part attests, so a UI or CLI can explain it.
  *
  * The verifier trusts only what it is given in `trust`: the authorities it accepts, their
@@ -71,8 +71,16 @@ export interface VerifyOptions {
 	salt?: string;
 	/** Ed25519 public key the verifier expects the service to have, hex. */
 	serviceKey?: string;
-	/** Enable network lookups for beacon and Bitcoin block. */
-	online?: { fetch: Fetch };
+	/**
+	 * Network lookups, each one separately: compare the beacon round with the drand network,
+	 * and the Bitcoin attestation with block explorers. Both default to true when given.
+	 */
+	online?: { fetch: Fetch; beacon?: boolean; anchor?: boolean };
+	/**
+	 * Called with the results so far whenever a part starts (`running`) and once at the end
+	 * (`running: null`), so a UI can show each result as soon as it is known.
+	 */
+	onProgress?: (report: Report, running: Part | null) => void;
 }
 
 async function verifyEd25519(publicKey: Bytes, signature: Bytes, data: Bytes): Promise<boolean> {
@@ -97,10 +105,15 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 		anchor: { state: 'none' }
 	};
 
+	const progress = (running: Part | null) => options.onProgress?.({ ...report, checks: [...checks] }, running);
+	const beaconOnline = options.online && options.online.beacon !== false ? options.online.fetch : null;
+	const anchorOnline = options.online && options.online.anchor !== false ? options.online.fetch : null;
+
 	const parsed = Receipt.safeParse(input);
 	if (!parsed.success) {
 		const issue = parsed.error.issues[0];
 		checks.push({ part: 'format', status: 'fail', code: 'format_invalid', params: { where: issue.path.join('.') || '(root)', why: issue.message } });
+		progress(null);
 		return report;
 	}
 	const receipt = parsed.data;
@@ -108,6 +121,7 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 	checks.push({ part: 'format', status: 'ok', code: 'format_ok', params: { version: receipt.version } });
 
 	// Documents: every given one must be among the receipt's hashes.
+	progress('document');
 	const covered = hashesOf(receipt);
 	const files = [...(options.documentHashes ?? []), ...(options.documentHash === undefined ? [] : [options.documentHash])].map((h) => h.toLowerCase());
 	const salt = options.salt?.toLowerCase();
@@ -135,6 +149,7 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 	}
 
 	// Batch: every hash of the receipt must lead to the root the authorities attested.
+	progress('batch');
 	const root = fromHex(receipt.tree.root);
 	for (const leaf of receipt.hashes) {
 		const ok = await verifyPath(leaf.index, receipt.tree.size, await documentLeaf(fromHex(leaf.nonce), fromHex(leaf.hash)), leaf.path.map(fromHex), root);
@@ -147,6 +162,7 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 	}
 
 	// Service acknowledgement
+	progress('service');
 	const signatureOk = await verifyEd25519(fromHex(receipt.service.public_key), fromHex(receipt.signature), signedData(bodyOf(receipt)));
 	checks.push({ part: 'service', status: signatureOk ? 'ok' : 'fail', code: signatureOk ? 'service_signature_ok' : 'service_signature_bad', params: { key: receipt.service.public_key } });
 	if (options.serviceKey === undefined) {
@@ -168,6 +184,7 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 		const seen = new Set<string>();
 		const qualifiedOperators = new Set<string>();
 		for (const entry of entries) {
+			progress(part);
 			const authority = options.trust.get(entry.authority);
 			if (!authority) {
 				checks.push({ part, status: 'info', code: 'token_untrusted', authority: entry.authority });
@@ -206,6 +223,7 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 	}
 
 	// Window under the verifier's quorum
+	progress('window');
 	const quorum = options.quorum ?? receipt.request.quorum;
 	const window = computeWindow(votes.lower, votes.upper, quorum, operatorOf);
 	if (!window) {
@@ -226,17 +244,18 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 	checks.push({ part: 'window', status: statedOk ? 'ok' : 'info', code: statedOk ? 'window_claim_ok' : 'window_claim_differs' });
 
 	// Beacon (optional)
+	progress('beacon');
 	if (!receipt.beacon) {
 		checks.push({ part: 'beacon', status: 'info', code: 'beacon_absent' });
 	} else if (!(await drandConsistent(options.sources.drand, receipt.beacon))) {
 		checks.push({ part: 'beacon', status: 'fail', code: 'beacon_inconsistent' });
 	} else if (window && receipt.beacon.time_ms > window.not_after_ms) {
 		checks.push({ part: 'beacon', status: 'fail', code: 'beacon_after_window', params: { round: receipt.beacon.round } });
-	} else if (!options.online) {
+	} else if (!beaconOnline) {
 		checks.push({ part: 'beacon', status: 'info', code: 'beacon_unchecked', params: { round: receipt.beacon.round, time_ms: receipt.beacon.time_ms } });
 	} else {
 		try {
-			const live = await drandFetch(options.sources.drand, options.online.fetch, receipt.beacon.round);
+			const live = await drandFetch(options.sources.drand, beaconOnline, receipt.beacon.round);
 			const same = live.signature === receipt.beacon.signature;
 			checks.push({ part: 'beacon', status: same ? 'ok' : 'fail', code: same ? 'beacon_online_ok' : 'beacon_online_mismatch', params: { round: receipt.beacon.round, time_ms: receipt.beacon.time_ms } });
 		} catch {
@@ -244,6 +263,7 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 		}
 	}
 
+	progress('anchor');
 	// Bitcoin anchor (optional): the proof commits to the root of all anchored receipts of
 	// the batch, and a path leads from this receipt's digest there.
 	if (!receipt.anchor) {
@@ -264,13 +284,13 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 				if (blocks.length === 0) {
 					report.anchor = { state: 'pending' };
 					checks.push({ part: 'anchor', status: 'info', code: 'anchor_pending', params: { calendars: pendingAttestations(proof.root).length } });
-				} else if (!options.online) {
+				} else if (!anchorOnline) {
 					report.anchor = { state: 'unchecked', height: blocks[0].height };
 					checks.push({ part: 'anchor', status: 'info', code: 'anchor_unchecked', params: { height: blocks[0].height } });
 				} else {
 					for (const block of blocks) {
 						try {
-							const header = await bitcoinBlockHeader(options.online.fetch, block.height, options.sources.block_explorers);
+							const header = await bitcoinBlockHeader(anchorOnline, block.height, options.sources.block_explorers);
 							const match = equal(header.merkleRoot, block.merkleRoot);
 							if (match && (report.anchor.state !== 'confirmed' || header.time_ms < (report.anchor.block_time_ms ?? Infinity))) {
 								report.anchor = { state: 'confirmed', height: block.height, block_time_ms: header.time_ms };
@@ -291,5 +311,6 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 	}
 
 	report.valid = checks.every((c) => c.status !== 'fail') && report.window !== null;
+	progress(null);
 	return report;
 }

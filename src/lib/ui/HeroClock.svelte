@@ -22,7 +22,9 @@
 <div class="clock" aria-label={t('hero.clock_label', { time: `${date} ${utc} UTC` })} role="timer">
 	<span class="edge left" aria-hidden="true"></span>
 	<div class="face">
-		<span class="time">{utc}</span>
+		<!-- One fixed-width cell per character: the display font's digits differ in width,
+		     and the brackets must not move as the seconds change. -->
+		<span class="time">{#each utc.split('') as ch, i (i)}<span class={ch === ':' ? 'colon' : 'digit'}>{ch}</span>{/each}</span>
 		<span class="zone">UTC · {date}</span>
 		{#if local}<span class="local">{local}</span>{/if}
 		{#if unix !== null}<span class="unix" title={t('time.unix_hint')}>{t('time.unix')} {unix}</span>{/if}
@@ -59,6 +61,17 @@
 		font: 600 clamp(48px, 9vw, 86px) / 1 var(--display);
 		font-variant-numeric: tabular-nums;
 		letter-spacing: 0.02em;
+	}
+	.time .digit,
+	.time .colon {
+		display: inline-block;
+		text-align: center;
+	}
+	.time .digit {
+		width: 0.62em;
+	}
+	.time .colon {
+		width: 0.3em;
 	}
 	.zone {
 		margin-top: 8px;
