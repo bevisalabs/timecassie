@@ -201,6 +201,9 @@ const RequestEcho = z.strictObject({
 });
 const ServiceEcho = z.strictObject({
 	public_key: Hex64.meta({ description: 'Ed25519 public key of the issuing service' }),
+	software: z
+		.strictObject({ name: z.literal('timething'), version: z.string().regex(/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,99}$/) })
+		.meta({ description: 'The program that issued the receipt: tag-commits-hash[-dirty], from git' }),
 	trust_document: Hex64.meta({ description: 'Digest of the trust document the service used (GET /api/v1/trust)' }),
 	clock: z
 		.strictObject({
@@ -396,14 +399,12 @@ export const ClockInfo = z
 		min_roughtime_agreeing: z.int().nonnegative(),
 		interval_seconds: z.int().positive(),
 		checked_ms: z.int().nullable(),
-		system_offset_ms: z.int().nullable().meta({ description: 'Host system clock minus the reference time' }),
 		ntp: z.array(
 			z.strictObject({
 				host: z.string(),
 				operator: z.string(),
 				ok: z.boolean(),
 				error: z.string().nullable(),
-				system_offset_ms: z.int().nullable(),
 				delay_ms: z.int().nullable(),
 				bound_ms: z.int().nullable(),
 				stratum: z.int().nullable()
@@ -419,6 +420,7 @@ export type ClockInfo = z.infer<typeof ClockInfo>;
 export const ServiceInfo = z
 	.strictObject({
 		name: z.string(),
+		version: z.string().meta({ description: 'Program version: tag-commits-hash[-dirty], from git' }),
 		receipt_version: z.literal(RECEIPT_VERSION),
 		stamp_mode: z.enum(['instant', 'batched']),
 		batch_at_seconds: z.array(z.int().min(0).max(59)).meta({ description: 'Seconds of each minute at which batches close (batched mode)' }),

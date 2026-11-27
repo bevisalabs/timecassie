@@ -230,7 +230,7 @@
 		leafHash={followed.hash}
 		fileName={followed.fileName}
 		fileHash={followed.fileHash}
-		salted={salt !== null}
+		{salt}
 		stateOf={(part) => partStatus(part) as NodeState}
 	/>
 {/if}

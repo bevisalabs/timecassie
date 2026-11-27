@@ -3,6 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { dirname, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { programVersion } from './tools/version.ts';
 
 /**
  * Worker threads in server code: `new Worker(new URL('./name.worker.ts', import.meta.url))`.
@@ -63,6 +64,8 @@ export default defineConfig({
 			}
 		})
 	],
+	// The program version, from git or TIMETHING_VERSION (tools/version.ts), fixed at build time.
+	define: { __APP_VERSION__: JSON.stringify(programVersion()) },
 	// Fonts and images are served as files, never inlined as data: URIs (the CSP allows only 'self').
 	build: { assetsInlineLimit: 0 },
 	test: {

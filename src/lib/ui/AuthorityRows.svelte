@@ -2,7 +2,7 @@
 	/** The rows of the authority list on the Stamp page; a name opens its details. */
 	import type { AuthorityInfo } from '#lib/core/schemas.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import { accuracyText, algorithmText, conditionText, errorText } from './format.ts';
+	import { accuracyText, algorithmText, errorText } from './format.ts';
 	import { app, toggle } from './state.svelte.ts';
 	import Time from './Time.svelte';
 
@@ -27,88 +27,82 @@
 	<tr class="detail">
 		<td></td>
 		<td colspan="7">
-			<div class="grid cols-2">
-				<div>
-					<strong>{t('auth.col.terms')}</strong>
-					<p>
-						{t('terms.mode.public')}: <span class="badge terms-{a.terms.public ?? a.terms.status}">{t(`terms.${a.terms.public ?? a.terms.status}`)}</span>
-						· {t('terms.mode.dedicated')}: <span class="badge terms-{a.terms.dedicated ?? a.terms.status}">{t(`terms.${a.terms.dedicated ?? a.terms.status}`)}</span>
-					</p>
-					{#if a.terms.conditions.length}
-						<ul>
-							{#each a.terms.conditions as c (c.code)}<li>{conditionText(c)}</li>{/each}
+			<!-- The same four sections for every authority. Terms verdicts are for the operator of
+			     this service and decide what is selectable; they are not repeated here. -->
+			<div class="facets">
+				<div class="facet" role="group">
+					<h4>{t('auth.d.technical')}</h4>
+					<dl>
+						<dt>{t('auth.d.endpoint')}</dt>
+						<dd class="mono">{a.url}{#each a.aliases as alias (alias)}<br />{alias}{/each}</dd>
+						<dt>{t('auth.d.signature')}</dt>
+						<dd class="mono">{algorithmText(a.algorithm)}</dd>
+						{#if a.health.observed_algorithm}
+							<dt>{t('auth.d.observed')}</dt>
+							<dd class="mono">{a.health.observed_algorithm}{#if a.health.algorithm_mismatch} <span class="badge terms-prohibited">{t('auth.mismatch')}</span>{/if}</dd>
+						{/if}
+						<dt>{t('auth.d.anchor')}</dt>
+						<dd>{t(`anchor.${a.anchor_source}`)}<br /><span class="mono hint">SHA-256 {a.trust_anchor_sha256[0]?.slice(0, 16)}…</span></dd>
+						{#if a.quality_evidence}
+							<dt>{t('auth.d.trusted_list')}</dt>
+							<dd>{a.quality_evidence.provider} · {a.quality_evidence.service}<br /><small>{countryName(a.quality_evidence.list_country)}, {t(`auth.matched.${a.quality_evidence.matched}`)}, {a.quality_evidence.checked}</small></dd>
+						{/if}
+						<dt>{t('auth.d.checked')}</dt>
+						<dd>
+							{#if a.health.checked_ms}<Time ms={a.health.checked_ms} />{:else}–{/if}
+							{#if a.health.state === 'down' && a.health.error}<br /><small class="status-fail">{errorText(a.health.error)}</small>{/if}
+						</dd>
+					</dl>
+				</div>
+
+				<div class="facet" role="group">
+					<h4>{t('clock.title')}</h4>
+					{#if a.clock_statements.length === 0}
+						<p class="note warn">{t('clock.none')}</p>
+					{:else}
+						<ul class="statements">
+							{#each a.clock_statements as s, i (i)}
+								<li>
+									<span class="badge">{accuracyText(s.accuracy_ms)}</span>
+									<span class="badge src-{s.source}">{t(`clock.source.${s.source}`)}</span>
+									{#if s.source === 'token'}
+										<small>{t('clock.token_observed', { date: s.observed, step: s.resolution_ms === 1000 ? '1 s' : `${s.resolution_ms} ms` })}</small>
+									{:else}
+										<small>{s.section}</small>
+										<blockquote>
+											<p>„{s.quote}“</p>
+											{#if s.translation}<p class="hint">{s.translation}</p>{/if}
+										</blockquote>
+										<small><a href={s.url} rel="noreferrer noopener" target="_blank">{t('clock.source_link')}</a> · {t('clock.found', { date: s.found })}</small>
+									{/if}
+								</li>
+							{/each}
 						</ul>
+						<p class="hint">{t('clock.rule')}</p>
 					{/if}
-					{#if a.terms.summary}<p class="hint">{a.terms.summary}</p>{/if}
-					{#if a.terms.contact}<p><small>{t('terms.contact')}: <span class="mono">{a.terms.contact}</span></small></p>{/if}
-					{#if a.terms.reviewed}<p><small>{t('terms.reviewed', { date: a.terms.reviewed })}</small></p>{/if}
+				</div>
+
+				<div class="facet" role="group">
+					<h4>{t('auth.d.documents')}</h4>
 					{#if a.terms.sources.length}
-						<details>
-							<summary class="hint">{t('terms.sources', { count: a.terms.sources.length })}</summary>
-							<ul>
-								{#each a.terms.sources as d (d.url)}<li><a href={d.url} rel="noreferrer noopener" target="_blank">{d.title}</a>{#if d.version}<small> · {d.version}</small>{/if} <small class="mono">{d.lang}</small></li>{/each}
-							</ul>
-						</details>
+						<ul class="documents">
+							{#each a.terms.sources as d (d.url)}
+								<li><a href={d.url} rel="noreferrer noopener" target="_blank">{d.title}</a><br /><small>{#if d.version}{d.version} · {/if}<span class="mono">{d.lang}</span></small></li>
+							{/each}
+						</ul>
+					{:else}
+						<p class="hint">{t('auth.d.no_documents')}</p>
 					{/if}
 				</div>
-				<div>
-					<strong>{t('auth.technical')}</strong>
-					<p class="mono">{a.url}</p>
-					{#if a.aliases.length}<p><small>{t('auth.aliases')}: <span class="mono">{a.aliases.join(', ')}</span></small></p>{/if}
-					<p><small>{t('auth.algorithm')}: <span class="mono">{algorithmText(a.algorithm)}</span></small></p>
-					{#if a.health.observed_algorithm}
-						<p>
-							<small>{t('auth.observed', { algorithm: a.health.observed_algorithm })}</small>
-							{#if a.health.algorithm_mismatch}<span class="badge terms-prohibited">{t('auth.mismatch')}</span>{/if}
-						</p>
-					{/if}
-					<p><small>{t('auth.anchor', { source: t(`anchor.${a.anchor_source}`) })}</small></p>
-					{#if a.quality_evidence}
-						<p>
-							<small>
-								{t('auth.evidence', {
-									country: countryName(a.quality_evidence.list_country),
-									provider: a.quality_evidence.provider,
-									service: a.quality_evidence.service,
-									matched: t(`auth.matched.${a.quality_evidence.matched}`),
-									checked: a.quality_evidence.checked
-								})}
-							</small>
-						</p>
-					{/if}
-					{#if a.health.checked_ms}<p><small>{t('auth.health.checked')}: <Time ms={a.health.checked_ms} /></small></p>{/if}
-					{#if a.health.state === 'down' && a.health.error}<p><small>{errorText(a.health.error)}</small></p>{/if}
-					<p class="row">
-						{#if a.availability === 'usable' || a.availability === 'time_shift'}<a class="button" href="/statistics?authorities={a.id}">{t('auth.statistics')}</a>{/if}
-						<a href="/request?authority={a.id}">{t('auth.manual_request')}</a>
-					</p>
-				</div>
-			</div>
-			<div class="clock">
-				<strong>{t('clock.title')}</strong>
-				{#if a.clock_statements.length === 0}
-					<p class="note warn">{t('clock.none')}</p>
-				{:else}
-					<ul>
-						{#each a.clock_statements as s, i (i)}
-							<li>
-								<span class="badge">{accuracyText(s.accuracy_ms)}</span>
-								<span class="badge src-{s.source}">{t(`clock.source.${s.source}`)}</span>
-								{#if s.source === 'token'}
-									<small>{t('clock.token_observed', { date: s.observed, step: s.resolution_ms === 1000 ? '1 s' : `${s.resolution_ms} ms` })}</small>
-								{:else}
-									<small>{s.section}</small>
-									<blockquote>
-										<p>„{s.quote}“</p>
-										{#if s.translation}<p class="hint">{s.translation}</p>{/if}
-									</blockquote>
-									<small><a href={s.url} rel="noreferrer noopener" target="_blank">{t('clock.source_link')}</a>{#if s.document} · <span class="mono">{s.document}</span>{/if} · {t('clock.found', { date: s.found })}</small>
-								{/if}
-							</li>
-						{/each}
+
+				<div class="facet" role="group">
+					<h4>{t('auth.d.links')}</h4>
+					<ul class="links">
+						{#if a.availability === 'usable' || a.availability === 'time_shift'}<li><a class="button" href="/statistics?authorities={a.id}">{t('auth.statistics')}</a></li>{/if}
+						<li><a href="/request?authority={a.id}">{t('auth.manual_request')}</a></li>
+						<li><a href="/api/v1/authorities/{a.id}/trust" download="{a.id}.pem">{t('auth.d.anchor_download')}</a></li>
 					</ul>
-					<p class="hint">{t('clock.rule')}</p>
-				{/if}
+				</div>
 			</div>
 		</td>
 	</tr>
@@ -140,7 +134,6 @@
 			{#if a.health.state === 'up'}
 				<br /><small>{t('auth.health.detail', { latency: a.health.latency_ms ?? '–', offset: seconds(a.health.clock_offset_ms), successes: a.health.successes, checks: a.health.checks })}</small>
 			{/if}
-			<button class="chip more" type="button" aria-expanded={open === a.id} aria-label={t('auth.details')} title={t('auth.details')} onclick={() => (open = open === a.id ? null : a.id)}>{open === a.id ? '−' : '+'}</button>
 		</td>
 	</tr>
 	{#if open === a.id}{@render details(a)}{/if}
@@ -199,10 +192,6 @@
 	tr.blocked td {
 		color: var(--muted);
 	}
-	.more {
-		padding: 1px 9px;
-		margin-left: 6px;
-	}
 	.detail td {
 		border-top: 0;
 		padding-top: 0;
@@ -215,13 +204,55 @@
 		margin: 4px 0 8px;
 		padding-left: 18px;
 	}
-	.clock {
-		margin-top: 10px;
-		padding-top: 8px;
-		border-top: 1px solid var(--line);
+	/* Always 2 × 2: technical details | clock accuracy, documents | links. */
+	.facets {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+		gap: 12px;
+		padding: 6px 0 10px;
 	}
-	.clock li {
-		margin-bottom: 8px;
+	@media (max-width: 760px) {
+		.facets {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	.facet {
+		padding: 12px 14px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-small);
+		background: var(--panel);
+		min-width: 0;
+	}
+	.facet h4 {
+		margin: 0 0 8px;
+		font-family: var(--display);
+		font-size: 15px;
+	}
+	.facet dl {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 4px 12px;
+		margin: 0;
+		font-size: 13.5px;
+	}
+	.facet dt {
+		color: var(--muted);
+	}
+	.facet dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.facet ul {
+		margin: 0;
+		padding-left: 0;
+		list-style: none;
+		display: grid;
+		gap: 8px;
+		font-size: 13.5px;
+	}
+	.links .button {
+		display: inline-block;
 	}
 	blockquote {
 		margin: 4px 0;

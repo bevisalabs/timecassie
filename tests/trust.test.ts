@@ -109,6 +109,16 @@ describe('receipts and the published, signed trust document', () => {
 		expect(document.authorities.length).toBe(w.container.registry.document.authorities.length);
 	});
 
+	it('receipts record the program version, covered by the service signature', async () => {
+		const receipt = JSON.parse(JSON.stringify(await w.container.stamps.create(StampRequest.parse({ hash: HASH }))));
+		expect(receipt.service.software).toEqual({ name: 'timething', version: expect.stringMatching(/^[0-9A-Za-z][0-9A-Za-z.+_-]*$/) });
+		const report = await verifyReceipt(receipt, { ...w.container.registry.verifier(), documentHash: HASH });
+		expect(report.checks.find((c) => c.code === 'service_software')?.params?.version).toBe(receipt.service.software.version);
+		receipt.service.software.version = '9.9.9-0-0000000';
+		const forged = await verifyReceipt(receipt, { ...w.container.registry.verifier(), documentHash: HASH });
+		expect(forged.checks.map((c) => c.code)).toContain('service_signature_bad');
+	});
+
 	it('rejects a tampered document, another key and a broken signature', async () => {
 		const signed = SignedTrustDocument.parse(await (await getTrust({} as never)).json());
 		const tampered = structuredClone(signed);

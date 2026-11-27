@@ -39,6 +39,8 @@ export class StampError extends Error {
 
 export interface StampDeps {
 	registry: Registry;
+	/** Program version, recorded in every receipt (signed). */
+	version: string;
 	client: TimestampClient;
 	signer: Signer;
 	clock: Clock;
@@ -230,6 +232,7 @@ export class StampService {
 				window,
 				service: {
 					public_key: signer.publicKeyHex,
+					software: { name: 'timething', version: this.deps.version },
 					trust_document: registry.digest,
 					clock: { uncertainty_ms: clockAtIssue.uncertainty_ms ?? 0, ntp_operators: clockAtIssue.ntp_operators, roughtime_operators: clockAtIssue.roughtime_operators },
 					received_ms: p.receivedMs,

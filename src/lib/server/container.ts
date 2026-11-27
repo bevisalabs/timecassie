@@ -12,6 +12,7 @@ import { MemoryRateLimiter } from './adapters/ratelimit-memory.ts';
 import { FileSigner } from './adapters/signer-file.ts';
 import { HttpTimestampClient } from './adapters/tsa-http.ts';
 import { loadConfig, type Config } from './config.ts';
+import { VERSION } from './version.ts';
 import type { AnchorService, BeaconSource, Clock, HealthHistory, RateLimiter, Signer, TicketStore, TimestampClient } from './ports.ts';
 import { BatchQueue, type Timers } from './services/batch.ts';
 import { HealthMonitor } from './services/health.ts';
@@ -70,6 +71,7 @@ export function createContainer(overrides: Overrides = {}): Container {
 	});
 	const stamps = new StampService({
 		registry,
+		version: VERSION,
 		client,
 		signer,
 		clock,
@@ -104,7 +106,6 @@ export function createContainer(overrides: Overrides = {}): Container {
 				min_roughtime_agreeing: time.min_roughtime_agreeing,
 				interval_seconds: config.timeCheckIntervalSeconds,
 				checked_ms: null,
-				system_offset_ms: null,
 				ntp: [],
 				roughtime: []
 			},

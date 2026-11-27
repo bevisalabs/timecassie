@@ -13,7 +13,19 @@
 	const utc = $derived(now ? now.toISOString().slice(11, 19) : '--:--:--');
 	const date = $derived(now ? now.toISOString().slice(0, 10) : '');
 	const unix = $derived(now ? Math.floor(now.getTime() / 1000) : null);
-	const local = $derived(now ? new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }).format(now) : '');
+	/** Local time split into its zone (shown first, like "UTC") and the time itself. */
+	const local = $derived.by(() => {
+		if (!now) return null;
+		const parts = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }).formatToParts(now);
+		const zone = parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
+		const time = parts
+			.filter((p) => p.type !== 'timeZoneName')
+			.map((p) => p.value)
+			.join('')
+			.trim();
+		const localDate = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+		return { zone, time: localDate === date ? time : `${localDate} ${time}` };
+	});
 	const usable = $derived(app.authorities.filter((a) => a.availability === 'usable'));
 	const up = $derived(usable.filter((a) => a.health.state === 'up').length);
 </script>
@@ -24,10 +36,23 @@
 	<div class="face">
 		<!-- One fixed-width cell per character: the display font's digits differ in width,
 		     and the brackets must not move as the seconds change. -->
+		<!-- What the large time is: UTC, with its date. Local time and Unix follow below. -->
+		<dl class="lines top">
+			<dt class="utc">UTC</dt>
+			<dd class="utc">{date}</dd>
+		</dl>
 		<span class="time">{#each utc.split('') as ch, i (i)}<span class={ch === ':' ? 'colon' : 'digit'}>{ch}</span>{/each}</span>
-		<span class="zone">UTC · {date}</span>
-		{#if local}<span class="local">{local}</span>{/if}
-		{#if unix !== null}<span class="unix" title={t('time.unix_hint')}>{t('time.unix')} {unix}</span>{/if}
+		<!-- Same layout as the UTC line: what it is on the left, its value on the right. -->
+		<dl class="lines">
+			{#if local}
+				<dt>{local.zone}</dt>
+				<dd>{local.time}</dd>
+			{/if}
+			{#if unix !== null}
+				<dt title={t('time.unix_hint')}>{t('time.unix')}</dt>
+				<dd>{unix}</dd>
+			{/if}
+		</dl>
 	</div>
 	<span class="edge right" aria-hidden="true"></span>
 </div>
@@ -73,20 +98,28 @@
 	.time .colon {
 		width: 0.3em;
 	}
-	.zone {
-		margin-top: 8px;
-		font: 500 15px var(--mono);
-		color: var(--signal);
+	.lines.top {
+		margin: 0 0 6px;
 	}
-	.local {
+	.lines {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 2px 16px;
+		margin: 8px 0 0;
 		font-size: 14px;
 		color: var(--muted);
-	}
-	.unix {
-		margin-top: 2px;
-		font: 500 14px var(--mono);
-		color: var(--muted);
 		font-variant-numeric: tabular-nums;
+	}
+	.lines dt {
+		font-weight: 600;
+	}
+	.lines dd {
+		margin: 0;
+		text-align: right;
+	}
+	.lines .utc {
+		color: var(--signal);
+		font: 600 15px var(--mono);
 	}
 	.status {
 		margin: 14px 0 0;

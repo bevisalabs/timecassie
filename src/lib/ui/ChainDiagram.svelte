@@ -23,7 +23,7 @@
 		leafHash,
 		fileName,
 		fileHash,
-		salted,
+		salt,
 		stateOf
 	}: {
 		receipt: Receipt;
@@ -33,16 +33,18 @@
 		fileName: string | null;
 		/** The plain SHA-256 of the visitor's file, when known. */
 		fileHash: string | null;
-		salted: boolean;
+		/** Blinding salt from the receipt file (hex), or null when the receipt is not salted. */
+		salt: string | null;
 		stateOf: (part: 'document' | 'batch' | 'lower' | 'upper' | 'beacon') => NodeState;
 	} = $props();
 
+	const salted = $derived(salt !== null);
 	const leaf = $derived(receipt.hashes.find((h) => h.hash === leafHash) ?? receipt.hashes[0]);
 	const MAX_STEPS = 6;
 	const steps = $derived(Math.min(leaf.path.length, MAX_STEPS));
 	const hidden = $derived(leaf.path.length - steps);
 
-	type Key = 'file' | 'fileHash' | 'stamped' | 'path' | 'root' | 'seed' | 'pre' | 'lower' | 'bind' | 'upper';
+	type Key = 'file' | 'fileHash' | 'salt' | 'stamped' | 'path' | 'root' | 'seed' | 'pre' | 'lower' | 'bind' | 'upper';
 	interface Node {
 		key: Key;
 		x: number;
@@ -53,27 +55,28 @@
 		edge?: 'lower' | 'upper';
 	}
 	const short = (hex: string | null | undefined) => (hex ? `${hex.slice(0, 8)}…${hex.slice(-4)}` : '—');
-	const time = (ms: number) => new Date(ms).toISOString().slice(11, 23);
+	const time = (ms: number) => new Date(ms).toISOString().replace('T', ' ').slice(0, 23);
 
 	const fileState = $derived<NodeState>(fileHash ? stateOf('document') : stateOf('document') === 'fail' ? 'fail' : 'warn');
 	const nodes = $derived<Node[]>([
-		{ key: 'file', x: 70, y: 92, title: t('chain.file'), value: fileName ? shortName(fileName, 16) : fileHash ? t('verify.hash_unnamed') : t('chain.not_given'), state: fileState },
-		{ key: 'fileHash', x: 250, y: 92, title: 'SHA-256', value: short(fileHash), state: fileState },
+		{ key: 'file', x: 70, y: 152, title: t('chain.file'), value: fileName ? shortName(fileName, 16) : fileHash ? t('verify.hash_unnamed') : t('chain.not_given'), state: fileState },
+		{ key: 'fileHash', x: 250, y: 152, title: 'SHA-256', value: short(fileHash), state: fileState },
 		// The stamped hash itself is proven by its path to the root; only the link to a file needs the file.
-		{ key: 'stamped', x: 430, y: 92, title: salted ? t('chain.salted') : t('chain.stamped'), value: short(leaf.hash), state: stateOf('document') === 'fail' ? 'fail' : stateOf('batch') },
-		{ key: 'root', x: 790, y: 92, title: t('chain.root'), value: short(receipt.tree.root), state: stateOf('batch') },
-		{ key: 'seed', x: 330, y: 252, title: receipt.beacon ? t('chain.seed_beacon') : t('chain.seed'), value: receipt.beacon ? `drand #${receipt.beacon.round}` : short(receipt.seed), state: receipt.beacon ? stateOf('beacon') : stateOf('lower') },
-		{ key: 'pre', x: 545, y: 252, title: t('chain.pre'), value: short(imprints?.pre), state: stateOf('lower') },
-		{ key: 'lower', x: 775, y: 252, title: t('chain.lower'), value: t('chain.tokens', { count: receipt.pre.length }), state: stateOf('lower'), edge: 'lower' },
-		{ key: 'bind', x: 990, y: 172, title: t('chain.bind'), value: short(imprints?.bind), state: stateOf('upper') },
-		{ key: 'upper', x: 1168, y: 172, title: t('chain.upper'), value: t('chain.tokens', { count: receipt.post.length }), state: stateOf('upper'), edge: 'upper' }
+		{ key: 'stamped', x: 430, y: 152, title: salted ? t('chain.salted') : t('chain.stamped'), value: short(leaf.hash), state: stateOf('document') === 'fail' ? 'fail' : stateOf('batch') },
+		...(salt !== null ? [{ key: 'salt' as const, x: 340, y: 52, title: t('chain.salt'), value: short(salt), state: stateOf('document') === 'fail' ? ('fail' as const) : ('ok' as const) }] : []),
+		{ key: 'root', x: 790, y: 152, title: t('chain.root'), value: short(receipt.tree.root), state: stateOf('batch') },
+		{ key: 'seed', x: 330, y: 312, title: receipt.beacon ? t('chain.seed_beacon') : t('chain.seed'), value: receipt.beacon ? `drand #${receipt.beacon.round}` : short(receipt.seed), state: receipt.beacon ? stateOf('beacon') : stateOf('lower') },
+		{ key: 'pre', x: 545, y: 312, title: t('chain.pre'), value: short(imprints?.pre), state: stateOf('lower') },
+		{ key: 'lower', x: 775, y: 312, title: t('chain.lower'), value: t('chain.tokens', { count: receipt.pre.length }), state: stateOf('lower'), edge: 'lower' },
+		{ key: 'bind', x: 990, y: 232, title: t('chain.bind'), value: short(imprints?.bind), state: stateOf('upper') },
+		{ key: 'upper', x: 1168, y: 232, title: t('chain.upper'), value: t('chain.tokens', { count: receipt.post.length }), state: stateOf('upper'), edge: 'upper' }
 	]);
 	const at = (key: Key) => nodes.find((n) => n.key === key)!;
 
 	// The Merkle path: the leaf, one sibling per level (above the line), up to the root.
 	const PATH_X0 = 532;
 	const PATH_X1 = 690;
-	const pathNodes = $derived(Array.from({ length: steps + 1 }, (_, i) => ({ x: PATH_X0 + (steps === 0 ? 0 : (i / steps) * (PATH_X1 - PATH_X0)), y: 92 })));
+	const pathNodes = $derived(Array.from({ length: steps + 1 }, (_, i) => ({ x: PATH_X0 + (steps === 0 ? 0 : (i / steps) * (PATH_X1 - PATH_X0)), y: 152 })));
 
 	/** Connections, each with the state of the node it leads to. */
 	const edges = $derived.by(() => {
@@ -87,10 +90,16 @@
 			list.push({ d, state: state ?? b.state, label, lx: (x1 + x2) / 2, ly: a.y === b.y ? a.y - 9 : (a.y + b.y) / 2 - 10, from, to });
 		};
 		line('file', 'fileHash', 'SHA-256');
-		line('fileHash', 'stamped', salted ? t('chain.plus_salt') : undefined, fileState);
-		list.push({ d: `M${at('stamped').x + 62},92 H${PATH_X0}`, state: stateOf('batch'), from: 'stamped', to: 'path' });
-		list.push({ d: `M${PATH_X0},92 H${PATH_X1}`, state: stateOf('batch'), label: leaf.path.length === 0 ? t('chain.path_single') : t('chain.path', { count: leaf.path.length }), lx: (PATH_X0 + PATH_X1) / 2, ly: 136, from: 'path', to: 'path' });
-		list.push({ d: `M${PATH_X1},92 H${at('root').x - 62}`, state: stateOf('batch'), from: 'path', to: 'root' });
+		line('fileHash', 'stamped', salted ? t('chain.blinded') : undefined, fileState);
+		if (salted) {
+			// The salt joins the file hash from above: SHA-256(tag || salt || file hash).
+			const sa = at('salt');
+			const st = at('stamped');
+			list.push({ d: `M${sa.x},${sa.y + 29} C${sa.x},${sa.y + 62} ${st.x},${st.y - 62} ${st.x},${st.y - 29}`, state: at('stamped').state, label: 'SHA-256(tag ‖ salt ‖ hash)', lx: sa.x + 150, ly: sa.y + 4, from: 'salt', to: 'stamped' });
+		}
+		list.push({ d: `M${at('stamped').x + 62},152 H${PATH_X0}`, state: stateOf('batch'), from: 'stamped', to: 'path' });
+		list.push({ d: `M${PATH_X0},152 H${PATH_X1}`, state: stateOf('batch'), label: leaf.path.length === 0 ? t('chain.path_single') : t('chain.path', { count: leaf.path.length }), lx: (PATH_X0 + PATH_X1) / 2, ly: 196, from: 'path', to: 'path' });
+		list.push({ d: `M${PATH_X1},152 H${at('root').x - 62}`, state: stateOf('batch'), from: 'path', to: 'root' });
 		line('root', 'bind');
 		line('seed', 'pre', 'SHA-256');
 		line('pre', 'lower', t('chain.signed'));
@@ -105,7 +114,8 @@
 	const related: Record<Key, Key[]> = {
 		file: ['fileHash'],
 		fileHash: ['file', 'stamped'],
-		stamped: ['fileHash', 'path'],
+		salt: ['stamped'],
+		stamped: ['fileHash', 'salt', 'path'],
 		path: ['stamped', 'root'],
 		root: ['path', 'bind'],
 		seed: ['pre'],
@@ -123,7 +133,11 @@
 		const values: [string, string][] = [];
 		if (k === 'file') values.push([t('chain.v.name'), fileName ?? (fileHash ? t('verify.hash_unnamed') : t('chain.not_given'))]);
 		if (k === 'fileHash') values.push(['SHA-256', fileHash ?? t('chain.not_given')]);
-		if (k === 'stamped') values.push([t('chain.v.stamped'), leaf.hash], [t('chain.v.nonce'), leaf.nonce]);
+		if (k === 'salt' && salt) values.push([t('chain.salt'), salt], [t('chain.v.formula'), 'SHA-256("timething/v2/blind\\0" ‖ salt ‖ SHA-256(file))']);
+		if (k === 'stamped') {
+			if (salted) values.push([t('chain.v.formula'), 'SHA-256("timething/v2/blind\\0" ‖ salt ‖ SHA-256(file))']);
+			values.push([t('chain.v.stamped'), leaf.hash], [t('chain.v.nonce'), leaf.nonce]);
+		}
 		if (k === 'path') {
 			values.push([t('chain.v.position'), t('verify.hash_position', { position: leaf.index + 1, size: receipt.tree.size })]);
 			leaf.path.forEach((p, i) => values.push([t('chain.v.sibling', { level: i + 1 }), p]));
@@ -158,7 +172,7 @@
 		<span class="hint">{t('chain.hint')}</span>
 	</figcaption>
 	<div class="canvas">
-		<svg viewBox="0 0 1260 320" role="group" aria-label={t('chain.title')}>
+		<svg viewBox="0 0 1260 380" role="group" aria-label={t('chain.title')}>
 			<!-- connections -->
 			{#each edges as e, i (i)}
 				<path class="edge {e.state}" class:lit={edgeLit(e.from, e.to)} d={e.d} pathLength="1" />
@@ -180,16 +194,16 @@
 				onclick={() => select('path')}
 				onkeydown={(e) => onkey(e, 'path')}
 			>
-				<rect class="hit" x={PATH_X0 - 14} y="30" width={PATH_X1 - PATH_X0 + 28} height="80" rx="8" />
+				<rect class="hit" x={PATH_X0 - 14} y="90" width={PATH_X1 - PATH_X0 + 28} height="80" rx="8" />
 				{#each pathNodes as p, i (i)}
 					{#if i > 0}
-						<line class="sibling-link" x1={p.x} y1={p.y} x2={p.x - (pathNodes[1].x - pathNodes[0].x) / 2} y2="52" />
-						<circle class="sibling" cx={p.x - (pathNodes[1].x - pathNodes[0].x) / 2} cy="52" r="5" />
+						<line class="sibling-link" x1={p.x} y1={p.y} x2={p.x - (pathNodes[1].x - pathNodes[0].x) / 2} y2="112" />
+						<circle class="sibling" cx={p.x - (pathNodes[1].x - pathNodes[0].x) / 2} cy="112" r="5" />
 					{/if}
 					<circle class="path-node" class:leaf={i === 0} cx={p.x} cy={p.y} r={i === 0 ? 8 : 6} />
 				{/each}
 				{#if hidden > 0}<text class="edge-label" x={PATH_X1 - 10} y="72" text-anchor="end">+{hidden}</text>{/if}
-				<text class="node-label" x={PATH_X0} y="116" text-anchor="middle">{t('chain.leaf')}</text>
+				<text class="node-label" x={PATH_X0} y="176" text-anchor="middle">{t('chain.leaf')}</text>
 			</g>
 
 			<!-- nodes -->
@@ -412,7 +426,10 @@
 		border-left: 3px solid var(--line-strong);
 		background: var(--panel);
 		border-radius: var(--radius-small);
-		min-height: 74px;
+		/* Fixed: pointing at another step changes the content, never the page below. */
+		height: 196px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 	.detail.ok {
 		border-left-color: var(--ok);

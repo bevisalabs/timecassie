@@ -1,4 +1,9 @@
 <script lang="ts">
+	/**
+	 * One moment, shown the same way everywhere (like the header clock): what it is on the
+	 * left, the value on the right, UTC first. UTC and local use the same format,
+	 * YYYY-MM-DD HH:MM:SS.mmm, so they line up; Unix is the exact stored value.
+	 */
 	import { onMount } from 'svelte';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 
@@ -6,42 +11,65 @@
 	let mounted = $state(false);
 	onMount(() => (mounted = true));
 
-	// Always to the millisecond, and the exact Unix timestamp the value is stored as.
 	const utc = $derived(new Date(ms).toISOString().replace('T', ' ').replace('Z', ''));
 	const unix = $derived((ms / 1000).toFixed(3));
-	// The browser's zone is only known on the client, so the local line appears after mount.
-	const local = $derived(
-		mounted
-			? new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3, timeZoneName: 'short' }).format(new Date(ms))
-			: ''
-	);
+
+	/** The browser's zone is only known on the client, so the local row appears after mount. */
+	const local = $derived.by(() => {
+		if (!mounted) return null;
+		const date = new Date(ms);
+		const parts = Object.fromEntries(
+			new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3, hourCycle: 'h23' })
+				.formatToParts(date)
+				.map((p) => [p.type, p.value])
+		);
+		const zone = new Intl.DateTimeFormat(locale(), { timeZoneName: 'short' }).formatToParts(date).find((p) => p.type === 'timeZoneName')?.value ?? '';
+		return { zone, value: `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}.${parts.fractionalSecond}` };
+	});
 </script>
 
 <span class="time" class:large>
-	<span class="utc mono">{utc} <small>{t('time.utc')}</small></span>
-	{#if local}<span class="local">{local} <small>({t('time.local')})</small></span>{/if}
-	<span class="unix mono" title={t('time.unix_hint')}>{t('time.unix')} {unix}</span>
+	<span class="label utc">UTC</span>
+	<span class="value utc">{utc}</span>
+	{#if local}
+		<span class="label" title={t('time.local')}>{local.zone}</span>
+		<span class="value">{local.value}</span>
+	{/if}
+	<span class="label" title={t('time.unix_hint')}>{t('time.unix')}</span>
+	<span class="value">{unix}</span>
 </span>
 
 <style>
 	.time {
-		display: inline-flex;
-		flex-direction: column;
-		line-height: 1.35;
-	}
-	.local {
-		color: var(--muted);
+		display: inline-grid;
+		grid-template-columns: auto auto;
+		gap: 0 12px;
+		align-items: baseline;
+		line-height: 1.4;
 		font-size: 0.86em;
-	}
-	.unix {
 		color: var(--muted);
-		font-size: 0.8em;
+		font-variant-numeric: tabular-nums;
 	}
-	.large .utc {
+	.label {
+		font-weight: 600;
+	}
+	.value {
+		font-family: var(--mono);
+	}
+	.utc {
+		color: var(--ink);
+	}
+	.value.utc {
+		font-weight: 600;
+	}
+	.large {
+		font-size: 15px;
+	}
+	.large .value.utc {
 		font-size: 21px;
 		font-weight: 650;
 	}
-	.large .local {
-		font-size: 15px;
+	.large .label.utc {
+		color: var(--signal);
 	}
 </style>

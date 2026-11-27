@@ -7,6 +7,7 @@
 
 	type GroupBy = 'quality' | 'accuracy' | 'country' | 'region' | 'operator' | 'algorithm' | 'none';
 	let groupBy = $state<GroupBy>('quality');
+	const GROUPINGS: GroupBy[] = ['quality', 'accuracy', 'country', 'region', 'operator', 'algorithm', 'none'];
 
 	const ORDER: Record<string, string[]> = {
 		// The preselection (community) first, so what a stamp uses is visible on arrival.
@@ -53,17 +54,49 @@
 	 * Quick picks: each one only ticks boxes in the list below, so the list always shows
 	 * exactly what a stamp will use.
 	 */
-	const ids = (keep: (a: AuthorityInfo) => boolean) => usable.filter(keep).map((a) => a.id);
-	const within = (ms: number) => ids((a) => a.stated_accuracy !== null && a.stated_accuracy.accuracy_ms <= ms);
-	const picks = $derived([
-		{ label: t('stamp.pick.community'), ids: ids((a) => a.quality === 'community') },
-		{ label: t('stamp.pick.qualified'), ids: ids((a) => a.quality === 'qualified') },
-		{ label: t('stamp.pick.public-ca'), ids: ids((a) => a.quality === 'public-ca') },
-		{ label: t('stamp.pick.eu'), ids: ids((a) => a.region === 'eu') },
-		{ label: t('stamp.pick.all'), ids: ids(() => true) }
-	]);
-	const accuracyPicks = $derived([500, 1000].map((ms) => ({ label: t('clock.quick_within', { accuracy: ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`, count: within(ms).length }), ids: within(ms) })));
-	const isPicked = (list: string[]) => list.length > 0 && list.length === app.selected.length && list.every((id) => app.selected.includes(id));
+	type Base = 'community' | 'qualified' | 'public-ca' | 'eu' | 'all';
+	const BASES: Record<Base, (a: AuthorityInfo) => boolean> = {
+		community: (a) => a.quality === 'community',
+		qualified: (a) => a.quality === 'qualified',
+		'public-ca': (a) => a.quality === 'public-ca',
+		eu: (a) => a.region === 'eu',
+		all: () => true
+	};
+	// The quick pick sets the base; the accuracy filters narrow it, alone or combined.
+	// Every visit starts with the community-run authorities (state.svelte.ts preselection).
+	let base = $state<Base | null>('community');
+	let inTokens = $state(false);
+	let maxMs = $state<number | null>(null);
+	const tokenStated = (a: AuthorityInfo) => a.clock_statements.some((s) => s.source === 'token');
+	const passes = (a: AuthorityInfo, tokens = inTokens, ms = maxMs) => (!tokens || tokenStated(a)) && (ms === null || (a.stated_accuracy !== null && a.stated_accuracy.accuracy_ms <= ms));
+	const result = (b: Base | null, tokens = inTokens, ms = maxMs) => usable.filter((a) => BASES[b ?? 'all'](a) && passes(a, tokens, ms)).map((a) => a.id);
+	const sameAsSelection = (list: string[]) => list.length === app.selected.length && list.every((id) => app.selected.includes(id));
+	/** The selection still is what the picks and filters produce (not changed by hand since). */
+	const current = $derived(base !== null && sameAsSelection(result(base)));
+	function pick(b: Base) {
+		base = b;
+		select(result(b));
+	}
+	function clearAll() {
+		base = null;
+		inTokens = false;
+		maxMs = null;
+		select([]);
+	}
+	function toggleTokens() {
+		inTokens = !inTokens;
+		base ??= 'all';
+		select(result(base));
+	}
+	function toggleMs(ms: number) {
+		maxMs = maxMs === ms ? null : ms;
+		base ??= 'all';
+		select(result(base));
+	}
+	const baseChips = $derived(
+		(['community', 'qualified', 'public-ca', 'eu', 'all'] as Base[]).map((b) => ({ b, label: t(`stamp.pick.${b}`), count: result(b, false, null).length }))
+	);
+	const msLabel = (ms: number) => (ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`);
 	const unusableCount = $derived(unavailable.reduce((n, g) => n + g.members.length, 0));
 	const allSelected = (members: AuthorityInfo[]) => members.every((m) => app.selected.includes(m.id));
 	function toggleGroup(members: AuthorityInfo[], on: boolean) {
@@ -72,23 +105,34 @@
 	}
 </script>
 
+<!-- Two rows of the same kind: what to select, and how to group the list below. -->
 <div class="toolbar">
-	<div class="row picks" role="group" aria-label={t('stamp.pick')}>
-		{#each picks as pick (pick.label)}
-			<button type="button" class="chip" aria-pressed={isPicked(pick.ids)} disabled={pick.ids.length === 0} onclick={() => select(pick.ids)}>{pick.label}</button>
-		{/each}
-		<button type="button" class="chip" disabled={app.selected.length === 0} onclick={() => select([])}>{t('stamp.pick.none')}</button>
-		<span class="divider" aria-hidden="true"></span>
-		{#each accuracyPicks as pick (pick.label)}
-			<button type="button" class="chip" aria-pressed={isPicked(pick.ids)} disabled={pick.ids.length === 0} onclick={() => select(pick.ids)}>{pick.label}</button>
-		{/each}
+	<div class="bar">
+		<span class="bar-label" id="pick-label">{t('auth.select')}</span>
+		<div class="row chips" role="group" aria-labelledby="pick-label">
+			{#each baseChips as c (c.b)}
+				<button type="button" class="chip" aria-pressed={current && base === c.b} disabled={c.count === 0} onclick={() => pick(c.b)}>{c.label}</button>
+			{/each}
+			<button type="button" class="chip" disabled={app.selected.length === 0 && !inTokens && maxMs === null} onclick={clearAll}>{t('stamp.pick.none')}</button>
+		</div>
 	</div>
-	<label class="row groupby">
-		{t('auth.group_by')}
-		<select bind:value={groupBy}>
-			{#each ['quality', 'accuracy', 'country', 'region', 'operator', 'algorithm', 'none'] as g (g)}<option value={g}>{t(`auth.group.${g}`)}</option>{/each}
-		</select>
-	</label>
+	<div class="bar">
+		<span class="bar-label" id="accuracy-label">{t('auth.accuracy_filter')}</span>
+		<div class="row chips" role="group" aria-labelledby="accuracy-label">
+			<button type="button" class="chip" aria-pressed={inTokens} disabled={!inTokens && result(base, true, maxMs).length === 0} onclick={toggleTokens}>{t('auth.filter.tokens', { count: result(base, true, maxMs).length })}</button>
+			{#each [500, 1000] as ms (ms)}
+				<button type="button" class="chip" aria-pressed={maxMs === ms} disabled={maxMs !== ms && result(base, inTokens, ms).length === 0} onclick={() => toggleMs(ms)}>{t('clock.quick_within', { accuracy: msLabel(ms), count: result(base, inTokens, ms).length })}</button>
+			{/each}
+		</div>
+	</div>
+	<div class="bar">
+		<span class="bar-label" id="group-label">{t('auth.group_by')}</span>
+		<div class="row chips" role="group" aria-labelledby="group-label">
+			{#each GROUPINGS as g (g)}
+				<button type="button" class="chip" aria-pressed={groupBy === g} onclick={() => (groupBy = g)}>{t(`auth.group.${g}`)}</button>
+			{/each}
+		</div>
+	</div>
 </div>
 <p class="hint">{t('auth.intro', { minutes: app.healthIntervalMinutes })}</p>
 
@@ -143,25 +187,27 @@
 		background: transparent;
 	}
 	.toolbar {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
-		gap: 10px 18px;
+		display: grid;
+		gap: 8px;
 		margin-bottom: 6px;
 	}
-	.picks {
+	.bar {
+		display: grid;
+		grid-template-columns: 7.5em 1fr;
+		gap: 6px 12px;
+		align-items: center;
+	}
+	.bar-label {
+		font-weight: 600;
+		font-size: 14px;
+	}
+	.chips {
 		gap: 6px;
 	}
-	.divider {
-		width: 1px;
-		align-self: stretch;
-		background: var(--line-strong);
-		margin: 2px 4px;
-	}
-	.groupby {
-		font-weight: 500;
-		margin: 0;
+	@media (max-width: 640px) {
+		.bar {
+			grid-template-columns: 1fr;
+		}
 	}
 	.unusable {
 		margin-top: 18px;

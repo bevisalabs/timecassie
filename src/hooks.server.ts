@@ -1,10 +1,12 @@
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { problem } from '#lib/server/api/http.ts';
 import { getContainer } from '#lib/server/container.ts';
+import { VERSION } from '#lib/server/version.ts';
 
 /** Fail at start, not at the first request, if configuration, registry or key are unusable. */
 export const init: ServerInit = () => {
 	const c = getContainer();
+	console.log(`timething ${VERSION} · ${c.config.deploymentMode} · ${c.config.stampMode} · trust document ${c.registry.digest.slice(0, 16)} · service key ${c.signer.publicKeyHex.slice(0, 16)}`);
 	c.referenceClock?.start();
 	c.health.start();
 	if (c.config.stampMode === 'batched') c.batches.start();

@@ -3,6 +3,7 @@ import { availabilityOf, inDefault, verdictFor } from '#lib/core/policy.ts';
 import { statedAccuracy } from '#lib/core/trust.ts';
 import { LIMITS, RECEIPT_VERSION, type AuthorityInfo, type ServiceInfo } from '#lib/core/schemas.ts';
 import type { Container } from '../container.ts';
+import { VERSION } from '../version.ts';
 import type { Authority } from '../ports.ts';
 
 export function authorityInfo(c: Container, a: Authority): AuthorityInfo {
@@ -33,6 +34,7 @@ export function authorityInfo(c: Container, a: Authority): AuthorityInfo {
 export function serviceInfo(c: Container): ServiceInfo {
 	return {
 		name: 'timething',
+		version: VERSION,
 		receipt_version: RECEIPT_VERSION,
 		stamp_mode: c.config.stampMode,
 		batch_at_seconds: c.config.batchAtSeconds,

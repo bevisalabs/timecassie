@@ -12,5 +12,6 @@ data
 service_key.pem
 __pycache__
 tests
-tools
 docs
+tools/*.py
+tools/__pycache__

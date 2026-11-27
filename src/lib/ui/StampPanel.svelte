@@ -31,6 +31,15 @@
 	const operators = $derived(operatorsIn(app.selected));
 	/** Independent operators among all usable authorities: the highest quorum this server can reach. */
 	const allOperators = $derived(operatorsIn(app.authorities.filter((a) => a.availability === 'usable').map((a) => a.id)));
+	/** What must hold before Stamp can be pressed; shown as a checklist next to the button. */
+	const hashGiven = $derived(files.length > 0 ? files.every((f) => /^[0-9a-f]{64}$/.test(f.hash)) : /^[0-9a-f]{64}$/.test(hash.trim().toLowerCase()));
+	const prerequisites = $derived([
+		{ key: 'hash', ok: hashGiven, text: hashGiven ? t('stamp.req.hash_ok', { count: Math.max(1, files.length) }) : t('stamp.req.hash') },
+		{ key: 'selection', ok: app.selected.length > 0, text: t('stamp.req.selection', { count: app.selected.length, operators }) },
+		{ key: 'quorum', ok: Number.isInteger(quorum) && quorum >= 1 && quorum <= operators, text: Number.isInteger(quorum) && quorum <= operators ? t('stamp.req.quorum_ok', { quorum }) : t('stamp.req.quorum', { quorum, operators }) },
+		{ key: 'clock', ok: app.service?.clock.synced === true, text: app.service?.clock.synced ? t('stamp.req.clock_ok') : t('stamp.req.clock') }
+	]);
+	const ready = $derived(prerequisites.every((p) => p.ok));
 	const quorumTooHigh = $derived(app.loaded && Number.isInteger(quorum) && quorum > operators);
 	async function take(chosen: File[]) {
 		hashing = true;
@@ -166,11 +175,14 @@
 	<!-- What a stamp will use, and the button; the list below changes the selection. -->
 	<div class="actionbar" style="grid-column: 1 / -1">
 		<div class="summary">
-			<strong>{t('stamp.bar', { count: app.selected.length, operators, quorum })}</strong>
-			{#if quorumTooHigh}<small class="status-fail">{t('stamp.quorum_too_high', { quorum, operators })}</small>{/if}
+			<ul class="prereq" aria-label={t('stamp.req.title')}>
+				{#each prerequisites as p (p.key)}
+					<li class:ok={p.ok} class:missing={!p.ok}><span class="mark" aria-hidden="true">{p.ok ? '✓' : '✕'}</span>{p.text}</li>
+				{/each}
+			</ul>
 			{#if error}<small class="status-fail" role="alert">{error}</small>{/if}
 		</div>
-		<button class="primary" disabled={busy || hashing || quorumTooHigh} title={quorumTooHigh ? t('stamp.quorum_too_high', { quorum, operators }) : undefined}>{waiting ? t('stamp.waiting') : busy ? t('stamp.working') : t('stamp.submit')}</button>
+		<button class="primary" disabled={!ready || busy || hashing} title={ready ? undefined : t('stamp.req.title')}>{waiting ? t('stamp.waiting') : busy ? t('stamp.working') : t('stamp.submit')}</button>
 	</div>
 
 	<div id="authorities" class="authorities" role="region" style="grid-column: 1 / -1" aria-labelledby="authorities-title">
@@ -239,6 +251,30 @@
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		background: var(--raised);
+	}
+	.prereq {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 3px;
+		font-size: 14px;
+	}
+	.prereq li {
+		display: flex;
+		gap: 8px;
+		align-items: baseline;
+	}
+	.prereq .mark {
+		width: 1.1em;
+		font-weight: 700;
+		text-align: center;
+	}
+	.prereq .ok .mark {
+		color: var(--ok);
+	}
+	.prereq .missing {
+		color: var(--bad);
 	}
 	.actionbar .summary {
 		display: flex;

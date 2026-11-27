@@ -41,7 +41,8 @@ export async function refresh(): Promise<void> {
 	try {
 		const [list, service] = await Promise.all([
 			fetch('/api/v1/authorities').then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
-			app.service ?? fetch('/api/v1/service').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+			// Re-read every time: the clock status decides whether stamping is possible.
+			fetch('/api/v1/service').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
 		]);
 		const first = !app.loaded;
 		app.authorities = list.authorities;

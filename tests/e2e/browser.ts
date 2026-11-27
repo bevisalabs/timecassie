@@ -69,13 +69,15 @@ try {
 	const clickTab = async (href: string) => js(`document.querySelector('nav.tabs a[href="${href}"]').click()`);
 
 	// One page: inputs, the authority list with quick picks, the action bar
+	check('the footer shows the program version', await until(`/Version [0-9][0-9A-Za-z.+_-]*-[0-9]+-[0-9a-f]{7}/.test(document.querySelector('footer')?.innerText ?? '')`, 10_000) || (await go('/', `/Version [0-9][0-9A-Za-z.+_-]*-[0-9]+-[0-9a-f]{7}/.test(document.querySelector('footer')?.innerText ?? '')`)));
 	check('stamp page loads with the authority list', await go('/', `!!document.querySelector('#hash') && document.querySelectorAll('#authorities tbody tr').length >= 10`));
 	const firstWord = await js(`document.querySelector('h1 .word').textContent`);
 	await sleep(2800);
 	check('headline word changes', (await js(`document.querySelector('h1 .word').textContent`)) !== firstWord && (await js(`document.querySelector('h1').getAttribute('aria-label')`)) === 'Prove that a file, a hash or a signature existed.');
 	check('the community authorities are preselected', (await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`)) === 'FreeTSA|Sigstore public timestamp authority', await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`));
 	check('the Community pick shows as active', (await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.trim() === 'Community')?.getAttribute('aria-pressed')`)) === 'true');
-	check('the action bar counts the selection', /2 authorities · 2 operators · quorum 2/.test(await js(`document.querySelector('.actionbar').innerText`)));
+	check('the checklist counts the selection', /2 authorities selected, from 2 operators/.test(await js(`document.querySelector('.actionbar').innerText`)));
+	check('without a hash, Stamp is disabled and the checklist says why', (await js(`document.querySelector('.actionbar button.primary').disabled`)) === true && /✕\s*No hash or file given yet/.test(await js(`document.querySelector('.actionbar').innerText`)));
 	check('the list has no terms column', !(await js(`[...document.querySelectorAll('thead th')].some((th) => th.textContent.trim() === 'Terms')`)));
 	check('unusable authorities are collapsed, with disabled boxes', await js(`(() => { const d = document.querySelector('details.unusable'); return !!d && !d.open && [...d.querySelectorAll('input[type=checkbox]')].every((c) => c.disabled); })()`));
 	await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.trim() === 'All').click()`);
@@ -89,8 +91,10 @@ try {
 	await js(`(() => { const q = document.querySelector('#quorum'); q.value = '5'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
 	check('an impossible quorum says why', await until(`/needs 5 independent operators; your selection has 2/.test(document.querySelector('.quorum-why')?.innerText ?? '') && document.querySelector('.actionbar button.primary').disabled`, 3000));
 	await js(`(() => { const q = document.querySelector('#quorum'); q.value = '2'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-	check('a reachable quorum enables Stamp again', await until(`!document.querySelector('.quorum-why') && !document.querySelector('.actionbar button.primary').disabled`, 3000));
+	check('a reachable quorum is ticked again', await until(`!document.querySelector('.quorum-why') && /✓\\s*Quorum 2 reachable/.test(document.querySelector('.actionbar').innerText)`, 3000));
 	const hash = 'c0ffee'.padEnd(64, 'a');
+	await js(`(() => { const i = document.querySelector('#hash'); i.value = '${hash}'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+	check('with a hash and a reachable quorum, every prerequisite is ticked and Stamp is enabled', await until(`!document.querySelector('.actionbar button.primary').disabled && document.querySelectorAll('.prereq li.missing').length === 0`, 5000));
 	await js(`(() => { const i = document.querySelector('#hash'); i.value = '${hash}'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('form button.primary').click(); })()`);
 	check('the receipt opens verified on the Verify tab', await until(`location.pathname === '/verify' && !!document.querySelector('.verdict')`, 60_000));
 	check('the Verify tab says where the receipt was saved', await until(`/Receipt saved as receipt-[^ ]+\.json/.test(document.body.innerText)`, 10_000));
@@ -99,9 +103,18 @@ try {
 	check('the receipt file was downloaded, with its salt', savedFile?.timething === 1 && /^[0-9a-f]{64}$/.test(savedFile?.blinding?.salt ?? ''), saved.join(', '));
 	const verdict = (await js(`document.querySelector('.verdict')?.innerText`)) ?? '';
 	check('the stamped hash went through the salt step', (await js(`document.querySelectorAll('dl.salt').length`)) === 1);
-	check('the chain diagram shows every step, all confirmed', (await js(`document.querySelectorAll('figure.chain g.node').length`)) === 9 && (await js(`[...document.querySelectorAll('figure.chain g.node')].every((n) => n.classList.contains('ok'))`)) === true);
+	check('the chain diagram shows every step, the salt included, all confirmed', (await js(`document.querySelectorAll('figure.chain g.node').length`)) === 10 && !!(await js(`document.querySelector('figure.chain g.node[aria-label^="Salt:"]')`)) && (await js(`[...document.querySelectorAll('figure.chain g.node')].every((n) => n.classList.contains('ok'))`)) === true);
 	await js(`document.querySelector('figure.chain g.node[aria-label^="Binding"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
 	check('a step of the diagram shows its exact value', await until(`/SHA-256\\(bind\\)[\\s\\S]*[0-9a-f]{64}/.test(document.querySelector('figure.chain .detail')?.innerText ?? '')`, 3000));
+	{
+		const heights: number[] = [];
+		for (const label of ['Your file', 'Binding', 'Lower edge', 'Seed']) {
+			await js(`document.querySelector('figure.chain g.node[aria-label^="${label}"]').dispatchEvent(new PointerEvent('pointerenter'))`);
+			await sleep(80);
+			heights.push(await js(`document.querySelector('.verdict').getBoundingClientRect().top`));
+		}
+		check('pointing at diagram steps never moves the page below', new Set(heights).size === 1, heights.join(', '));
+	}
 	check('the first card lists the hash, highlighted as yours', (await js(`(() => { const li = document.querySelector('.verdict .hashes li.proven'); return li ? /^[0-9a-f]{64}$/.test(li.querySelector('.hash').textContent) : false; })()`)) === true);
 	check('both network checks are on by default', (await js(`[...document.querySelectorAll('input[type=checkbox]')].filter((c) => /drand|Bitcoin anchor/.test(c.closest('label')?.innerText ?? '')).map((c) => c.checked).join()`)) === 'true,true');
 	check('verdict is Valid', /Valid/.test(verdict) && !/Not valid/.test(verdict), verdict.split('\n')[0]);
@@ -169,16 +182,30 @@ try {
 	// Stated accuracy in the list, quick pick by accuracy, statements in the details
 	await go('/', `document.querySelectorAll('#authorities tbody tr').length >= 10`);
 	check('accuracy column shows value and source', /±1 s[\s\S]*from its policy/.test(await js(`document.querySelector('#authorities').innerText`)) && /not stated/.test(await js(`document.querySelector('#authorities').innerText`)));
+	await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.trim() === 'All').click()`);
 	await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.includes('500 ms')).click()`);
-	check('quick pick by accuracy (up to ±500 ms)', (await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`)) === 'Microsoft Public RSA Time Stamping Authority', await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`));
+	check('accuracy filter narrows the pick (All, up to ±500 ms)', (await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`)) === 'Microsoft Public RSA Time Stamping Authority', await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`));
+	await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.includes('500 ms')).click()`);
+	await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.includes('stated in its tokens')).click()`);
+	await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.includes('±1 s')).click()`);
+	const tokenAndSecond = await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`);
+	check('filters combine: stated in tokens and up to ±1 s', /SSL\.com/.test(tokenAndSecond) && /Microsoft/.test(tokenAndSecond) && !/Georgian|DigiCert|FreeTSA/.test(tokenAndSecond), tokenAndSecond);
 	await js(`[...document.querySelectorAll('#authorities tbody button.name')].find((b) => b.textContent.includes('Sectigo')).click()`);
 	check('details quote the policy statement', await until(`/assures time with ±1 second/.test(document.querySelector('tr.detail')?.innerText ?? '')`, 5000));
+	check('details have the four sections', (await js(`[...document.querySelectorAll('tr.detail .facet h4')].map((h) => h.textContent).join('|')`)) === 'Technical details|Clock accuracy, as stated|Published documents|More');
+	check('details carry no terms verdicts', !/Public service:|Dedicated instance:/.test(await js(`document.querySelector('tr.detail').innerText`)));
+	check('details link the pinned certificate', !!(await js(`document.querySelector('tr.detail a[href$="/trust"][download]')`)));
+	await js(`[...document.querySelectorAll('#authorities .chip')].find((b) => b.textContent.trim() === 'Stated accuracy').click()`);
+	check('group by is a row of buttons', await until(`[...document.querySelectorAll('#authorities .chip')].find((b) => b.textContent.trim() === 'Stated accuracy')?.getAttribute('aria-pressed') === 'true' && /Up to ±500 ms/.test(document.querySelector('#authorities').innerText)`, 3000));
 	check('old /authorities links land on the list', await go('/authorities', `location.pathname === '/' && location.hash === '#authorities'`));
 	await shot('6-accuracy.png');
 
 	// Trust tab: signed document checked in the browser, reference clock
 	check('trust tab: signature valid and clock listed', await go('/trust', `/signature valid/.test(document.body.innerText) && document.querySelectorAll('tbody tr').length >= 6`));
 	check('trust tab: reference clock confirmed', /confirmed/.test(await js(`document.querySelector('main').innerText`)));
+	check('trust tab: the configured time servers are listed, without the host clock', await until(`/ptbtime1\\.ptb\\.de/.test(document.querySelector('main').innerText) && /roughtime\\.se/.test(document.querySelector('main').innerText) && !/host clock [+-]?[0-9]|differs from the reference/i.test(document.querySelector('main').innerText)`, 10_000));
+	check('trust tab: the configuration lists every authority and the signature', (await js(`document.querySelectorAll('main table')[1]?.querySelectorAll('tbody tr').length`)) >= 20 && /Signature\s+[0-9a-f]{128}/.test(await js(`document.querySelector('main').innerText`)));
+	check('trust tab: the signed document can be opened as JSON', /"signature": "[0-9a-f]{128}"/.test(await js(`document.querySelector('pre.json')?.textContent ?? ''`)));
 	await shot('7-trust.png');
 
 	// Language

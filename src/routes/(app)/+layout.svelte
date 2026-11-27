@@ -68,7 +68,7 @@
 	{@render children()}
 	<footer>
 		{#if app.service}
-			<small>{t('footer.key')}: <span class="mono">{app.service.public_key}</span> · {t('footer.mode', { mode: t(`terms.mode.${app.service.deployment_mode}`) })}</small>
+			<small>{t('footer.version', { version: app.service.version })} · {t('footer.key')}: <span class="mono">{app.service.public_key}</span></small>
 		{/if}
 	</footer>
 </main>

@@ -173,6 +173,24 @@ range, time-shift flag, observed algorithm and a short error code. After a resta
 last state is restored from it. Copy it with `sqlite3 health.sqlite ".backup copy.sqlite"`
 or while the server is stopped. Losing it only loses statistics.
 
+## Version
+
+The program version comes from git at build time (`tools/version.ts`):
+`<tag>-<commits since the tag>-<short hash>[-dirty]`, for example `0.0.1-3-7b22bd4-dirty`;
+a leading `v` of the tag is dropped, and without any tag it is `0.0.0-<commits>-<hash>`.
+It is shown in the page footers (full and plain), logged at start, returned by
+`GET /api/v1/service` (`version`) and recorded in every receipt as
+`service.software` (covered by the service signature).
+
+```
+npm run version:print     # the version of the working tree
+npm run docker:up         # container build with the version passed in
+git tag 0.0.1             # start numbering from a release
+```
+
+Container builds have no `.git`; the version is passed as `TIMETHING_VERSION`
+(`npm run docker:up` does that). A plain `docker compose build` gives `0.0.0-unknown`.
+
 ## Plain style (no JavaScript, no CSS)
 
 Add `?style=plain` to any page address (`/?style=plain`, `/verify?style=plain`,

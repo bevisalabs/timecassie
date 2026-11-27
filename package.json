@@ -19,7 +19,9 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
 		"verify": "node cli/verify.ts",
-		"test:e2e": "node tests/e2e/browser.ts"
+		"version:print": "node tools/version.ts",
+		"test:e2e": "node tests/e2e/browser.ts",
+		"docker:up": "TIMETHING_VERSION=$(node tools/version.ts) docker compose up -d --build"
 	},
 	"dependencies": {
 		"asn1js": "^4.1.0",

@@ -1,14 +1,18 @@
 # timething behind your own TLS proxy (see README, "Deployment behind a TLS proxy").
 #
 #   cp .env.example .env    # optional; adjust ORIGIN and the proxy headers
-#   docker compose up -d --build
+#   npm run docker:up        (= TIMETHING_VERSION=$(node tools/version.ts) docker compose up -d --build)
 #
 # Outbound access needed: HTTP/HTTPS to the timestamp authorities, drand, OpenTimestamps;
 # UDP 123 (NTP) and UDP 2002 (Roughtime) for the reference clock. Without the time
 # sources, stamping stays paused (fail closed).
 services:
   timething:
-    build: .
+    build:
+      context: .
+      args:
+        # Set by `npm run docker:up`; plain `docker compose build` gives 0.0.0-unknown.
+        TIMETHING_VERSION: ${TIMETHING_VERSION:-}
     image: timething:latest
     restart: unless-stopped
     env_file:

@@ -13,6 +13,10 @@ ARG NODE_IMAGE=node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4af
 ARG ALPINE_IMAGE=alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
 FROM ${NODE_IMAGE} AS build
+# The program version (tools/version.ts); the build context has no .git, so it is passed in:
+#   TIMETHING_VERSION=$(node tools/version.ts) docker compose build
+ARG TIMETHING_VERSION=
+ENV TIMETHING_VERSION=${TIMETHING_VERSION}
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund

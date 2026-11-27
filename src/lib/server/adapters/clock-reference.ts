@@ -78,6 +78,7 @@ export class ReferenceClock implements Clock {
 
 	private accept(r: RoundResult): void {
 		this.last = r;
+		this.log(r);
 		this.lastRoundMs = monotonicMs();
 		if (r.synced && r.offset_ms !== null && r.uncertainty_ms !== null) {
 			this.estimate = { offset_ms: r.offset_ms, uncertainty_ms: r.uncertainty_ms, measured_mono_ms: r.measured_mono_ms, ntp_operators: r.ntp_operators, roughtime_operators: r.roughtime_operators };
@@ -91,6 +92,15 @@ export class ReferenceClock implements Clock {
 	}
 
 	/** Whole Unix milliseconds, truncated (receipts and timestamps carry integers). */
+	/** One line per round. The host clock's offset is reported here only: it is never used. */
+	private log(r: RoundResult): void {
+		const hosts = r.ntp.filter((n) => n.system_offset_ms !== null).map((n) => n.system_offset_ms!);
+		const host = hosts.length ? hosts.sort((a, b) => a - b)[Math.floor(hosts.length / 2)] : null;
+		const state = r.synced ? 'confirmed' : `NOT confirmed (${r.reason})`;
+		const u = r.uncertainty_ms === null ? '' : ` ±${Math.ceil(r.uncertainty_ms)} ms,`;
+		console.log(`reference clock: ${state},${u} ${r.ntp_operators} NTP / ${r.roughtime_operators} Roughtime operators agree; host clock ${host === null ? 'unknown' : `${host > 0 ? '+' : ''}${host} ms`} (not used)`);
+	}
+
 	now(): number {
 		return this.estimate ? Math.floor(monotonicMs() + this.estimate.offset_ms) : Date.now();
 	}
@@ -123,8 +133,8 @@ export class ReferenceClock implements Clock {
 			min_roughtime_agreeing: this.sources.min_roughtime_agreeing,
 			interval_seconds: this.options.intervalSeconds,
 			checked_ms: this.lastRoundMs === null ? null : Math.round(this.now() - (monotonicMs() - this.lastRoundMs)),
-			system_offset_ms: this.estimate ? Math.round(Date.now() - this.now()) : null,
-			ntp: last?.ntp ?? [],
+			// The host clock's offset is not part of the published status: it is not a reference.
+			ntp: (last?.ntp ?? []).map(({ system_offset_ms: _host, ...n }) => n),
 			roughtime: last?.roughtime ?? []
 		};
 	}

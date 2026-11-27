@@ -4,7 +4,7 @@
 	import { locales } from '#lib/i18n/index.svelte.ts';
 	import { plainHref, translator } from '#lib/plain/link.ts';
 
-	let { data, children }: { data: { lang: string; serviceKey: string; mode: string }; children: Snippet } = $props();
+	let { data, children }: { data: { lang: string; serviceKey: string; mode: string; version: string }; children: Snippet } = $props();
 	const t = $derived(translator(data.lang));
 	const nav = [
 		['/', 'nav.stamp'],
@@ -35,5 +35,5 @@
 
 <footer>
 	<hr />
-	<p><small>{t('footer.key')}: <code>{data.serviceKey}</code> · {t('plain.note')}</small></p>
+	<p><small>{t('footer.version', { version: data.version })} · {t('footer.key')}: <code>{data.serviceKey}</code> · {t('plain.note')}</small></p>
 </footer>

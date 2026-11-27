@@ -303,6 +303,7 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 	progress('service');
 	const signatureOk = await verifyEd25519(fromHex(receipt.service.public_key), fromHex(receipt.signature), signedData(bodyOf(receipt)));
 	checks.push({ part: 'service', status: signatureOk ? 'ok' : 'fail', code: signatureOk ? 'service_signature_ok' : 'service_signature_bad', params: { key: receipt.service.public_key } });
+	checks.push({ part: 'service', status: 'info', code: 'service_software', params: { version: receipt.service.software.version } });
 	if (options.serviceKey === undefined) {
 		checks.push({ part: 'service', status: 'info', code: 'service_key_unpinned' });
 	} else {
