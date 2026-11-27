@@ -57,7 +57,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		});
 	}
 
-	const response = await resolve(event);
+	const plain = event.url.searchParams.get('style') === 'plain' || event.url.pathname.startsWith('/plain');
+	const response = await resolve(event, plain ? { transformPageChunk: ({ html }) => html.replace('<div style="display: contents">', '<div>') } : undefined);
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
 	const csp = response.headers.get('content-security-policy');
 	if (csp) response.headers.set('content-security-policy', csp.replace(/connect-src [^;]*/, connectSources()));

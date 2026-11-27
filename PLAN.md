@@ -14,6 +14,11 @@ Status: **proposal, for review**.
 - A sticky bar keeps "n authorities · m operators · quorum q" and the Stamp button in reach.
 - Algorithm chips dropped: grouping by algorithm, with its group checkbox, covers them.
 - Tabs: Stamp, Verify, Manual request, Trust, Statistics, How it works, API.
+- Authority groups share one fixed column grid.
+- Verify: card 1 is "Hash"; without the stamped file the verdict is orange ("receipt
+  valid, file not matched yet").
+- `?style=plain`: server-rendered pages without JavaScript or CSS (stamp, verify,
+  trust, manual request), reached through the `reroute` hook.
 
 
 ## Iteration 9: no Python outside the import tools, no old configuration, salt step, Docker, Georgia archive

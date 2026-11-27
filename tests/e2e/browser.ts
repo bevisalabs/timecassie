@@ -135,11 +135,13 @@ try {
 		await send('DOM.setFileInputFiles', { nodeId: n, files: [path] });
 	};
 	await setFile('#receipt', join(downloads, receiptFile ?? 'missing.json'));
-	check('a loaded receipt is checked at once', await until(`/Valid/.test(document.querySelector('.verdict')?.innerText ?? '') && !document.querySelector('.part.running')`, 60_000), receiptFile);
-	check('without the file, the salt step waits for it', /add the file/i.test(await js(`document.querySelector('.verdict').innerText`)));
+	check('a loaded receipt is checked at once', await until(`/valid/i.test(document.querySelector('.verdict')?.innerText ?? '') && !document.querySelector('.part.running, .part.waiting')`, 60_000), receiptFile);
+	check('without the file, the first card is orange and says the file is missing', (await js(`document.querySelector('.verdict').classList.contains('warn')`)) && /file not matched yet[\s\S]*Add the stamped file/.test(await js(`document.querySelector('.verdict').innerText`)));
+	check('card 1 is called Hash and marked orange', (await js(`(() => { const p = document.querySelector('.part'); return p.classList.contains('warn') && /^Hash/.test(p.querySelector('header strong').textContent); })()`)) === true);
 	check('without the file, the hash is marked as named in the receipt file', /quarterly-fin.*named in your receipt file/.test((await js(`document.querySelector('.verdict .hashes li.named')?.innerText`)) ?? ''), await js(`document.querySelector('.verdict .hashes')?.innerText`));
 	await setFile('#document', join(downloads, longName));
 	check('choosing the stamped file re-checks with the salt step', await until(`document.querySelectorAll('dl.salt').length === 1 && /Valid/.test(document.querySelector('.verdict')?.innerText ?? '')`, 60_000));
+	check('with the file, the first card is green', (await js(`document.querySelector('.verdict').classList.contains('ok')`)) === true);
 	check('with the file, the hash is proven yours', /your file quarterly-fin/.test((await js(`document.querySelector('.verdict .hashes li.proven')?.innerText`)) ?? ''), await js(`document.querySelector('.verdict .hashes')?.innerText`));
 	await shot('9-hash-list.png');
 
@@ -182,6 +184,26 @@ try {
 	await clickTab('/');
 	check('German stamp page with the list', await until(`/Nicht nutzbar/.test(document.body.innerText) && /Zeitstempeldienste/.test(document.body.innerText)`, 5000));
 	await shot('4-german-stamp.png');
+	// Plain style: no JavaScript, no CSS; stamping and verifying through ordinary forms.
+	const html = { Accept: 'text/html' };
+	const clean = (page: string) => !/<script|<style|rel="stylesheet"|modulepreload| style=/i.test(page);
+	for (const path of ['/?style=plain', '/verify?style=plain', '/trust?style=plain', '/request?style=plain&authority=sslcom', '/?style=plain&lang=de']) {
+		const page = await fetch(base + path, { headers: html }).then((r) => r.text());
+		check(`plain ${path}: no JavaScript, no CSS`, clean(page));
+	}
+	const plainHash = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+	const stampForm = new URLSearchParams([['hashes', `${plainHash}  plain.txt`], ['quorum', '2'], ['servers', 'sslcom'], ['servers', 'georgia'], ['beacon', 'on']]);
+	const stamped = await fetch(base + '/?style=plain', { method: 'POST', headers: { ...html, Origin: base, 'Content-Type': 'application/x-www-form-urlencoded' }, body: stampForm }).then((r) => r.text());
+	const data = /href="data:application\/json;base64,([^"]+)"/.exec(stamped)?.[1];
+	check('plain stamp returns a downloadable receipt', !!data && clean(stamped));
+	if (data) {
+		const body = new FormData();
+		body.append('receipt', new Blob([Buffer.from(data, 'base64')], { type: 'application/json' }), 'receipt.json');
+		body.append('hashes', plainHash);
+		const verified = await fetch(base + '/verify?style=plain', { method: 'POST', headers: { ...html, Origin: base }, body }).then((r) => r.text());
+		check('plain verify: valid, and the hash is marked as yours', /✓ Valid/.test(verified) && /your file/.test(verified) && clean(verified));
+	}
+	check('plain German page', /Stempeln/.test(await fetch(base + '/?style=plain&lang=de', { headers: html }).then((r) => r.text())));
 	check('no script errors or CSP violations', errors.length === 0, errors.slice(0, 3).join(' | '));
 	ws.close();
 } finally {

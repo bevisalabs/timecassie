@@ -173,6 +173,25 @@ range, time-shift flag, observed algorithm and a short error code. After a resta
 last state is restored from it. Copy it with `sqlite3 health.sqlite ".backup copy.sqlite"`
 or while the server is stopped. Losing it only loses statistics.
 
+## Plain style (no JavaScript, no CSS)
+
+Add `?style=plain` to any page address (`/?style=plain`, `/verify?style=plain`,
+`/trust?style=plain`, `/request?style=plain`; `&lang=de` for German). The same service
+is then served as plain server-rendered HTML: no script, no stylesheet, no style
+attribute. Stamping and verifying work through ordinary forms:
+
+- **Stamp:** enter SHA-256 hashes (sha256sum output is accepted), tick authorities,
+  set quorum and evidence. The receipt comes back with a download link; in batched mode
+  a ticket page reloads itself (`<meta http-equiv="refresh">`) until it is ready.
+  Without JavaScript the browser cannot hash or blind a file, so only hashes are
+  entered and no blinding is offered (the server would otherwise see the hash).
+- **Verify:** upload the receipt file and optionally the plain file hashes. The check
+  runs on the server with the same verifier; the page says so. For a check that never
+  leaves the device, use the full page or `cli/verify.ts`.
+
+The plain routes live in `src/routes/plain/` and are reached through the `reroute` hook
+(`src/hooks.ts`); the address keeps its form. Rate limits and all rules are the API's.
+
 ## Docker
 
 ```

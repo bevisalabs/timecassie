@@ -148,7 +148,18 @@
 
 {#snippet table(rows: AuthorityInfo[], selectable: boolean)}
 	<div class="table-scroll">
-		<table>
+		<!-- Every group is its own table: fixed columns keep them aligned with each other. -->
+		<table class="authorities">
+			<colgroup>
+				<col class="c-pick" />
+				<col class="c-name" />
+				<col class="c-operator" />
+				<col class="c-location" />
+				<col class="c-quality" />
+				<col class="c-signature" />
+				<col class="c-accuracy" />
+				<col class="c-status" />
+			</colgroup>
 			<thead>
 				<tr>
 					<th></th>
@@ -221,5 +232,34 @@
 	.warn {
 		border-color: var(--warn, var(--bad));
 		color: var(--warn, var(--bad));
+	}
+	table.authorities {
+		table-layout: fixed;
+		width: 100%;
+		min-width: 860px;
+	}
+	.c-pick {
+		width: 40px;
+	}
+	.c-name {
+		width: 21%;
+	}
+	.c-operator {
+		width: 12%;
+	}
+	.c-location {
+		width: 12%;
+	}
+	.c-quality {
+		width: 11%;
+	}
+	.c-signature {
+		width: 13%;
+	}
+	.c-accuracy {
+		width: 11%;
+	}
+	table.authorities td {
+		overflow-wrap: anywhere;
 	}
 </style>

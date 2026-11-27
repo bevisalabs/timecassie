@@ -13,7 +13,7 @@ export const GET = endpoint((event) => {
 	if (!parsed.success) throw new ApiError(400, 'range must be one of 24h, 7d, 30d, 90d');
 	const [span, bucket] = RANGES[parsed.data];
 	// Align to whole buckets so that consecutive requests show the same buckets.
-	const to = Math.ceil(Date.now() / bucket) * bucket;
+	const to = Math.ceil(getContainer().clock.now() / bucket) * bucket;
 	const from = to - span;
 	return ok(
 		{

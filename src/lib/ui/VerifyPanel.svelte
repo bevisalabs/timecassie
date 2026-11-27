@@ -167,9 +167,12 @@
 	});
 	const checksOf = (part: Part): Check[] => report?.checks.filter((c) => c.part === part) ?? [];
 	/** ok / fail / info when done; running while checked; waiting until its turn. */
+	/** A valid receipt checked without the stamped file: its hashes are fine, but not tied to a file. */
+	const unmatched = $derived(!verifying && report !== null && given.length === 0);
 	const partStatus = (part: Part) => {
 		if (verifying && running === part) return 'running';
 		if (verifying && (running === null || PARTS.indexOf(part) > PARTS.indexOf(running))) return 'waiting';
+		if (part === 'document' && unmatched && !checksOf(part).some((c) => c.status === 'fail')) return 'warn';
 		return checksOf(part).some((c) => c.status === 'fail') ? 'fail' : checksOf(part).some((c) => c.status === 'ok') ? 'ok' : 'info';
 	};
 	const text = (c: Check) => t(`check.${c.code}`, { ...c.params, ...(c.params?.reason ? { reason: t(`token.reason.${c.params.reason}`) } : {}) });
@@ -211,14 +214,15 @@
 </div>
 
 {#if report}
-	<div class="verdict note {verifying ? '' : report.valid ? 'ok' : 'bad'}" aria-live="polite" aria-busy={verifying}>
+	<div class="verdict note {verifying ? '' : !report.valid ? 'bad' : unmatched ? 'warn' : 'ok'}" aria-live="polite" aria-busy={verifying}>
 		{#if verifying}
 			<strong class="checking"><span class="spinner" aria-hidden="true"></span>{t('verify.checking', { part: running ? t(`part.${running}`) : '…' })}</strong>
 		{:else}
-			<strong class={report.valid ? 'status-ok' : 'status-fail'}>{report.valid ? `✓ ${t('verify.valid')}` : `✕ ${t('verify.invalid')}`}</strong>
+			<strong class={!report.valid ? 'status-fail' : unmatched ? 'status-warn' : 'status-ok'}>{!report.valid ? `✕ ${t('verify.invalid')}` : unmatched ? `✓ ${t('verify.valid_no_file')}` : `✓ ${t('verify.valid')}`}</strong>
 		{/if}
 		{#if report.window && report.receipt}
 			<p>{t('verify.summary', { count: report.receipt.hashes.length })}</p>
+			{#if unmatched && report.valid}<p><strong>{t('verify.no_file', { count: report.receipt.hashes.length })}</strong></p>{/if}
 			<ul class="hashes">
 				{#each hashRows as row (row.hash)}
 					<li class:proven={row.proven !== null} class:named={row.proven === null && row.named !== null}>
@@ -232,7 +236,7 @@
 					</li>
 				{/each}
 			</ul>
-			{#if salt}<p>{t(documentNames.length ? 'verify.salted' : 'verify.salted_no_file')}</p>{/if}
+			{#if salt && !unmatched}<p>{t('verify.salted')}</p>{/if}
 			<div class="grid cols-2">
 				<div><small>{t('result.not_before')}</small><br /><Time ms={report.window.not_before_ms} large /></div>
 				<div><small>{t('result.not_after')}</small><br /><Time ms={report.window.not_after_ms} large /></div>
@@ -359,6 +363,12 @@
 	}
 	.part.fail {
 		border-left-color: var(--bad);
+	}
+	.status-warn {
+		color: var(--warn);
+	}
+	.part.warn {
+		border-left-color: var(--warn);
 	}
 	.part.running {
 		border-left-color: var(--signal);
