@@ -433,7 +433,6 @@
 	"stamp.pick.none": "Keine",
 	"auth.unusable": "Nicht nutzbar ({count}): Bedingungen, schwacher Algorithmus oder Zeitabweichung",
 	"verify.handed": "Quittung als {name} gespeichert und unten geprüft. Bewahren Sie die Datei auf: damit kann jeder diese Prüfung wiederholen.",
-	"verify.handed_files": "Vom Stempeln: {names}",
 	"verify.online_beacon": "drand-Beacon-Runde beim drand-Netzwerk prüfen",
 	"verify.online_beacon_hint": "Lädt die angegebene Runde von drand und vergleicht ihre Signatur mit der Quittung. drand erfährt nur die Rundennummer.",
 	"verify.online_anchor": "Bitcoin-Verankerung bei zwei Block-Explorern prüfen",
@@ -561,5 +560,10 @@
 	"stamp.req.quorum_ok": "Quorum {quorum} erreichbar",
 	"stamp.req.quorum": "Quorum {quorum} braucht {quorum} Betreiber; die Auswahl hat {operators}",
 	"stamp.req.clock_ok": "Uhr des Dienstes bestätigt",
-	"stamp.req.clock": "Uhr des Dienstes nicht bestätigt: Stempeln pausiert"
+	"stamp.req.clock": "Uhr des Dienstes nicht bestätigt: Stempeln pausiert",
+	"verify.stamped.file": "{name} wurde mit Zeitstempel belegt",
+	"verify.stamped.hashes": "Die {count} Hash(es) der Quittung wurden mit Zeitstempel belegt",
+	"verify.stamped.add_file": "Fügen Sie die gestempelte Datei hinzu, um das Fenster mit ihr zu verbinden.",
+	"verify.stamped.explain": "Die Mitte des belegten Fensters; der tatsächliche Zeitpunkt liegt innerhalb von ± {half} s davon, zwischen den beiden Grenzen unten.",
+	"verify.stamped.hash": "Ihr Hash wurde mit Zeitstempel belegt"
 }

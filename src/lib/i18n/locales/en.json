@@ -433,7 +433,6 @@
 	"stamp.pick.none": "None",
 	"auth.unusable": "Not usable ({count}): terms, weak algorithm or time shift",
 	"verify.handed": "Receipt saved as {name} and checked below. Keep the file: with it, anyone can repeat this verification.",
-	"verify.handed_files": "From the stamp: {names}",
 	"verify.online_beacon": "Check the drand beacon round with the drand network",
 	"verify.online_beacon_hint": "Fetches the stated round from drand and compares its signature with the receipt. drand learns the round number, nothing else.",
 	"verify.online_anchor": "Check the Bitcoin anchor with two block explorers",
@@ -561,5 +560,10 @@
 	"stamp.req.quorum_ok": "Quorum {quorum} reachable",
 	"stamp.req.quorum": "Quorum {quorum} needs {quorum} operators; the selection has {operators}",
 	"stamp.req.clock_ok": "Service clock confirmed",
-	"stamp.req.clock": "Service clock not confirmed: stamping is paused"
+	"stamp.req.clock": "Service clock not confirmed: stamping is paused",
+	"verify.stamped.file": "{name} was timestamped",
+	"verify.stamped.hashes": "The receipt's {count} hash(es) were timestamped",
+	"verify.stamped.add_file": "Add the stamped file to tie the window to it.",
+	"verify.stamped.explain": "The middle of the proven window; the real moment lies within ± {half} s of it, between the two edges below.",
+	"verify.stamped.hash": "Your hash was timestamped"
 }

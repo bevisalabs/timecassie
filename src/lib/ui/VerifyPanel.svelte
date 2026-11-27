@@ -20,6 +20,9 @@
 	let given = $state<{ name: string; hash: string }[]>([]);
 	/** Files stamped a moment ago on the Stamp page, already hashed there. */
 	let handedDocuments = $state<{ name: string; hash: string }[]>([]);
+	const handedLabel = $derived(
+		handedDocuments.length === 0 ? '' : handedDocuments.length === 1 ? handedDocuments[0].name || t('verify.hash_unnamed') : t('file.several', { count: handedDocuments.length })
+	);
 	const documentNames = $derived([...handedDocuments.map((d) => d.name || d.hash.slice(0, 12) + '…'), ...documentFiles.map((f) => f.name)]);
 	let quorum = $state<number | null>(null);
 	// Network checks, each separately; on by default (the page's CSP allows exactly these hosts).
@@ -177,6 +180,11 @@
 	});
 	const checksOf = (part: Part): Check[] => report?.checks.filter((c) => c.part === part) ?? [];
 	/** ok / fail / info when done; running while checked; waiting until its turn. */
+	/** Finished, valid, and no check failed: the window is proven. */
+	const proven = $derived(!verifying && report !== null && report.valid && report.window !== null && !report.checks.some((c) => c.status === 'fail'));
+	/** The timestamp shown: the middle of the window, and half its width as tolerance (seconds). */
+	const middle = $derived(report?.window ? Math.floor((report.window.not_before_ms + report.window.not_after_ms) / 2) : 0);
+	const half = $derived(report?.window ? ((report.window.not_after_ms - report.window.not_before_ms) / 2000).toFixed(3) : '0');
 	/** A valid receipt checked without the stamped file: its hashes are fine, but not tied to a file. */
 	const unmatched = $derived(!verifying && report !== null && given.length === 0);
 	const partStatus = (part: Part) => {
@@ -196,8 +204,8 @@
 	</div>
 	<div class="field">
 		<span class="label">{t('verify.document')}</span>
-		<FileField id="document" label={t('file.choose')} multiple onfiles={loadDocuments} />
-		{#if handedDocuments.length}<small title={documentNames.join('\n')}>{t('verify.handed_files', { names: handedDocuments.map((d) => shortName(d.name || d.hash.slice(0, 12) + '…')).join(', ') })}</small>{/if}
+		<!-- Files handed over from the Stamp page show in the field itself, like the receipt file. -->
+		<FileField id="document" label={t('file.choose')} multiple current={handedLabel} onfiles={loadDocuments} />
 	</div>
 	<div class="field row">
 		<label for="vquorum" style="margin: 0">{t('verify.quorum')}</label>
@@ -223,6 +231,23 @@
 	{#if message}<span>{message}</span>{/if}
 </div>
 
+{#if proven && report?.window && report.receipt}
+	<!-- One timestamp inside the proven window: its middle, ± half the width. The edges
+	     themselves are in the verdict card below. Shown only when no check failed. -->
+	<div class="stamped {unmatched ? 'unmatched' : 'matched'}" role="region" aria-labelledby="stamped-title">
+		<h3 id="stamped-title">
+			✓ {unmatched ? t('verify.stamped.hashes', { count: report.receipt.hashes.length }) : followed?.fileName ? t('verify.stamped.file', { name: shortName(followed.fileName, 40) }) : t('verify.stamped.hash')}
+		</h3>
+		<div class="moment">
+			<Time ms={middle} large />
+			<span class="tolerance">± {half} s</span>
+		</div>
+		<p class="hint">
+			{t('verify.stamped.explain', { half })}
+			{#if unmatched}<strong>{t('verify.stamped.add_file')}</strong>{/if}
+		</p>
+	</div>
+{/if}
 {#if report?.receipt && followed}
 	<ChainDiagram
 		receipt={report.receipt}
@@ -494,6 +519,43 @@
 		font-weight: 600;
 		display: block;
 		margin-bottom: 6px;
+	}
+	.stamped {
+		margin: 22px 0 6px;
+		padding: 18px 22px 14px;
+		border-radius: var(--radius);
+		border: 1px solid var(--line);
+		border-left: 4px solid var(--ok);
+		background: color-mix(in srgb, var(--ok) 7%, var(--raised));
+	}
+	.stamped.unmatched {
+		border-left-color: var(--warn);
+		background: color-mix(in srgb, var(--warn) 7%, var(--raised));
+	}
+	.stamped h3 {
+		margin: 0 0 14px;
+		font-family: var(--display);
+		font-size: 20px;
+		overflow-wrap: anywhere;
+	}
+	.stamped.matched h3 {
+		color: var(--ok);
+	}
+	.stamped.unmatched h3 {
+		color: var(--warn);
+	}
+	.moment {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 6px 18px;
+	}
+	.tolerance {
+		font: 650 21px var(--mono);
+		color: var(--signal);
+	}
+	.stamped p {
+		margin: 12px 0 0;
 	}
 	.hashes {
 		list-style: none;
