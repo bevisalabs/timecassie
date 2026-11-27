@@ -2,7 +2,7 @@
 	/** The authority table used on the Authorities and Stamp tabs: same columns, same details. */
 	import type { AuthorityInfo } from '#lib/core/schemas.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import { accuracyText, algorithmText, conditionText, errorText, termsKey } from './format.ts';
+	import { accuracyText, algorithmText, conditionText, errorText } from './format.ts';
 	import { app, toggle } from './state.svelte.ts';
 	import Time from './Time.svelte';
 
@@ -28,7 +28,7 @@
 {#snippet details(a: AuthorityInfo)}
 	<tr class="detail">
 		<td></td>
-		<td colspan="8">
+		<td colspan="7">
 			<div class="grid cols-2">
 				<div>
 					<strong>{t('auth.col.terms')}</strong>
@@ -133,7 +133,6 @@
 		<td>{a.operator}</td>
 		<td><span class="badge mono">{a.country}</span> {countryName(a.country)}<br /><small>{t(`auth.region.${a.region}`)}</small></td>
 		<td><span class="badge {a.quality}" title={t(`auth.quality.${a.quality}.long`)}>{t(`auth.quality.${a.quality}`)}</span></td>
-		<td><span class="badge terms-{termsKey(a)}" title={t(`terms.${termsKey(a)}.long`)}>{t(`terms.${termsKey(a)}`)}</span></td>
 		<td class="mono">{algorithmText(a.algorithm)}</td>
 		<td>
 			{#if a.stated_accuracy}
@@ -163,7 +162,6 @@
 					<th>{t('auth.col.operator')}</th>
 					<th>{t('auth.col.location')}</th>
 					<th>{t('auth.col.quality')}</th>
-					<th>{t('auth.col.terms')}</th>
 					<th>{t('auth.col.algorithm')}</th>
 					<th>{t('auth.col.accuracy')}</th>
 					<th>{t('auth.col.health')}</th>

@@ -10,11 +10,11 @@
 
 	const tabs = [
 		{ href: '/', key: 'stamp' },
-		{ href: '/authorities', key: 'authorities' },
-		{ href: '/statistics', key: 'statistics' },
 		{ href: '/verify', key: 'verify' },
+		{ href: '/authorities', key: 'authorities' },
 		{ href: '/request', key: 'request' },
 		{ href: '/trust', key: 'trust' },
+		{ href: '/statistics', key: 'statistics' },
 		{ href: '/how', key: 'how' },
 		{ href: '/developers', key: 'api' }
 	];

@@ -16,6 +16,11 @@ export const app = $state({
 	handover: null as ReceiptFile | null
 });
 
+/** What a stamp uses until the visitor chooses: the community-run authorities. */
+export function preselection(): string[] {
+	return app.authorities.filter((a) => a.availability === 'usable' && a.quality === 'community').map((a) => a.id);
+}
+
 export function operatorsIn(ids: string[]): number {
 	return new Set(app.authorities.filter((a) => ids.includes(a.id)).map((a) => a.operator)).size;
 }
@@ -66,7 +71,7 @@ export async function refresh(): Promise<void> {
 		app.loadError = false;
 		if (first) {
 			app.custom = storedCustom();
-			select(app.custom ?? app.authorities.filter((a) => a.in_default).map((a) => a.id));
+			select(preselection());
 		}
 	} catch {
 		app.loadError = true;

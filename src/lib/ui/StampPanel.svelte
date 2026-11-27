@@ -32,10 +32,9 @@
 	const usableAuthorities = $derived(app.authorities.filter((a) => a.availability === 'usable'));
 	const ids = (keep: (a: (typeof usableAuthorities)[number]) => boolean) => usableAuthorities.filter(keep).map((a) => a.id);
 	const picks = $derived([
-		{ key: 'default', ids: ids((a) => a.in_default) },
+		{ key: 'community', ids: ids((a) => a.quality === 'community') },
 		{ key: 'qualified', ids: ids((a) => a.quality === 'qualified') },
 		{ key: 'public-ca', ids: ids((a) => a.quality === 'public-ca') },
-		{ key: 'community', ids: ids((a) => a.quality === 'community') },
 		{ key: 'eu', ids: ids((a) => a.region === 'eu') },
 		{ key: 'all', ids: ids(() => true) }
 	]);

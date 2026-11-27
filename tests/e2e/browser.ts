@@ -67,7 +67,9 @@ try {
 	// Authorities tab: list, blocked groups, terms badges
 	check('authorities tab loads', await go('/authorities', `document.querySelectorAll('tbody tr').length >= 20`));
 	check('blocked group is listed with disabled checkboxes', await js(`(() => { const g = document.querySelector('.group.disabled'); return !!g && [...g.querySelectorAll('input[type=checkbox]')].every((c) => c.disabled); })()`));
-	check('terms badges are shown', (await js(`document.querySelectorAll('.badge[class*="terms-"]').length`)) >= 20);
+	check('the list has no terms column', !(await js(`[...document.querySelectorAll('thead th')].some((th) => th.textContent.trim() === 'Terms')`)));
+	// start from an empty selection (a fresh visit preselects the community authorities)
+	await js(`document.querySelectorAll('tbody input[type=checkbox]:checked').forEach((box) => box.click())`);
 	// pick two authorities whose terms are least restrictive for a test stamp
 	await js(`(() => { for (const id of ['sslcom', 'georgia']) { const box = document.querySelector('input[aria-label="' + [...document.querySelectorAll('tbody tr')].find((r) => r.textContent.includes(id))?.querySelector('input').getAttribute('aria-label') + '"]'); if (box && !box.checked) box.click(); } })()`);
 
@@ -84,7 +86,9 @@ try {
 	check('a quick selection replaces the list', (await js(`document.querySelectorAll('.selected tbody button.name').length`)) > 2);
 	await js(`[...document.querySelectorAll('form button.chip')].find((b) => b.textContent.includes('Custom selection')).click()`);
 	check('the custom selection comes back exactly', (await js(`[...document.querySelectorAll('.selected tbody button.name')].map((e) => e.textContent).sort().join('|')`)) === 'Georgian Public Service Development Agency TSA|SSL.com Timestamping Unit');
-	check('custom selection survives a reload', await go('/', `document.querySelectorAll('.selected tbody button.name').length === 2`));
+	check('a fresh visit preselects the community authorities', await go('/', `[...document.querySelectorAll('.selected tbody button.name')].map((e) => e.textContent).sort().join('|') === 'FreeTSA|Sigstore public timestamp authority'`), await js(`[...document.querySelectorAll('.selected tbody button.name')].map((e) => e.textContent).join('|')`));
+	await js(`[...document.querySelectorAll('form button.chip')].find((b) => b.textContent.includes('Custom selection')).click()`);
+	check('the custom selection is still one click away', (await js(`document.querySelectorAll('.selected tbody button.name').length`)) === 2);
 	check('every file picker is the styled one', (await js(`document.querySelectorAll('input[type=file]:not(.native)').length`)) === 0);
 	check('algorithm chips exist', (await js(`[...document.querySelectorAll('button.chip.mono')].map((b) => b.textContent).join(',')`)) === 'RSA,ECDSA,SHA-256,SHA-384,SHA-512');
 	const hash = 'c0ffee'.padEnd(64, 'a');

@@ -2,15 +2,14 @@
 	import type { AuthorityInfo } from '#lib/core/schemas.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import AuthorityRows from './AuthorityRows.svelte';
-	import { ACCURACY_BUCKETS, accuracyBucket, termsKey } from './format.ts';
+	import { ACCURACY_BUCKETS, accuracyBucket } from './format.ts';
 	import { app, setCustom } from './state.svelte.ts';
 
-	type GroupBy = 'quality' | 'terms' | 'accuracy' | 'country' | 'region' | 'operator' | 'algorithm' | 'none';
+	type GroupBy = 'quality' | 'accuracy' | 'country' | 'region' | 'operator' | 'algorithm' | 'none';
 	let groupBy = $state<GroupBy>('quality');
 
 	const ORDER: Record<string, string[]> = {
 		quality: ['qualified', 'public-ca', 'community', 'unknown'],
-		terms: ['permitted', 'not_addressed', 'conditioned', 'no_terms_found', 'unreviewed'],
 		accuracy: [...ACCURACY_BUCKETS]
 	};
 	const regionNames = $derived.by(() => {
@@ -29,14 +28,12 @@
 
 	function keyOf(a: AuthorityInfo): string {
 		if (groupBy === 'none') return '';
-		if (groupBy === 'terms') return termsKey(a);
 		if (groupBy === 'accuracy') return accuracyBucket(a);
 		if (groupBy === 'algorithm') return `${a.algorithm.signature} / ${a.algorithm.digest}`;
 		return a[groupBy];
 	}
 	function labelOf(key: string): { label: string; hint: string } {
 		if (groupBy === 'quality') return { label: t(`auth.quality.${key}`), hint: t(`auth.quality.${key}.long`) };
-		if (groupBy === 'terms') return { label: t(`terms.${key}`), hint: t(`terms.${key}.long`) };
 		if (groupBy === 'accuracy') return { label: t(`clock.bucket.${key}`), hint: key === 'not-stated' ? t('clock.none') : '' };
 		if (groupBy === 'region') return { label: t(`auth.region.${key}`), hint: '' };
 		if (groupBy === 'country') return { label: `${countryName(key)} (${key})`, hint: '' };
@@ -65,7 +62,7 @@
 	<label class="row" style="font-weight: 500; margin: 0">
 		{t('auth.group_by')}
 		<select bind:value={groupBy}>
-			{#each ['quality', 'terms', 'accuracy', 'country', 'region', 'operator', 'algorithm', 'none'] as g (g)}<option value={g}>{t(`auth.group.${g}`)}</option>{/each}
+			{#each ['quality', 'accuracy', 'country', 'region', 'operator', 'algorithm', 'none'] as g (g)}<option value={g}>{t(`auth.group.${g}`)}</option>{/each}
 		</select>
 	</label>
 </div>
@@ -77,7 +74,6 @@
 		</button>
 	{/each}
 </div>
-{#if app.service}<p class="note">{t('terms.mode_note', { mode: t(`terms.mode.${app.service.deployment_mode}`) })}</p>{/if}
 
 {#if app.loadError && !app.loaded}
 	<p class="note bad">{t('auth.error')}</p>
