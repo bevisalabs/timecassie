@@ -3,7 +3,7 @@
  * is generated from this list, so the two cannot drift apart.
  */
 import type { z } from 'zod';
-import { AuthorityList, GroupList, HistoryRange, HistoryResponse, Problem, Receipt, ServiceInfo, StampRequest, Ticket, UpgradeRequest, UpgradeResponse } from '#lib/core/schemas.ts';
+import { AuthorityList, GroupList, HistoryRange, HistoryResponse, Problem, Receipt, ServiceInfo, SignedTrustDocument, StampRequest, Ticket, UpgradeRequest, UpgradeResponse } from '#lib/core/schemas.ts';
 
 export interface Operation {
 	method: 'get' | 'post';
@@ -112,6 +112,15 @@ export const operations: Operation[] = [
 		tag: 'service',
 		summary: 'Public key, receipt format, defaults and limits of this service',
 		success: { status: 200, description: 'Service description', schema: ServiceInfo },
+		errors: []
+	},
+	{
+		method: 'get',
+		path: '/trust',
+		operationId: 'getTrustDocument',
+		tag: 'service',
+		summary: 'The trust document of this instance (authorities, anchors, beacon, calendars, time sources), signed with the service key',
+		success: { status: 200, description: 'Signed trust document', schema: SignedTrustDocument },
 		errors: []
 	},
 	{

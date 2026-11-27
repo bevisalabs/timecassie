@@ -10,9 +10,10 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { blindHash, unwrapReceiptFile } from '../src/lib/core/blind.ts';
+import { unwrapReceiptFile } from '../src/lib/core/blind.ts';
 import { verifyReceipt, type Check } from '../src/lib/core/verify.ts';
-import { loadRegistry } from '../src/lib/server/services/registry.ts';
+import { trustListOf, verifierSourcesOf } from '../src/lib/core/trust.ts';
+import { loadTrustDocument } from '../src/lib/server/services/registry.ts';
 
 function fail(message: string): never {
 	console.error(message);
@@ -42,13 +43,16 @@ try {
 const documentHashes: string[] = [];
 for (const file of args.values.file ?? []) {
 	const hash = createHash('sha256').update(readFileSync(file)).digest('hex');
-	documentHashes.push(input.salt ? await blindHash(input.salt, hash) : hash);
+	documentHashes.push(hash);
 }
 
+const trustDocument = loadTrustDocument(args.values.config);
 const report = await verifyReceipt(input.receipt, {
-	trust: loadRegistry(args.values.config).trustList(),
+	trust: trustListOf(trustDocument),
+	sources: verifierSourcesOf(trustDocument),
 	quorum,
 	documentHashes,
+	salt: input.salt ?? undefined,
 	serviceKey: args.values['service-key'],
 	online: args.values.online ? { fetch: (url, init) => fetch(url, init) } : undefined
 });
@@ -56,7 +60,14 @@ const report = await verifyReceipt(input.receipt, {
 const mark = { ok: '  ok  ', fail: ' FAIL ', info: '  --  ' } as const;
 const time = (ms: unknown) => (typeof ms === 'number' ? new Date(ms).toISOString() : '');
 const line = (c: Check) => `${mark[c.status]} ${c.part.padEnd(8)} ${c.authority ? c.authority.padEnd(18) : ''}${c.code}${c.token ? '  ' + time(c.token.time_ms) + '  ' + c.token.algorithm : ''}${!c.token && c.params ? '  ' + JSON.stringify(c.params) : ''}`;
-for (const check of report.checks) console.log(line(check));
+for (const check of report.checks) {
+	console.log(line(check));
+	if (check.blinding) {
+		console.log(`               file sha256  ${check.blinding.file_hash}`);
+		console.log(`               salt         ${check.blinding.salt}`);
+		console.log(`               blinded      ${check.blinding.blinded}   = SHA-256("timething/v2/blind\\0" || salt || file sha256)`);
+	}
+}
 console.log();
 if (report.receipt) for (const leaf of report.receipt.hashes) console.log(`hash        ${leaf.hash}${input.salt ? '  (blinded)' : ''}  leaf ${leaf.index + 1} of ${report.receipt.tree.size}`);
 if (report.window) {

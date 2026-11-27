@@ -1,5 +1,5 @@
 import { fromBase64, fromHex, randomBytes, toBase64, toHex, type Bytes } from '#lib/core/bytes.ts';
-import { OTS_CALENDARS, isKnownCalendar, type Fetch } from '#lib/core/external.ts';
+import { isKnownCalendar, type Fetch } from '#lib/core/external.ts';
 import { bitcoinAttestations, dumpProof, loadProof, mergeNode, newProof, parseTimestamp, pendingAttestations, type OtsNode } from '#lib/core/ots.ts';
 import type { Anchor } from '#lib/core/schemas.ts';
 import type { AnchorService } from '../ports.ts';
@@ -14,7 +14,10 @@ export class OpenTimestampsAnchor implements AnchorService {
 	private readonly timeoutMs: number;
 	private readonly calendars: readonly string[];
 
-	constructor(fetchFn: Fetch, timeoutMs: number, calendars: readonly string[] = OTS_CALENDARS) {
+	private readonly allowedDomains: readonly string[];
+
+	constructor(fetchFn: Fetch, timeoutMs: number, calendars: readonly string[], allowedDomains: readonly string[]) {
+		this.allowedDomains = allowedDomains;
 		this.fetchFn = fetchFn;
 		this.timeoutMs = timeoutMs;
 		this.calendars = calendars;
@@ -50,7 +53,7 @@ export class OpenTimestampsAnchor implements AnchorService {
 		if (toHex(proof.digest) !== anchor.digest) throw new Error('proof does not belong to this digest');
 		let changed = false;
 		for (const pending of pendingAttestations(proof.root)) {
-			if (!isKnownCalendar(pending.calendar)) continue;
+			if (!isKnownCalendar(pending.calendar, this.allowedDomains)) continue;
 			try {
 				const url = `${pending.calendar.replace(/\/+$/, '')}/timestamp/${toHex(pending.node.message)}`;
 				const response = await this.fetchFn(url, { headers: HEADERS, signal: AbortSignal.timeout(this.timeoutMs * 2) });

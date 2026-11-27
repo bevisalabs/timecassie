@@ -71,8 +71,19 @@ export interface TicketStore {
 	close(): void;
 }
 
+/** Whether the service's time is confirmed (see adapters/clock-reference.ts). */
+export interface ClockStatus {
+	synced: boolean;
+	/** Maximum error of now(), ms, including drift since the last measurement; null when unknown. */
+	uncertainty_ms: number | null;
+	ntp_operators: number;
+	roughtime_operators: number;
+}
+
 export interface Clock {
+	/** Unix ms. The reference time once measured; before that the system clock. */
 	now(): number;
+	status(): ClockStatus;
 }
 
 /** One health probe, as stored. `error` is a short code, never text from the authority. */

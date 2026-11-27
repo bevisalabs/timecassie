@@ -41,7 +41,7 @@ describe('POST /stamps', () => {
 		const receipt = Receipt.parse(r.json);
 		expect(receipt.hashes.map((h) => h.hash)).toEqual([HASH]);
 		expect(receipt.request).toMatchObject({ quorum: 3, on_shortfall: 'fail', authorities: ['alpha', 'alpha2', 'beta', 'delta', 'gamma'] });
-		expect((await verifyReceipt(receipt, { trust: w.container.registry.trustList() })).valid).toBe(true);
+		expect((await verifyReceipt(receipt, { ...w.container.registry.verifier() })).valid).toBe(true);
 	});
 
 	it('accepts several lines of sha256sum output as one request', async () => {
@@ -50,7 +50,7 @@ describe('POST /stamps', () => {
 		expect(r.status).toBe(201);
 		expect(r.json.hashes.map((h: { hash: string }) => h.hash).sort()).toEqual([HASH, other].sort());
 		expect(r.json.tree.size).toBe(2);
-		expect((await verifyReceipt(Receipt.parse(r.json), { trust: w.container.registry.trustList(), documentHashes: [HASH, other] })).valid).toBe(true);
+		expect((await verifyReceipt(Receipt.parse(r.json), { ...w.container.registry.verifier(), documentHashes: [HASH, other] })).valid).toBe(true);
 	});
 
 	it('accepts what curl -d sends by default', async () => {

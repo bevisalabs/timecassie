@@ -90,7 +90,17 @@ export const Terms = z
 		summary: z.string().max(600).nullable().meta({ description: 'Short English summary of the review' }),
 		contact: z.string().max(200).nullable(),
 		reviewed: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
-		sources: z.array(z.url()).max(12),
+		sources: z
+			.array(
+				z.strictObject({
+					url: z.url({ protocol: /^https?$/ }),
+					title: z.string().min(1).max(200),
+					version: z.string().max(80).nullable(),
+					lang: z.string().regex(/^[a-z]{2}$/),
+					archive: z.boolean().meta({ description: 'Retrieved into docs/terms/<archive>/ by tools/terms-archive.ts; false: link only' })
+				})
+			)
+			.max(12),
 		archive: z.string().regex(/^[a-z0-9-]+$/).nullable().meta({ description: 'Folder under docs/terms holding the retrieved documents' })
 	})
 	.refine((t) => (t.status === 'reviewed') === (t.public !== null && t.dedicated !== null), { message: 'reviewed terms need both verdicts, other states none' })
@@ -139,7 +149,10 @@ export type StampRequest = z.infer<typeof StampRequest>;
 export const TokenEntry = z
 	.strictObject({
 		authority: AuthorityId,
-		time_ms: z.int().nonnegative().meta({ description: 'Time signed by the authority, milliseconds since the Unix epoch' }),
+		time_ms: z.int().nonnegative().meta({ description: 'Time signed by the authority (genTime), milliseconds since the Unix epoch' }),
+		resolution_ms: z.int().min(1).max(1000).meta({ description: 'Granularity of genTime: 1000 for whole seconds' }),
+		accuracy_ms: z.int().nonnegative().max(86_400_000).nullable().meta({ description: 'Accuracy used for this token: the larger of what the token states and what the authority documents; null if neither states one' }),
+		accuracy_source: z.enum(['token', 'policy', 'regulation', 'none']).meta({ description: 'Where accuracy_ms was stated; none means nothing bounds this authority\'s clock beyond its time step' }),
 		token: z.string().max(LIMITS.maxTokenBase64).meta({ description: 'RFC 3161 TimeStampResp, DER, base64' })
 	})
 	.meta({ id: 'TokenEntry' });
@@ -188,6 +201,14 @@ const RequestEcho = z.strictObject({
 });
 const ServiceEcho = z.strictObject({
 	public_key: Hex64.meta({ description: 'Ed25519 public key of the issuing service' }),
+	trust_document: Hex64.meta({ description: 'Digest of the trust document the service used (GET /api/v1/trust)' }),
+	clock: z
+		.strictObject({
+			uncertainty_ms: z.int().nonnegative().meta({ description: 'Maximum error of the service clock when the receipt was issued' }),
+			ntp_operators: z.int().nonnegative().meta({ description: 'Independent NTP operators that agreed' }),
+			roughtime_operators: z.int().nonnegative().meta({ description: 'Roughtime operators that confirmed it (signed answers)' })
+		})
+		.meta({ description: 'The service clock behind received_ms and responded_ms. The window never depends on it.' }),
 	received_ms: z.int().nonnegative(),
 	responded_ms: z.int().nonnegative()
 });
@@ -281,6 +302,38 @@ export const QualityEvidence = z.strictObject({
 	checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 });
 
+/** One pinned certificate of an authority, inline in the trust document. */
+export const TrustAnchor = z.strictObject({
+	der: z.base64().max(16_384).meta({ description: 'DER certificate, base64' }),
+	sha256: Hex64.meta({ description: 'SHA-256 of the DER bytes; checked at load' }),
+	source: z.enum(['trusted-list', 'system-store', 'operator', 'first-use']).meta({ description: 'Where the certificate was obtained' }),
+	subject: z.string().max(400)
+});
+export type TrustAnchor = z.infer<typeof TrustAnchor>;
+
+const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const AccuracyMs = z.int().nonnegative().max(3_600_000);
+
+/**
+ * What an authority's clock is stated to achieve. Only statements found are recorded, never
+ * an assumption: `policy` is the authority's own published document, `regulation` a binding
+ * rule it operates under, `token` what its signed tokens state (observed on `observed`).
+ */
+export const ClockStatement = z.discriminatedUnion('source', [
+	z.strictObject({
+		source: z.enum(['policy', 'regulation']),
+		accuracy_ms: AccuracyMs,
+		document: z.string().regex(/^docs\/terms\/[a-z0-9-]+\/[A-Za-z0-9._-]+$/).nullable().meta({ description: 'Archived copy, if any' }),
+		url: z.url({ protocol: /^https$/ }),
+		section: z.string().min(1).max(200),
+		quote: z.string().min(1).max(600),
+		translation: z.string().max(600).nullable(),
+		found: IsoDate
+	}),
+	z.strictObject({ source: z.literal('token'), accuracy_ms: AccuracyMs, resolution_ms: z.int().min(1).max(1000), observed: IsoDate })
+]);
+export type ClockStatement = z.infer<typeof ClockStatement>;
+
 export const AuthorityInfo = z
 	.strictObject({
 		id: AuthorityId,
@@ -297,6 +350,11 @@ export const AuthorityInfo = z
 		terms_verdict: TermsVerdict.nullable().meta({ description: 'The verdict for the deployment mode of this server' }),
 		aliases: z.array(z.string()).meta({ description: 'Other URLs answering with the same signing key' }),
 		anchor_source: z.enum(['trusted-list', 'system-store', 'operator', 'first-use']),
+		stated_accuracy: z
+			.strictObject({ accuracy_ms: z.int().nonnegative(), source: z.enum(['token', 'policy', 'regulation']) })
+			.nullable()
+			.meta({ description: 'Largest accuracy the authority states (in its documents or tokens), and where. null: none stated; nothing is assumed.' }),
+		clock_statements: z.array(ClockStatement).meta({ description: 'Every statement found about this authority\'s clock, with source' }),
 		in_default: z.boolean(),
 		groups: z.array(GroupId),
 		trust_anchor_sha256: z.array(Hex64),
@@ -315,7 +373,7 @@ export const AuthorityList = z
 export const GroupInfo = z
 	.strictObject({
 		id: GroupId,
-		kind: z.enum(['explicit', 'quality', 'region', 'country', 'operator', 'algorithm', 'digest', 'terms', 'blocked']),
+		kind: z.enum(['explicit', 'quality', 'region', 'country', 'operator', 'algorithm', 'digest', 'terms', 'accuracy', 'blocked']),
 		selectable: z.boolean().meta({ description: 'false for groups of authorities this server never contacts' }),
 		members: z.array(AuthorityId),
 		operators: z.int().nonnegative()
@@ -324,6 +382,39 @@ export const GroupInfo = z
 export type GroupInfo = z.infer<typeof GroupInfo>;
 
 export const GroupList = z.strictObject({ groups: z.array(GroupInfo) }).meta({ id: 'GroupList' });
+
+/** The service's reference clock (SNTP agreed by independent operators, checked with Roughtime). */
+export const ClockInfo = z
+	.strictObject({
+		synced: z.boolean().meta({ description: 'false: stamping is refused until the clock is confirmed again' }),
+		uncertainty_ms: z.int().nonnegative().nullable(),
+		ntp_operators: z.int().nonnegative(),
+		roughtime_operators: z.int().nonnegative(),
+		reason: z.enum(['pending', 'ntp_insufficient', 'ntp_disagree', 'uncertainty', 'roughtime_insufficient', 'roughtime_disagree']).nullable(),
+		max_uncertainty_ms: z.int().positive(),
+		min_agreeing: z.int().positive(),
+		min_roughtime_agreeing: z.int().nonnegative(),
+		interval_seconds: z.int().positive(),
+		checked_ms: z.int().nullable(),
+		system_offset_ms: z.int().nullable().meta({ description: 'Host system clock minus the reference time' }),
+		ntp: z.array(
+			z.strictObject({
+				host: z.string(),
+				operator: z.string(),
+				ok: z.boolean(),
+				error: z.string().nullable(),
+				system_offset_ms: z.int().nullable(),
+				delay_ms: z.int().nullable(),
+				bound_ms: z.int().nullable(),
+				stratum: z.int().nullable()
+			})
+		),
+		roughtime: z.array(
+			z.strictObject({ host: z.string(), operator: z.string(), ok: z.boolean(), error: z.string().nullable(), agrees: z.boolean().nullable(), radius_ms: z.int().nullable() })
+		)
+	})
+	.meta({ id: 'ClockInfo' });
+export type ClockInfo = z.infer<typeof ClockInfo>;
 
 export const ServiceInfo = z
 	.strictObject({
@@ -342,7 +433,9 @@ export const ServiceInfo = z
 			burst: z.int()
 		}),
 		evidence_available: z.array(EvidenceKind),
-		max_time_shift_seconds: z.int().positive().meta({ description: 'Authorities whose clock is further off are not used' })
+		max_time_shift_seconds: z.int().positive().meta({ description: 'Authorities whose clock is further off are not used' }),
+		clock: ClockInfo,
+		trust_document: Hex64.meta({ description: 'Digest of the trust document in use, see GET /api/v1/trust' })
 	})
 	.meta({ id: 'ServiceInfo' });
 export type ServiceInfo = z.infer<typeof ServiceInfo>;
@@ -399,7 +492,8 @@ export const Problem = z
 	.meta({ id: 'Problem' });
 export type Problem = z.infer<typeof Problem>;
 
-/** Registry file on disk (config/authorities.json). */
+
+/** One authority in the trust document. */
 export const RegistryEntry = z.strictObject({
 	id: AuthorityId,
 	name: z.string().min(1),
@@ -410,8 +504,8 @@ export const RegistryEntry = z.strictObject({
 	quality: Quality,
 	quality_evidence: QualityEvidence.nullable(),
 	algorithm: Algorithm,
-	trust_anchor: z.string().regex(/^[a-z0-9-]+\.pem$/),
-	anchor_source: z.enum(['trusted-list', 'system-store', 'operator', 'first-use']),
+	trust_anchors: z.array(TrustAnchor).min(1).max(4),
+	clock: z.strictObject({ statements: z.array(ClockStatement).max(6) }),
 	aliases: z.array(z.url({ protocol: /^https?$/ })).max(8),
 	terms: Terms,
 	technical_block: z.enum(['weak_algorithm']).nullable(),
@@ -420,7 +514,64 @@ export const RegistryEntry = z.strictObject({
 });
 export type RegistryEntry = z.infer<typeof RegistryEntry>;
 
-export const RegistryFile = z.strictObject({
-	version: z.literal(1),
-	authorities: z.array(RegistryEntry).min(1)
-});
+const Host = z.string().regex(/^(?=.{1,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/);
+const HttpsBase = z.url({ protocol: /^https$/ }).refine((u) => !u.endsWith('/'), 'no trailing slash');
+
+/** Everything this instance trusts and contacts. Required at start; nothing else can change it. */
+export const TrustDocument = z
+	.strictObject({
+		format: z.literal('timething-trust-v1'),
+		updated: IsoDate,
+		authorities: z.array(RegistryEntry).min(1).max(200),
+		beacon: z.strictObject({
+			drand: z.strictObject({
+				chain: Hex64,
+				genesis_s: z.int().positive(),
+				period_s: z.int().positive().max(60),
+				endpoints: z.array(HttpsBase).min(1).max(8)
+			})
+		}),
+		anchoring: z.strictObject({
+			opentimestamps: z.strictObject({
+				calendars: z.array(HttpsBase).min(1).max(8),
+				allowed_calendar_domains: z.array(z.string().regex(/^\.[a-z0-9.-]+$/)).min(1).max(16),
+				block_explorers: z.array(HttpsBase).min(1).max(8)
+			})
+		}),
+		time: z.strictObject({
+			ntp: z.array(z.strictObject({ host: Host, port: z.int().min(1).max(65535).optional(), operator: z.string().min(1), note: z.string().max(200) })).min(3).max(16),
+			roughtime: z.array(z.strictObject({
+				host: Host,
+				port: z.int().min(1).max(65535),
+				operator: z.string().min(1),
+				public_key: z.base64().length(44).meta({ description: 'Long-term Ed25519 public key, base64' }),
+				version: z.string().min(1).max(40),
+				source: z.url({ protocol: /^https$/ })
+			})).max(16),
+			min_agreeing: z.int().min(3).max(16).meta({ description: 'Independent operators whose time must agree' }),
+			min_roughtime_agreeing: z.int().min(0).max(16).meta({ description: 'Roughtime operators that must confirm the SNTP time (authenticated check)' }),
+			max_uncertainty_ms: z.int().min(1).max(1000)
+		})
+	})
+	.superRefine((d, ctx) => {
+		const ids = d.authorities.map((a) => a.id);
+		if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: 'duplicate authority id', path: ['authorities'] });
+		const ntpOperators = new Set(d.time.ntp.map((n) => n.operator)).size;
+		if (ntpOperators < d.time.min_agreeing) ctx.addIssue({ code: 'custom', message: 'fewer independent NTP operators than min_agreeing', path: ['time', 'ntp'] });
+		const roughOperators = new Set(d.time.roughtime.map((r) => r.operator)).size;
+		if (roughOperators < d.time.min_roughtime_agreeing) ctx.addIssue({ code: 'custom', message: 'fewer Roughtime operators than min_roughtime_agreeing', path: ['time', 'roughtime'] });
+	})
+	.meta({ id: 'TrustDocument' });
+export type TrustDocument = z.infer<typeof TrustDocument>;
+
+/** The trust document as this service publishes it, signed with its service key (core/trust.ts). */
+export const SignedTrustDocument = z
+	.strictObject({
+		format: z.literal('timething-trust-signed-v1'),
+		document: TrustDocument,
+		digest: Hex64.meta({ description: 'SHA-256 of "timething/v2/trust\\0" || canonical JSON of document; receipts name it in service.trust_document' }),
+		public_key: Hex64.meta({ description: 'Ed25519 public key of this service' }),
+		signature: z.string().regex(/^[0-9a-f]{128}$/).meta({ description: 'Ed25519 over the same bytes as the digest' })
+	})
+	.meta({ id: 'SignedTrustDocument' });
+export type SignedTrustDocument = z.infer<typeof SignedTrustDocument>;

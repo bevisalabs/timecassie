@@ -5,13 +5,14 @@
  * restores the state after a restart.
  */
 import { randomBytes } from '#lib/core/bytes.ts';
-import { probeIntervalMs, timeShifted } from '#lib/core/policy.ts';
+import { probeIntervalMs, timeShifted, tokenBounds } from '#lib/core/policy.ts';
 import { TokenError } from '#lib/core/rfc3161.ts';
 import type { Health } from '#lib/core/schemas.ts';
 import type { Clock, HealthHistory, ProbeRecord, TimestampClient } from '../ports.ts';
 import type { Registry } from './registry.ts';
 
 const PROBE_CONCURRENCY = 3;
+const CLOCK_RETRY_MS = 5_000;
 const DAY_MS = 86_400_000;
 const UNKNOWN: Health = {
 	state: 'unknown',
@@ -49,6 +50,7 @@ export interface HealthOptions {
 export class HealthMonitor {
 	private readonly state = new Map<string, Health>();
 	private timer: ReturnType<typeof setInterval> | null = null;
+	private retry: ReturnType<typeof setTimeout> | null = null;
 	private running: Promise<void> | null = null;
 	private lastPrune = 0;
 	private readonly registry: Registry;
@@ -103,14 +105,15 @@ export class HealthMonitor {
 
 	start(): void {
 		if (this.timer) return;
-		void this.probeAll();
 		this.timer = setInterval(() => void this.probeAll(), this.options.intervalMinutes * 60_000);
 		this.timer.unref();
+		void this.probeAll();
 	}
 
 	stop(): void {
 		if (this.timer) clearInterval(this.timer);
-		this.timer = null;
+		if (this.retry) clearTimeout(this.retry);
+		this.timer = this.retry = null;
 	}
 
 	/** Proven too far off in the latest successful probe. Recovers with the next good probe. */
@@ -123,6 +126,17 @@ export class HealthMonitor {
 
 	/** One round over all authorities that are due (all with `force`). Concurrent calls share the running round. */
 	probeAll(force = false): Promise<void> {
+		// Offsets are measured against the service clock: without a confirmed clock, wait.
+		if (!this.clock.status().synced) {
+			if (this.timer && !this.retry) {
+				this.retry = setTimeout(() => {
+					this.retry = null;
+					void this.probeAll(force);
+				}, CLOCK_RETRY_MS);
+				this.retry.unref();
+			}
+			return Promise.resolve();
+		}
 		this.running ??= this.round(force).finally(() => (this.running = null));
 		return this.running;
 	}
@@ -151,15 +165,16 @@ export class HealthMonitor {
 		const authority = this.registry.authorities.get(id)!;
 		const previous = this.of(id);
 		const sent = this.clock.now();
+		const u = this.clock.status().uncertainty_ms ?? 0;
 		let record: ProbeRecord;
 		try {
 			const stamped = await this.client.stamp(authority, randomBytes(32));
 			const received = sent + stamped.latency_ms;
-			const token = stamped.verified.time_ms;
-			// The token states whole seconds, rounded down, and arrived between sent and received:
-			// the authority's clock minus ours lies in [token - received, token + 1000 - sent].
-			const low = token - received;
-			const high = token + 1000 - sent;
+			// The token covers [earliest, latest] by its own clock and was signed between sent and
+			// received by ours: the authority's clock minus ours lies in [earliest - received, latest - sent].
+			const { earliest_ms, latest_ms } = tokenBounds(stamped.entry);
+			const low = earliest_ms - received - u;
+			const high = latest_ms - sent + u;
 			record = {
 				authority: id,
 				checked_ms: sent,
@@ -168,7 +183,7 @@ export class HealthMonitor {
 				offset_ms: Math.round((low + high) / 2),
 				offset_low_ms: low,
 				offset_high_ms: high,
-				time_shift: timeShifted(token, sent, received, this.options.maxTimeShiftMs),
+				time_shift: timeShifted(stamped.entry, sent - u, received + u, this.options.maxTimeShiftMs),
 				observed_algorithm: stamped.verified.algorithm,
 				error: null
 			};

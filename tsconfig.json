@@ -6,5 +6,5 @@
 		"erasableSyntaxOnly": true,
 		"verbatimModuleSyntax": true
 	},
-	"include": ["src", "tests", "cli", "vite.config.ts"]
+	"include": ["src", "tests", "cli", "tools", "vite.config.ts"]
 }

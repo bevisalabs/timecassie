@@ -1,5 +1,6 @@
 /** Internal objects to public API shapes. */
 import { availabilityOf, inDefault, verdictFor } from '#lib/core/policy.ts';
+import { statedAccuracy } from '#lib/core/trust.ts';
 import { LIMITS, RECEIPT_VERSION, type AuthorityInfo, type ServiceInfo } from '#lib/core/schemas.ts';
 import type { Container } from '../container.ts';
 import type { Authority } from '../ports.ts';
@@ -19,7 +20,9 @@ export function authorityInfo(c: Container, a: Authority): AuthorityInfo {
 		terms: a.terms,
 		terms_verdict: verdictFor(a.terms, c.registry.mode),
 		aliases: a.aliases,
-		anchor_source: a.anchor_source,
+		anchor_source: a.trust_anchors[0].source,
+		stated_accuracy: statedAccuracy(a.clock.statements),
+		clock_statements: a.clock.statements,
 		in_default: inDefault(a, c.registry.mode),
 		groups: c.registry.groupsOf(a.id),
 		trust_anchor_sha256: a.anchorSha256,
@@ -40,6 +43,8 @@ export function serviceInfo(c: Container): ServiceInfo {
 		defaults: { quorum: c.config.defaultQuorum, group: 'default', evidence: [] },
 		limits: { max_quorum: LIMITS.maxQuorum, requests_per_minute: c.config.rateLimitPerMinute, burst: c.config.rateLimitBurst },
 		evidence_available: c.stamps.evidenceAvailable,
-		max_time_shift_seconds: c.config.maxTimeShiftMs / 1000
+		max_time_shift_seconds: c.config.maxTimeShiftMs / 1000,
+		clock: c.clockInfo(),
+		trust_document: c.registry.digest
 	};
 }

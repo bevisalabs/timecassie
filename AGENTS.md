@@ -157,15 +157,25 @@ node cli/verify.ts receipt.json
 - `src/lib/server/services/stamp.ts` is the only place receipts are issued; both modes go
   through `issue()` (instant = batch of one request).
 - `src/lib/core/policy.ts`: quorum counts operators, not authorities.
-- `config/authorities.json`, `config/trust/`: the trust list. A token only counts for the
-  authority whose pinned certificate it chains to. Quality `qualified` needs evidence
-  from `tools/tl_check.py`.
+- `config/services.json`: the trust document (`core/trust.ts`), required at start, never
+  changed at run time. Everything trusted or contacted is defined there: authorities with
+  inline anchors (SHA-256 checked at load), beacon, calendars, explorers, time sources.
+  A token only counts for the authority whose pinned certificate it chains to. Quality
+  `qualified` needs evidence from `tools/tl_check.py`. Import process: `tools/README.md`.
+- Python is allowed only for the import tools (`tools/tl_check.py`, `tools/pin_anchor.py`,
+  `tools/trustdoc.py`); everything else is TypeScript.
+- Clock accuracy: record only statements found (`clock.statements`, with quote and
+  section); never assume one. A token uses the larger of its own and the documented value
+  (`core/policy.ts effectiveAccuracy`).
+- Reference clock (`server/time/`, `adapters/clock-reference.ts`): fail closed. No stamp
+  without `status().synced`; disagreement revokes at once. Never use `Date.now()` for
+  anything signed or for time-shift measurement; durations use the monotonic clock.
 - Secrets: the signing key lives in `DATA_DIR` (gitignored). Never log request bodies.
 
-- Terms: `config/authorities.json` `terms` decides availability (core/policy.ts
+- Terms: `config/services.json` `terms` decides availability (core/policy.ts
   `availabilityOf`). A `prohibited` verdict in the active `DEPLOYMENT_MODE` means the
   authority is never contacted; keep that fail-closed. Every change to a verdict needs
-  the source in `terms.sources` and the archive refreshed (`tools/terms_archive.py`);
+  the source in `terms.sources` and the archive refreshed (`node tools/terms-archive.ts`);
   the reasoning belongs in `docs/terms/README.md`.
 - Archived terms documents are third-party material: gitignored, never committed.
 
@@ -181,4 +191,5 @@ node cli/verify.ts receipt.json
   probes do. In a public deployment, selecting them at volume can breach their terms.
 - With the 2026-11-26 review, the public `default` group holds one authority.
 - The trusted-list check is a Python tool and does not validate XML signatures.
-- `timething.py` (format v0) is kept until the user decides to drop it.
+- Plain NTP is unauthenticated (limited by several operators and the Roughtime check).
+- The reference time is not yet written to the host clock (planned for the Docker deployment).

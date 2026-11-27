@@ -3,9 +3,9 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { concat, fromHex, randomBytes, sha256, toHex, type Bytes } from '../../src/lib/core/bytes.ts';
-import { DRAND, drandRoundTimeMs } from '../../src/lib/core/external.ts';
-import type { Beacon, DeploymentMode, Terms } from '../../src/lib/core/schemas.ts';
+import { concat, fromHex, randomBytes, sha256, toBase64, toHex, type Bytes } from '../../src/lib/core/bytes.ts';
+import { drandRoundTimeMs } from '../../src/lib/core/external.ts';
+import type { Beacon, ClockStatement, DeploymentMode, RegistryEntry, Terms, TrustDocument } from '../../src/lib/core/schemas.ts';
 import { OpenTimestampsAnchor } from '../../src/lib/server/adapters/anchor-opentimestamps.ts';
 import { SqliteHealthHistory } from '../../src/lib/server/adapters/history-sqlite.ts';
 import { SqliteTicketStore } from '../../src/lib/server/adapters/tickets-sqlite.ts';
@@ -29,7 +29,7 @@ export interface World {
 	dir: string;
 	tsas: Record<string, FakeTsa>;
 	container: Container;
-	clock: { now: () => number; offset: number };
+	clock: { now: () => number; offset: number; synced: boolean; status: () => { synced: boolean; uncertainty_ms: number | null; ntp_operators: number; roughtime_operators: number } };
 	calendar: { confirmed: boolean; commitments: Bytes[] };
 	/** fetch for a verifier that goes online: serves the fake explorer and the fake beacon. */
 	onlineFetch: (url: string, init?: RequestInit) => Promise<Response>;
@@ -38,12 +38,41 @@ export interface World {
 
 export const PERMITTED: Terms = { status: 'reviewed', public: 'permitted', dedicated: 'permitted', conditions: [], summary: null, contact: null, reviewed: '2026-11-26', sources: [], archive: null };
 
-function authority(id: string, operator: string, tsa: FakeTsa, quality: Authority['quality'], isDefault = true, terms: Terms = PERMITTED, technical_block: Authority['technical_block'] = null): Authority {
+function authority(id: string, operator: string, tsa: FakeTsa, quality: RegistryEntry['quality'], isDefault = true, terms: Terms = PERMITTED, technical_block: RegistryEntry['technical_block'] = null, statements: ClockStatement[] = []): RegistryEntry {
 	return {
 		id, name: id, operator, url: tsa.url, country: 'DE', region: 'eu', quality, quality_evidence: null,
-		algorithm: { signature: 'ECDSA', key: 'P-256', digest: 'SHA-256' }, anchor_source: 'operator', aliases: [], terms, technical_block,
-		trust_anchor: `${id}.pem`, default: isDefault, enabled: true,
-		anchors: tsa.anchors, anchorSha256: tsa.anchors.map((a) => createHash('sha256').update(a).digest('hex'))
+		algorithm: { signature: 'ECDSA', key: 'P-256', digest: 'SHA-256' },
+		trust_anchors: tsa.anchors.map((der) => ({ der: toBase64(der), sha256: createHash('sha256').update(der).digest('hex'), source: 'operator' as const, subject: `CN=${id}` })),
+		clock: { statements }, aliases: [], terms, technical_block, default: isDefault, enabled: true
+	};
+}
+
+export const DRAND_CHAIN: TrustDocument['beacon']['drand'] = {
+	chain: '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971',
+	genesis_s: 1692803367,
+	period_s: 3,
+	endpoints: ['https://api.drand.sh']
+};
+
+/** A trust document around test authorities. */
+export function trustDocument(authorities: RegistryEntry[]): TrustDocument {
+	return {
+		format: 'timething-trust-v1',
+		updated: '2026-11-27',
+		authorities,
+		beacon: { drand: DRAND_CHAIN },
+		anchoring: { opentimestamps: { calendars: [CALENDAR], allowed_calendar_domains: ['.opentimestamps.org'], block_explorers: ['https://blockstream.info/api'] } },
+		time: {
+			ntp: [
+				{ host: 'ntp1.example.org', operator: 'One', note: '' },
+				{ host: 'ntp2.example.org', operator: 'Two', note: '' },
+				{ host: 'ntp3.example.org', operator: 'Three', note: '' }
+			],
+			roughtime: [],
+			min_agreeing: 3,
+			min_roughtime_agreeing: 0,
+			max_uncertainty_ms: 250
+		}
 	};
 }
 
@@ -55,12 +84,12 @@ export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: T
 	const mode: DeploymentMode = overrides.deploymentMode ?? 'public';
 	const dir = mkdtempSync(join(tmpdir(), 'timething-test-'));
 	const tsas = Object.fromEntries(['alpha', 'alpha2', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta'].map((n) => [n, new FakeTsa(dir, n)]));
-	const clock = { offset: 0, now: () => Date.now() + clock.offset };
+	const clock = { offset: 0, synced: true, now: () => Date.now() + clock.offset, status: () => ({ synced: clock.synced, uncertainty_ms: clock.synced ? 5 : null, ntp_operators: 3, roughtime_operators: 2 }) };
 	const calendar = { confirmed: false, commitments: [] as Bytes[] };
 
 	const round = 1000;
 	const signature = '5a'.repeat(48);
-	const beaconValue: Beacon = { type: 'drand', chain: DRAND.chain, round, signature, randomness: createHash('sha256').update(fromHex(signature)).digest('hex'), time_ms: drandRoundTimeMs(round) };
+	const beaconValue: Beacon = { type: 'drand', chain: DRAND_CHAIN.chain, round, signature, randomness: createHash('sha256').update(fromHex(signature)).digest('hex'), time_ms: drandRoundTimeMs(DRAND_CHAIN, round) };
 	const beacon: BeaconSource = { kind: 'beacon.drand', current: async () => beaconValue };
 
 	const varbytes = (b: Uint8Array) => concat(new Uint8Array([b.length]), b);
@@ -81,9 +110,9 @@ export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: T
 
 	const config: Config = {
 		configDir: dir, dataDir: join(dir, 'data'), healthIntervalMinutes: 15, defaultQuorum: 2, rateLimitPerMinute: 600, rateLimitBurst: 100,
-		maxConcurrentStamps: 8, healthRetentionDays: 90, stampMode: 'instant', batchAtSeconds: [0, 15, 30, 45], maxHashesPerRequest: 100, batchMaxLeaves: 10_000, ticketRetentionHours: 24, tsaTimeoutMs: 3000, upperEdgePatienceMs: 3000, maxTimeShiftMs: 3000, corsAllowOrigins: [], deploymentMode: mode, ...overrides
+		maxConcurrentStamps: 8, healthRetentionDays: 90, stampMode: 'instant', batchAtSeconds: [0, 15, 30, 45], maxHashesPerRequest: 100, batchMaxLeaves: 10_000, ticketRetentionHours: 24, tsaTimeoutMs: 3000, upperEdgePatienceMs: 3000, maxTimeShiftMs: 3000, timeCheckIntervalSeconds: 300, timeQueryTimeoutMs: 500, corsAllowOrigins: [], deploymentMode: mode, ...overrides
 	};
-	const registry = new Registry([
+	const registry = new Registry(trustDocument([
 		authority('alpha', 'Alpha', tsas.alpha, 'qualified'),
 		authority('alpha2', 'Alpha', tsas.alpha2, 'public-ca'),
 		authority('beta', 'Beta', tsas.beta, 'public-ca'),
@@ -95,13 +124,13 @@ export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: T
 		authority('zeta', 'Zeta', tsas.zeta, 'public-ca', true, PERMITTED, 'weak_algorithm'),
 		// Conditioned: selectable, never in the default group.
 		authority('eta', 'Eta', tsas.eta, 'community', true, { ...PERMITTED, public: 'conditioned', conditions: [{ code: 'rate_limit', params: { count: 20, period: '20 min' } }] })
-	], mode);
+	]), mode);
 	const container = createContainer({
 		config, registry, clock,
 		signer: new FileSigner(config.dataDir),
 		client: new HttpTimestampClient(fetchFn, config.tsaTimeoutMs),
 		beacons: [beacon],
-		anchors: [new OpenTimestampsAnchor(fetchFn, 1000, [CALENDAR])],
+		anchors: [new OpenTimestampsAnchor(fetchFn, 1000, [CALENDAR], ['.opentimestamps.org'])],
 		limiter: new MemoryRateLimiter(config.rateLimitPerMinute, config.rateLimitBurst, clock),
 		history: new SqliteHealthHistory(':memory:'),
 		tickets: new SqliteTicketStore(':memory:'),

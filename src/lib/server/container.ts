@@ -1,9 +1,13 @@
 /** Composition root: the only place that knows which adapter implements which port. */
 import { join } from 'node:path';
+import { toHex } from '#lib/core/bytes.ts';
+import type { ClockInfo, SignedTrustDocument } from '#lib/core/schemas.ts';
+import { trustBytes } from '#lib/core/trust.ts';
 import { OpenTimestampsAnchor } from './adapters/anchor-opentimestamps.ts';
 import { SqliteHealthHistory } from './adapters/history-sqlite.ts';
 import { SqliteTicketStore } from './adapters/tickets-sqlite.ts';
 import { DrandBeacon } from './adapters/beacon-drand.ts';
+import { ReferenceClock } from './adapters/clock-reference.ts';
 import { MemoryRateLimiter } from './adapters/ratelimit-memory.ts';
 import { FileSigner } from './adapters/signer-file.ts';
 import { HttpTimestampClient } from './adapters/tsa-http.ts';
@@ -16,6 +20,10 @@ import { StampService } from './services/stamp.ts';
 
 export interface Container {
 	config: Config;
+	clock: Clock;
+	/** The reference clock, when this container uses it (not with an injected test clock). */
+	referenceClock: ReferenceClock | null;
+	clockInfo: () => ClockInfo;
 	registry: Registry;
 	signer: Signer;
 	health: HealthMonitor;
@@ -24,6 +32,8 @@ export interface Container {
 	batches: BatchQueue;
 	limiter: RateLimiter;
 	stamps: StampService;
+	/** The trust document, signed with the service key once and then cached. */
+	signedTrust: () => Promise<SignedTrustDocument>;
 	/** Number of stamp requests in flight, bounded by config.maxConcurrentStamps. */
 	inFlight: { count: number };
 }
@@ -44,9 +54,12 @@ export interface Overrides {
 
 export function createContainer(overrides: Overrides = {}): Container {
 	const config = overrides.config ?? loadConfig();
-	const clock = overrides.clock ?? { now: () => Date.now() };
 	const fetchFn = (url: string, init?: RequestInit) => fetch(url, init);
 	const registry = overrides.registry ?? loadRegistry(config.configDir, config.deploymentMode);
+	// Started by hooks.server.ts init; tests inject a fixed clock instead.
+	const referenceClock = overrides.clock ? null : new ReferenceClock(registry.document.time, { intervalSeconds: config.timeCheckIntervalSeconds, timeoutMs: config.timeQueryTimeoutMs });
+	const clock: Clock = overrides.clock ?? referenceClock!;
+	const ots = registry.document.anchoring.opentimestamps;
 	const signer = overrides.signer ?? new FileSigner(config.dataDir);
 	const client = overrides.client ?? new HttpTimestampClient(fetchFn, config.tsaTimeoutMs);
 	const history = overrides.history ?? new SqliteHealthHistory(join(config.dataDir, 'health.sqlite'));
@@ -60,14 +73,15 @@ export function createContainer(overrides: Overrides = {}): Container {
 		client,
 		signer,
 		clock,
-		beacons: overrides.beacons ?? [new DrandBeacon(fetchFn, clock)],
-		anchors: overrides.anchors ?? [new OpenTimestampsAnchor(fetchFn, config.tsaTimeoutMs)],
+		beacons: overrides.beacons ?? [new DrandBeacon(registry.document.beacon.drand, fetchFn, clock)],
+		anchors: overrides.anchors ?? [new OpenTimestampsAnchor(fetchFn, config.tsaTimeoutMs, ots.calendars, ots.allowed_calendar_domains)],
 		lowerEdgePatienceMs: config.tsaTimeoutMs,
 		upperEdgePatienceMs: config.upperEdgePatienceMs,
 		maxTimeShiftMs: config.maxTimeShiftMs,
 		maxHashesPerRequest: config.maxHashesPerRequest,
 		isTimeShifted: health.isTimeShifted
 	});
+	let signedTrust: Promise<SignedTrustDocument> | null = null;
 	const tickets = overrides.tickets ?? new SqliteTicketStore(join(config.dataDir, 'tickets.sqlite'));
 	const batches = new BatchQueue(
 		stamps,
@@ -76,8 +90,24 @@ export function createContainer(overrides: Overrides = {}): Container {
 		{ atSeconds: config.batchAtSeconds, maxLeaves: config.batchMaxLeaves, ticketRetentionHours: config.ticketRetentionHours },
 		overrides.timers
 	);
+	const time = registry.document.time;
 	return {
 		config,
+		clock,
+		referenceClock,
+		clockInfo: () =>
+			referenceClock?.info() ?? {
+				...clock.status(),
+				reason: clock.status().synced ? null : 'pending',
+				max_uncertainty_ms: time.max_uncertainty_ms,
+				min_agreeing: time.min_agreeing,
+				min_roughtime_agreeing: time.min_roughtime_agreeing,
+				interval_seconds: config.timeCheckIntervalSeconds,
+				checked_ms: null,
+				system_offset_ms: null,
+				ntp: [],
+				roughtime: []
+			},
 		tickets,
 		batches,
 		registry,
@@ -86,6 +116,14 @@ export function createContainer(overrides: Overrides = {}): Container {
 		health,
 		history,
 		limiter: overrides.limiter ?? new MemoryRateLimiter(config.rateLimitPerMinute, config.rateLimitBurst, clock),
+		signedTrust: () =>
+			(signedTrust ??= signer.sign(trustBytes(registry.document)).then((signature) => ({
+				format: 'timething-trust-signed-v1' as const,
+				document: registry.document,
+				digest: registry.digest,
+				public_key: signer.publicKeyHex,
+				signature: toHex(signature)
+			}))),
 		inFlight: { count: 0 }
 	};
 }
@@ -101,5 +139,6 @@ export function getContainer(): Container {
 export function setContainer(container: Container | null): void {
 	current?.health.stop();
 	current?.batches.stop();
+	current?.referenceClock?.stop();
 	current = container;
 }

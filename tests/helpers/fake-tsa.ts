@@ -11,6 +11,10 @@ import { pemToDer, type Bytes } from '../../src/lib/core/bytes.ts';
 export interface FakeTsaOptions {
 	/** Mark the extended key usage as critical (RFC 3161 section 2.3). Default true. */
 	criticalEku?: boolean;
+	/** Fraction digits of genTime (openssl clock_precision_digits). Default 0: whole seconds. */
+	digits?: number;
+	/** openssl accuracy setting, or null to state none. Default 'secs:1'. */
+	accuracy?: string | null;
 
 }
 
@@ -35,7 +39,7 @@ export class FakeTsa {
 		writeFileSync(join(this.dir, 'serial'), '01\n');
 		writeFileSync(
 			join(this.dir, 'tsa.cnf'),
-			['[tsa]', 'default_tsa = tsa1', '[tsa1]', `dir = ${this.dir}`, 'serial = $dir/serial', 'crypto_device = builtin', 'signer_cert = $dir/tsa.crt', 'certs = $dir/ca.crt', 'signer_key = $dir/tsa.key', 'signer_digest = sha256', 'default_policy = 1.2.3.4.1', 'digests = sha256', 'accuracy = secs:1', 'ess_cert_id_alg = sha256', ''].join('\n')
+			['[tsa]', 'default_tsa = tsa1', '[tsa1]', `dir = ${this.dir}`, 'serial = $dir/serial', 'crypto_device = builtin', 'signer_cert = $dir/tsa.crt', 'certs = $dir/ca.crt', 'signer_key = $dir/tsa.key', 'signer_digest = sha256', 'default_policy = 1.2.3.4.1', 'digests = sha256', ...(options.accuracy === null ? [] : [`accuracy = ${options.accuracy ?? 'secs:1'}`]), `clock_precision_digits = ${options.digits ?? 0}`, 'ess_cert_id_alg = sha256', ''].join('\n')
 		);
 		this.anchors = pemToDer(readFileSync(join(this.dir, 'ca.crt'), 'utf8'));
 	}

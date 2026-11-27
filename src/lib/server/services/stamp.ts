@@ -15,7 +15,7 @@
  */
 import { fromHex, randomBytes, sha256, toHex, type Bytes } from '#lib/core/bytes.ts';
 import { treeOf, verifyPath } from '#lib/core/merkle.ts';
-import { SelectionError, bestWindow, operatorsOf, resolveSelection, timeShifted, type Vote } from '#lib/core/policy.ts';
+import { SelectionError, bestWindow, operatorsOf, resolveSelection, timeShifted, tokenBounds, type Vote } from '#lib/core/policy.ts';
 import { anchorDigest, anchorLeaf, bindImage, bodyOf, documentLeaf, preImage, signedData } from '#lib/core/receipt.ts';
 import {
 	RECEIPT_VERSION,
@@ -64,6 +64,11 @@ export interface Prepared {
 
 export type Outcome = { receipt: Receipt } | { error: StampError };
 
+/** Why the service clock cannot be used for stamping, or null (fail closed). */
+function clockProblem(clock: Clock): string | null {
+	return clock.status().synced ? null : 'the service clock is not confirmed by its time sources; stamping is paused';
+}
+
 export class StampService {
 	private readonly deps: StampDeps;
 
@@ -78,6 +83,8 @@ export class StampService {
 	/** Check a request without doing any outside work. Throws StampError (422) when it cannot be served. */
 	prepare(request: StampRequest): Prepared {
 		const { registry, clock } = this.deps;
+		const unsynced = clockProblem(clock);
+		if (unsynced) throw new StampError(503, unsynced);
 		const hashes = request.hashes ?? (request.hash === undefined ? [] : [request.hash]);
 		if (hashes.length === 0) throw new StampError(422, 'send either hash or hashes');
 		if (hashes.length > this.deps.maxHashesPerRequest) throw new StampError(422, `at most ${this.deps.maxHashesPerRequest} hashes per request`);
@@ -131,11 +138,13 @@ export class StampService {
 			if (authorities.length === 0) finish();
 			for (const authority of authorities) {
 				const sent = clock.now();
+				const u = clock.status().uncertainty_ms ?? 0;
 				client
 					.stamp(authority, data)
 					.then((stamped) => {
 						// An answer that proves the authority's clock too far from ours is left out.
-						if (!timeShifted(stamped.verified.time_ms, sent, clock.now(), maxTimeShiftMs)) results.push(stamped);
+						// Our own clock's uncertainty widens the range, so it never counts as the authority's shift.
+						if (!timeShifted(stamped.entry, sent - u, clock.now() + u, maxTimeShiftMs)) results.push(stamped);
 					})
 					.catch(() => undefined)
 					.finally(() => {
@@ -151,6 +160,10 @@ export class StampService {
 	async issue(batch: Prepared[], closedMs: number): Promise<Outcome[]> {
 		const { registry, signer, clock } = this.deps;
 		if (batch.length === 0) return [];
+		// The clock is checked again at issue time: in batched mode it may have changed since prepare.
+		const unsynced = clockProblem(clock);
+		if (unsynced) return batch.map(() => ({ error: new StampError(503, unsynced) }));
+		const clockAtIssue = clock.status();
 
 		// 1. Leaves in random order, so a leaf's position says nothing about arrival order.
 		const leaves = batch.flatMap((p, request) => p.hashes.map((hash) => ({ request, hash, nonce: randomBytes(32) })));
@@ -182,7 +195,9 @@ export class StampService {
 		// 3. Upper edge over the root.
 		const bind = await bindImage(tree.root, await sha256(pre), preEntries);
 		const upper = await this.gather(authorities, bind, this.deps.upperEdgePatienceMs, null);
-		const votes = (entries: TokenEntry[]): Vote[] => entries.map((e) => ({ authority: e.authority, time_ms: e.time_ms }));
+		// The lower edge counts each token's earliest possible moment, the upper edge its latest.
+		const lowerVotes = (entries: TokenEntry[]): Vote[] => entries.map((e) => ({ authority: e.authority, time_ms: tokenBounds(e).earliest_ms }));
+		const upperVotes = (entries: TokenEntry[]): Vote[] => entries.map((e) => ({ authority: e.authority, time_ms: tokenBounds(e).latest_ms }));
 
 		// 4. One receipt per request.
 		const outcomes: Outcome[] = [];
@@ -192,7 +207,7 @@ export class StampService {
 				continue;
 			}
 			const postEntries = upper.map((s) => s.entry).filter((e) => p.selection.includes(e.authority));
-			const window = bestWindow(votes(preEntries), votes(postEntries), p.quorum, registry.operatorOf);
+			const window = bestWindow(lowerVotes(preEntries), upperVotes(postEntries), p.quorum, registry.operatorOf);
 			if (!window || preEntries.length === 0 || postEntries.length === 0) {
 				outcomes.push({ error: new StampError(503, 'no selected timestamp authority answered on at least one edge') });
 				continue;
@@ -213,7 +228,13 @@ export class StampService {
 				pre: preEntries,
 				post: postEntries,
 				window,
-				service: { public_key: signer.publicKeyHex, received_ms: p.receivedMs, responded_ms: clock.now() }
+				service: {
+					public_key: signer.publicKeyHex,
+					trust_document: registry.digest,
+					clock: { uncertainty_ms: clockAtIssue.uncertainty_ms ?? 0, ntp_operators: clockAtIssue.ntp_operators, roughtime_operators: clockAtIssue.roughtime_operators },
+					received_ms: p.receivedMs,
+					responded_ms: clock.now()
+				}
 			};
 			outcomes.push({ receipt: { ...body, signature: toHex(await signer.sign(signedData(body))) } });
 		}

@@ -2,15 +2,16 @@
 	import type { AuthorityInfo } from '#lib/core/schemas.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import AuthorityRows from './AuthorityRows.svelte';
-	import { termsKey } from './format.ts';
+	import { ACCURACY_BUCKETS, accuracyBucket, termsKey } from './format.ts';
 	import { app, setCustom } from './state.svelte.ts';
 
-	type GroupBy = 'quality' | 'terms' | 'country' | 'region' | 'operator' | 'algorithm' | 'none';
+	type GroupBy = 'quality' | 'terms' | 'accuracy' | 'country' | 'region' | 'operator' | 'algorithm' | 'none';
 	let groupBy = $state<GroupBy>('quality');
 
 	const ORDER: Record<string, string[]> = {
 		quality: ['qualified', 'public-ca', 'community', 'unknown'],
-		terms: ['permitted', 'not_addressed', 'conditioned', 'no_terms_found', 'unreviewed']
+		terms: ['permitted', 'not_addressed', 'conditioned', 'no_terms_found', 'unreviewed'],
+		accuracy: [...ACCURACY_BUCKETS]
 	};
 	const regionNames = $derived.by(() => {
 		try {
@@ -29,12 +30,14 @@
 	function keyOf(a: AuthorityInfo): string {
 		if (groupBy === 'none') return '';
 		if (groupBy === 'terms') return termsKey(a);
+		if (groupBy === 'accuracy') return accuracyBucket(a);
 		if (groupBy === 'algorithm') return `${a.algorithm.signature} / ${a.algorithm.digest}`;
 		return a[groupBy];
 	}
 	function labelOf(key: string): { label: string; hint: string } {
 		if (groupBy === 'quality') return { label: t(`auth.quality.${key}`), hint: t(`auth.quality.${key}.long`) };
 		if (groupBy === 'terms') return { label: t(`terms.${key}`), hint: t(`terms.${key}.long`) };
+		if (groupBy === 'accuracy') return { label: t(`clock.bucket.${key}`), hint: key === 'not-stated' ? t('clock.none') : '' };
 		if (groupBy === 'region') return { label: t(`auth.region.${key}`), hint: '' };
 		if (groupBy === 'country') return { label: `${countryName(key)} (${key})`, hint: '' };
 		return { label: key, hint: '' };
@@ -48,6 +51,8 @@
 			.sort((a, b) => (order ? order.indexOf(a.key) - order.indexOf(b.key) : a.label.localeCompare(b.label)));
 	});
 
+	/** Quick selection: every usable authority whose stated accuracy is at most `ms`. */
+	const within = (ms: number) => usable.filter((a) => a.stated_accuracy !== null && a.stated_accuracy.accuracy_ms <= ms);
 	const allSelected = (members: AuthorityInfo[]) => members.every((m) => app.selected.includes(m.id));
 	function toggleGroup(members: AuthorityInfo[], on: boolean) {
 		const ids = members.map((m) => m.id);
@@ -60,9 +65,17 @@
 	<label class="row" style="font-weight: 500; margin: 0">
 		{t('auth.group_by')}
 		<select bind:value={groupBy}>
-			{#each ['quality', 'terms', 'country', 'region', 'operator', 'algorithm', 'none'] as g (g)}<option value={g}>{t(`auth.group.${g}`)}</option>{/each}
+			{#each ['quality', 'terms', 'accuracy', 'country', 'region', 'operator', 'algorithm', 'none'] as g (g)}<option value={g}>{t(`auth.group.${g}`)}</option>{/each}
 		</select>
 	</label>
+</div>
+<div class="row quick" role="group" aria-label={t('clock.quick')}>
+	<span>{t('clock.quick')}</span>
+	{#each [500, 1000] as ms (ms)}
+		<button type="button" disabled={within(ms).length === 0} onclick={() => setCustom(within(ms).map((a) => a.id))}>
+			{t('clock.quick_within', { accuracy: ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`, count: within(ms).length })}
+		</button>
+	{/each}
 </div>
 {#if app.service}<p class="note">{t('terms.mode_note', { mode: t(`terms.mode.${app.service.deployment_mode}`) })}</p>{/if}
 
@@ -110,6 +123,11 @@
 	.group.disabled {
 		border-style: dashed;
 		background: transparent;
+	}
+	.quick {
+		gap: 8px;
+		margin-bottom: 10px;
+		align-items: center;
 	}
 	.group-head {
 		display: flex;

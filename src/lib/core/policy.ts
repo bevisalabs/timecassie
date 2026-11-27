@@ -25,14 +25,48 @@ export function availabilityOf(entry: { terms: Terms; technical_block: string | 
 	return 'usable';
 }
 
+export type AccuracySource = 'token' | 'policy' | 'regulation' | 'none';
+
+/**
+ * The accuracy to apply to one token: the larger of what the token itself states (signed)
+ * and what the authority states in its documents. Nothing is assumed: with neither, it is
+ * null ("none") and the token counts as exact within its time step, a risk the UI names.
+ */
+export function effectiveAccuracy(
+	tokenAccuracyMs: number | null,
+	documented: { accuracy_ms: number; source: 'policy' | 'regulation' | 'token' } | null
+): { accuracy_ms: number | null; accuracy_source: AccuracySource } {
+	if (documented && documented.source !== 'token' && (tokenAccuracyMs === null || documented.accuracy_ms > tokenAccuracyMs)) {
+		return { accuracy_ms: documented.accuracy_ms, accuracy_source: documented.source };
+	}
+	return tokenAccuracyMs === null ? { accuracy_ms: null, accuracy_source: 'none' } : { accuracy_ms: tokenAccuracyMs, accuracy_source: 'token' };
+}
+
+/** What a token's time states: the signed time, its resolution and the accuracy that applies. */
+export interface TokenTime {
+	time_ms: number;
+	resolution_ms: number;
+	accuracy_ms: number | null;
+}
+
+/**
+ * The range a token proves: genTime is truncated to its resolution and may be off by the
+ * stated accuracy, so the real moment of signing lies in [earliest, latest] (inclusive, ms).
+ */
+export function tokenBounds(t: TokenTime): { earliest_ms: number; latest_ms: number } {
+	const accuracy = t.accuracy_ms ?? 0;
+	return { earliest_ms: t.time_ms - accuracy, latest_ms: t.time_ms + t.resolution_ms - 1 + accuracy };
+}
+
 /**
  * True only when a token proves the authority's clock is more than `limitMs` away from
- * ours. The token states whole seconds (rounded down) and arrived between `sentMs` and
- * `receivedMs`, so the true offset lies in [token - received, token + 1000 - sent].
- * Latency therefore never counts as time shift.
+ * ours. The token was signed between `sentMs` and `receivedMs` by our clock, and its time
+ * covers [earliest, latest] by its own, so the offset lies in
+ * [earliest - received, latest - sent]. Latency, resolution and accuracy never count as shift.
  */
-export function timeShifted(tokenMs: number, sentMs: number, receivedMs: number, limitMs: number): boolean {
-	return tokenMs - receivedMs > limitMs || tokenMs + 1000 - sentMs < -limitMs;
+export function timeShifted(t: TokenTime, sentMs: number, receivedMs: number, limitMs: number): boolean {
+	const { earliest_ms, latest_ms } = tokenBounds(t);
+	return earliest_ms - receivedMs > limitMs || latest_ms - sentMs < -limitMs;
 }
 
 /**

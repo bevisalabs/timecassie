@@ -12,6 +12,7 @@
 	});
 	const utc = $derived(now ? now.toISOString().slice(11, 19) : '--:--:--');
 	const date = $derived(now ? now.toISOString().slice(0, 10) : '');
+	const unix = $derived(now ? Math.floor(now.getTime() / 1000) : null);
 	const local = $derived(now ? new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }).format(now) : '');
 	const usable = $derived(app.authorities.filter((a) => a.availability === 'usable'));
 	const up = $derived(usable.filter((a) => a.health.state === 'up').length);
@@ -24,6 +25,7 @@
 		<span class="time">{utc}</span>
 		<span class="zone">UTC · {date}</span>
 		{#if local}<span class="local">{local}</span>{/if}
+		{#if unix !== null}<span class="unix" title={t('time.unix_hint')}>{t('time.unix')} {unix}</span>{/if}
 	</div>
 	<span class="edge right" aria-hidden="true"></span>
 </div>
@@ -66,6 +68,12 @@
 	.local {
 		font-size: 14px;
 		color: var(--muted);
+	}
+	.unix {
+		margin-top: 2px;
+		font: 500 14px var(--mono);
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
 	}
 	.status {
 		margin: 14px 0 0;

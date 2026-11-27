@@ -1,49 +1,45 @@
 /**
- * Public third-party sources used by optional evidence layers, and the read-only lookups
- * a verifier needs. Network access is injected, so this stays usable in any runtime.
+ * Lookups at public third-party sources used by the optional evidence layers. Which sources
+ * are used is defined by the trust document (core/trust.ts), never here. Network access is
+ * injected, so this stays usable in any runtime.
  */
 import { fromHex, sha256, toHex, type Bytes } from './bytes.ts';
-import type { Beacon } from './schemas.ts';
+import type { Beacon, TrustDocument } from './schemas.ts';
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
-/** drand "quicknet": one publicly verifiable random value every 3 seconds. */
-export const DRAND = {
-	chain: '52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971',
-	genesis_s: 1692803367,
-	period_s: 3,
-	apis: ['https://api.drand.sh', 'https://api2.drand.sh', 'https://drand.cloudflare.com']
-} as const;
+/** drand chain parameters, from the trust document. */
+export type DrandChain = TrustDocument['beacon']['drand'];
 
-export function drandRoundTimeMs(round: number): number {
-	return (DRAND.genesis_s + (round - 1) * DRAND.period_s) * 1000;
+export function drandRoundTimeMs(chain: DrandChain, round: number): number {
+	return (chain.genesis_s + (round - 1) * chain.period_s) * 1000;
 }
 
 /** The parts of a beacon value that can be checked without the network. */
-export async function drandConsistent(beacon: Beacon): Promise<boolean> {
+export async function drandConsistent(chain: DrandChain, beacon: Beacon): Promise<boolean> {
 	return (
-		beacon.chain === DRAND.chain &&
-		beacon.time_ms === drandRoundTimeMs(beacon.round) &&
+		beacon.chain === chain.chain &&
+		beacon.time_ms === drandRoundTimeMs(chain, beacon.round) &&
 		toHex(await sha256(fromHex(beacon.signature))) === beacon.randomness
 	);
 }
 
-export async function drandFetch(fetchFn: Fetch, round: number | 'latest', timeoutMs = 4000): Promise<Beacon> {
+export async function drandFetch(chain: DrandChain, fetchFn: Fetch, round: number | 'latest', timeoutMs = 4000): Promise<Beacon> {
 	let last: unknown = new Error('no endpoint');
-	for (const api of DRAND.apis) {
+	for (const api of chain.endpoints) {
 		try {
-			const res = await fetchFn(`${api}/${DRAND.chain}/public/${round}`, { signal: AbortSignal.timeout(timeoutMs) });
+			const res = await fetchFn(`${api}/${chain.chain}/public/${round}`, { signal: AbortSignal.timeout(timeoutMs) });
 			if (!res.ok) throw new Error(`status ${res.status}`);
 			const body = (await res.json()) as { round: number; signature: string; randomness: string };
 			const beacon: Beacon = {
 				type: 'drand',
-				chain: DRAND.chain,
+				chain: chain.chain,
 				round: Number(body.round),
 				signature: String(body.signature).toLowerCase(),
 				randomness: String(body.randomness).toLowerCase(),
-				time_ms: drandRoundTimeMs(Number(body.round))
+				time_ms: drandRoundTimeMs(chain, Number(body.round))
 			};
-			if (!Number.isSafeInteger(beacon.round) || !(await drandConsistent(beacon))) throw new Error('inconsistent beacon value');
+			if (!Number.isSafeInteger(beacon.round) || !(await drandConsistent(chain, beacon))) throw new Error('inconsistent beacon value');
 			return beacon;
 		} catch (e) {
 			last = e;
@@ -51,8 +47,6 @@ export async function drandFetch(fetchFn: Fetch, round: number | 'latest', timeo
 	}
 	throw new Error(`drand unreachable: ${(last as Error).message}`);
 }
-
-export const BITCOIN_EXPLORERS = ['https://blockstream.info/api', 'https://mempool.space/api'] as const;
 
 export interface BlockHeader {
 	/** Merkle root in block-header byte order. */
@@ -64,7 +58,7 @@ export interface BlockHeader {
  * Ask every explorer for the block at `height`. All that answer must agree, and at least
  * one must answer. This trusts the explorers; a full node would remove that trust.
  */
-export async function bitcoinBlockHeader(fetchFn: Fetch, height: number, explorers: readonly string[] = BITCOIN_EXPLORERS): Promise<BlockHeader> {
+export async function bitcoinBlockHeader(fetchFn: Fetch, height: number, explorers: readonly string[]): Promise<BlockHeader> {
 	const seen = new Map<string, BlockHeader>();
 	for (const api of explorers) {
 		try {
@@ -89,15 +83,11 @@ export async function bitcoinBlockHeader(fetchFn: Fetch, height: number, explore
 	return [...seen.values()][0];
 }
 
-export const OTS_CALENDARS = ['https://a.pool.opentimestamps.org', 'https://b.pool.opentimestamps.org', 'https://a.pool.eternitywall.com'] as const;
-
-/** Upgrade requests are only sent to calendars under these domains, whatever a proof names. */
-export const OTS_CALENDAR_SUFFIXES = ['.opentimestamps.org', '.eternitywall.com', '.catallaxy.com'] as const;
-
-export function isKnownCalendar(url: string): boolean {
+/** Upgrade requests are only sent to calendars under the allowed domains, whatever a proof names. */
+export function isKnownCalendar(url: string, allowedSuffixes: readonly string[]): boolean {
 	try {
 		const u = new URL(url);
-		return u.protocol === 'https:' && OTS_CALENDAR_SUFFIXES.some((s) => u.hostname.endsWith(s));
+		return u.protocol === 'https:' && allowedSuffixes.some((s) => u.hostname.endsWith(s));
 	} catch {
 		return false;
 	}

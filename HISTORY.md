@@ -1,5 +1,55 @@
 # History of security-relevant changes
 
+## 2026-11-27: verifier performs the salt step itself
+
+- The verification overview reported only "valid" for salted receipts: the page and the
+  CLI blinded the file hash before handing it over, so the report could not show that a
+  salt was involved. The verifier now takes the plain file hash and the salt, computes
+  `SHA-256("timething/v2/blind\0" || salt || file hash)` itself and reports the step
+  (`document_blinded`, with file hash, salt and blinded hash). An invalid salt fails.
+
+Compatibility: `VerifyOptions.salt` is new; callers that pass already blinded hashes
+without a salt behave as before. No migration.
+
+## 2026-11-27: one trust document; own reference clock; accuracy only as stated
+
+- **Trust in one place, fixed at start.** `config/authorities.json`, `config/trust/*.pem`
+  and the drand, calendar and explorer constants in code are replaced by
+  `config/services.json`. It must exist and be valid; anchors are inline and checked
+  against their SHA-256 at load. Nothing at run time can change it. The CSP is generated
+  from it. It is published signed (`GET /api/v1/trust`), receipts name its digest.
+- **The host clock is no longer trusted.** Service time comes from a reference clock in
+  its own thread: NTP agreed by independent operators, confirmed by signed Roughtime
+  answers, on the monotonic clock. Stamping is refused (503) while it is not confirmed.
+  Before, a wrong or manipulated host clock skewed every time-shift measurement, could
+  make honest authorities look shifted or shifted ones look honest, and went into
+  receipt times unnoticed.
+- **No assumed accuracy.** Each token now uses the larger of its own stated accuracy and
+  the one its authority documents (Portugal: token ±1 ms, policy 1 s), recorded as
+  `accuracy_ms` and `accuracy_source`. A verifier applies its own trust document.
+- The resolution read from a GeneralizedTime is conservative: trailing zeros are not
+  encoded (RFC 3161 section 2.4.2), so `.120` reads as a 10 ms step.
+
+Compatibility: receipts gain `service.trust_document`, `service.clock` and per-token
+`accuracy_source`; earlier receipts do not verify (no backwards compatibility, by
+decision). Configuration: the old registry files are gone; `config/services.json` is
+required. No migration, no rollback.
+
+## 2026-11-27: window bounds include time step and stated accuracy
+
+- **Overstated precision.** The window was computed from the tokens' times as if they were
+  exact. Authorities truncate to their time step (mostly whole seconds) and state an
+  accuracy, so a window of "831.000 to 831.000" claimed millisecond precision the tokens
+  do not have. Each token now proves `[genTime - accuracy, genTime + step - 1 ms + accuracy]`;
+  the lower edge uses the earliest, the upper edge the latest moment. Time-shift detection
+  uses the same ranges. Token entries record `resolution_ms` and `accuracy_ms`; the
+  verifier recomputes them from the token.
+- A token that states no accuracy counts as exact within its time step (RFC 3161 leaves
+  the accuracy to "other means" then).
+
+Compatibility: receipts issued before this change lack the new token fields and do not
+verify (no backwards compatibility, by decision). No migration.
+
 ## 2026-11-27: receipt format v2 (Merkle batches), batched mode, blinding by default
 
 - **One format, `timething-receipt-v2`.** Every receipt covers one or more hashes as

@@ -28,6 +28,7 @@ const reset = () => {
 	w.calendar.confirmed = false;
 };
 const trust = () => w.container.registry.trustList();
+const verifier = () => w.container.registry.verifier();
 
 describe('create and verify', () => {
 	it('issues a receipt that verifies after a JSON round trip', async () => {
@@ -37,7 +38,7 @@ describe('create and verify', () => {
 		expect(receipt.window).toMatchObject({ quorum: 2, quorum_requested: 2, quorum_met: true });
 		expect(receipt.beacon).toBeUndefined();
 		expect(receipt.anchor).toBeUndefined();
-		const report = await verifyReceipt(receipt, { trust: trust(), documentHash: HASH, serviceKey: w.container.signer.publicKeyHex });
+		const report = await verifyReceipt(receipt, { ...verifier(), documentHash: HASH, serviceKey: w.container.signer.publicKeyHex });
 		expect(codes(report)).toEqual([]);
 		expect(report.valid).toBe(true);
 		expect(report.window!.not_before_ms).toBeLessThanOrEqual(report.window!.not_after_ms);
@@ -54,7 +55,7 @@ describe('create and verify', () => {
 		reset();
 		const receipt = await w.container.stamps.create(request({ servers: ['delta'], groups: ['community'], quorum: 2 }));
 		expect(receipt.request.authorities).toEqual(['delta', 'eta', 'gamma']);
-		expect((await verifyReceipt(receipt, { trust: trust() })).valid).toBe(true);
+		expect((await verifyReceipt(receipt, { ...verifier() })).valid).toBe(true);
 	});
 
 	it('refuses a quorum the selection cannot reach, and unknown names', async () => {
@@ -72,10 +73,10 @@ describe('authorities that fail', () => {
 		w.tsas.gamma.mode = 'http-error';
 		const receipt = await w.container.stamps.create(request({ quorum: 3 }));
 		expect(receipt.window).toMatchObject({ quorum: 1, quorum_requested: 3, quorum_met: false });
-		const strict = await verifyReceipt(receipt, { trust: trust() });
+		const strict = await verifyReceipt(receipt, { ...verifier() });
 		expect(strict.valid).toBe(false);
 		expect(codes(strict)).toContain('quorum_not_reached');
-		expect((await verifyReceipt(receipt, { trust: trust(), quorum: 1 })).valid).toBe(true);
+		expect((await verifyReceipt(receipt, { ...verifier(), quorum: 1 })).valid).toBe(true);
 		await expect(w.container.stamps.create(request({ quorum: 3, on_shortfall: 'fail' }))).rejects.toMatchObject({ status: 503 });
 	});
 
@@ -110,7 +111,7 @@ describe('tampered receipts', () => {
 	it('another hash', async () => {
 		const r = clone(good);
 		r.hashes[0].hash = 'cd'.repeat(32);
-		const report = await verifyReceipt(r, { trust: trust() });
+		const report = await verifyReceipt(r, { ...verifier() });
 		expect(report.valid).toBe(false);
 		expect(codes(report)).toEqual(expect.arrayContaining(['service_signature_bad', 'batch_path_bad']));
 	});
@@ -118,13 +119,13 @@ describe('tampered receipts', () => {
 	it('another root', async () => {
 		const r = clone(good);
 		r.tree.root = 'cd'.repeat(32);
-		const report = await verifyReceipt(r, { trust: trust() });
+		const report = await verifyReceipt(r, { ...verifier() });
 		expect(codes(report)).toEqual(expect.arrayContaining(['service_signature_bad', 'batch_path_bad', 'token_bad']));
 		expect(report.operators.upper).toBe(0);
 	});
 
 	it('a document that is not the stamped one', async () => {
-		const report = await verifyReceipt(good, { trust: trust(), documentHash: 'cd'.repeat(32) });
+		const report = await verifyReceipt(good, { ...verifier(), documentHash: 'cd'.repeat(32) });
 		expect(codes(report)).toEqual(['document_mismatch']);
 		expect(report.valid).toBe(false);
 	});
@@ -132,14 +133,14 @@ describe('tampered receipts', () => {
 	it('edited times', async () => {
 		const r = clone(good);
 		r.pre[0].time_ms -= 3_600_000;
-		const report = await verifyReceipt(r, { trust: trust() });
+		const report = await verifyReceipt(r, { ...verifier() });
 		expect(codes(report)).toEqual(expect.arrayContaining(['service_signature_bad', 'token_time_mismatch']));
 	});
 
 	it('a removed lower-edge token breaks every upper-edge token', async () => {
 		const r = clone(good);
 		r.pre = r.pre.slice(1);
-		const report = await verifyReceipt(r, { trust: trust() });
+		const report = await verifyReceipt(r, { ...verifier() });
 		expect(report.operators.upper).toBe(0);
 		expect(report.valid).toBe(false);
 	});
@@ -148,7 +149,7 @@ describe('tampered receipts', () => {
 		const r = clone(good);
 		const beta = r.post.find((p) => p.authority === 'beta')!;
 		r.post = [beta, { ...beta, authority: 'gamma' }, { ...beta, authority: 'alpha' }];
-		const report = await verifyReceipt(r, { trust: trust() });
+		const report = await verifyReceipt(r, { ...verifier() });
 		expect(report.operators.upper).toBe(1);
 		expect(codes(report)).toContain('quorum_not_reached');
 	});
@@ -156,25 +157,38 @@ describe('tampered receipts', () => {
 	it('the same authority listed twice', async () => {
 		const r = clone(good);
 		r.post = [...r.post, r.post[0]];
-		expect(codes(await verifyReceipt(r, { trust: trust() }))).toContain('token_duplicate');
+		expect(codes(await verifyReceipt(r, { ...verifier() }))).toContain('token_duplicate');
 	});
 
 	it('a foreign service key, and a wrong pin', async () => {
 		const r = clone(good);
 		r.service.public_key = 'ee'.repeat(32);
-		expect(codes(await verifyReceipt(r, { trust: trust() }))).toContain('service_signature_bad');
-		expect(codes(await verifyReceipt(good, { trust: trust(), serviceKey: 'ee'.repeat(32) }))).toEqual(['service_key_mismatch']);
+		expect(codes(await verifyReceipt(r, { ...verifier() }))).toContain('service_signature_bad');
+		expect(codes(await verifyReceipt(good, { ...verifier(), serviceKey: 'ee'.repeat(32) }))).toEqual(['service_key_mismatch']);
 	});
 
 	it('unknown fields and wrong versions are rejected before anything else', async () => {
-		expect(codes(await verifyReceipt({ ...good, extra: 1 }, { trust: trust() }))).toEqual(['format_invalid']);
-		expect(codes(await verifyReceipt({ ...good, version: 'timething-receipt-v0' }, { trust: trust() }))).toEqual(['format_invalid']);
-		expect(codes(await verifyReceipt('nonsense', { trust: trust() }))).toEqual(['format_invalid']);
+		expect(codes(await verifyReceipt({ ...good, extra: 1 }, { ...verifier() }))).toEqual(['format_invalid']);
+		expect(codes(await verifyReceipt({ ...good, version: 'timething-receipt-v0' }, { ...verifier() }))).toEqual(['format_invalid']);
+		expect(codes(await verifyReceipt('nonsense', { ...verifier() }))).toEqual(['format_invalid']);
+	});
+
+	it('the window covers each token\'s resolution and stated accuracy', () => {
+		// whole-second tokens stating ±1 s: the window is at least 1 s (resolution) + 2 × 1 s wide
+		expect(good.window.not_after_ms - good.window.not_before_ms).toBeGreaterThanOrEqual(2_999);
+		expect(good.pre.every((p) => p.resolution_ms === 1000 && p.accuracy_ms === 1000)).toBe(true);
+	});
+
+	it('edited resolution or accuracy in a token entry', async () => {
+		const r = clone(good);
+		r.post[0].accuracy_ms = 0;
+		r.post[1].resolution_ms = 1;
+		expect(codes(await verifyReceipt(r, { ...verifier() }))).toEqual(expect.arrayContaining(['token_time_mismatch', 'service_signature_bad']));
 	});
 
 	it('a verifier that trusts fewer authorities gets a smaller quorum', async () => {
 		const small = new Map([...trust()].filter(([id]) => id === 'beta'));
-		const report = await verifyReceipt(good, { trust: small });
+		const report = await verifyReceipt(good, { ...verifier(), trust: small });
 		expect(report.valid).toBe(false);
 		expect(report.operators).toEqual({ lower: 1, upper: 1 });
 		expect(codes(report, 'info')).toContain('token_untrusted');
@@ -187,7 +201,7 @@ describe('tampered receipts', () => {
 		const r = await w.container.stamps.create(request({ quorum: 2 }));
 		expect(r.window.quorum).toBe(1);
 		expect(r.post.map((p) => p.authority)).toEqual(['alpha', 'alpha2']);
-		expect((await verifyReceipt(r, { trust: trust(), quorum: 2 })).valid).toBe(false);
+		expect((await verifyReceipt(r, { ...verifier(), quorum: 2 })).valid).toBe(false);
 	});
 });
 
@@ -203,22 +217,22 @@ describe('optional evidence', () => {
 		reset();
 		const receipt = clone(await w.container.stamps.create(request({ evidence: ['beacon.drand'] })));
 		expect(receipt.beacon).toEqual(w.beaconValue);
-		const offline = await verifyReceipt(receipt, { trust: trust() });
+		const offline = await verifyReceipt(receipt, { ...verifier() });
 		expect(offline.valid).toBe(true);
 		expect(codes(offline, 'info')).toContain('beacon_unchecked');
-		const online = await verifyReceipt(receipt, { trust: trust(), online: { fetch: w.onlineFetch } });
+		const online = await verifyReceipt(receipt, { ...verifier(), online: { fetch: w.onlineFetch } });
 		expect(codes(online, 'ok')).toContain('beacon_online_ok');
 
 		// The beacon value is part of what the authorities stamped: changing it breaks the lower edge.
 		const other = clone(receipt);
 		other.beacon!.signature = '6b'.repeat(48);
-		expect(codes(await verifyReceipt(other, { trust: trust() }))).toContain('beacon_inconsistent');
+		expect(codes(await verifyReceipt(other, { ...verifier() }))).toContain('beacon_inconsistent');
 		const swapped = clone(receipt);
 		swapped.beacon = { ...w.beaconValue, round: 1001, time_ms: w.beaconValue.time_ms + 3000 };
-		expect((await verifyReceipt(swapped, { trust: trust() })).valid).toBe(false);
+		expect((await verifyReceipt(swapped, { ...verifier() })).valid).toBe(false);
 		const removed = clone(receipt);
 		delete removed.beacon;
-		const report = await verifyReceipt(removed, { trust: trust() });
+		const report = await verifyReceipt(removed, { ...verifier() });
 		expect(report.operators.lower).toBe(0);
 	});
 
@@ -226,7 +240,7 @@ describe('optional evidence', () => {
 		reset();
 		const receipt = clone(await w.container.stamps.create(request({ evidence: ['anchor.bitcoin'] })));
 		expect(receipt.anchor?.type).toBe('opentimestamps');
-		const pending = await verifyReceipt(receipt, { trust: trust() });
+		const pending = await verifyReceipt(receipt, { ...verifier() });
 		expect(pending.valid).toBe(true);
 		expect(pending.anchor.state).toBe('pending');
 
@@ -236,15 +250,15 @@ describe('optional evidence', () => {
 		w.calendar.confirmed = true;
 		const done = await w.container.stamps.upgrade(receipt);
 		expect(done).toMatchObject({ changed: true, anchored: true });
-		const offline = await verifyReceipt(clone(done.receipt), { trust: trust() });
+		const offline = await verifyReceipt(clone(done.receipt), { ...verifier() });
 		expect(offline.anchor).toEqual({ state: 'unchecked', height: BLOCK_HEIGHT });
-		const online = await verifyReceipt(clone(done.receipt), { trust: trust(), online: { fetch: w.onlineFetch } });
+		const online = await verifyReceipt(clone(done.receipt), { ...verifier(), online: { fetch: w.onlineFetch } });
 		expect(online.valid).toBe(true);
 		expect(online.anchor.state).toBe('confirmed');
 
 		const edited = clone(done.receipt);
 		edited.service.responded_ms += 1;
-		expect(codes(await verifyReceipt(edited, { trust: trust() }))).toEqual(expect.arrayContaining(['anchor_commit_bad']));
+		expect(codes(await verifyReceipt(edited, { ...verifier() }))).toEqual(expect.arrayContaining(['anchor_commit_bad']));
 		await expect(w.container.stamps.upgrade(edited)).rejects.toMatchObject({ status: 422 });
 		await expect(w.container.stamps.upgrade(clone({ ...done.receipt, anchor: undefined } as Receipt))).rejects.toMatchObject({ status: 422 });
 	});
@@ -270,6 +284,35 @@ describe('token verification (RFC 3161)', () => {
 		expect(v.policy).toBe('1.2.3.4.1');
 		expect(v.accuracy_ms).toBe(1000);
 		expect(v.qualified_statement).toBe(false);
+	});
+
+	it('reads resolution and stated accuracy from the token', async () => {
+		const precise = new FakeTsa(w.dir, 'precise', { digits: 3, accuracy: null });
+		const millis = new FakeTsa(w.dir, 'millis', { digits: 3, accuracy: 'millisecs:250' });
+		const data = randomBytes(40);
+		// RFC 3161 section 2.4.2 forbids trailing zeros, so .120 is encoded .12 and reads as a
+		// 10 ms step: the step read from the digits is never narrower than the truth.
+		const a = await verifyToken({ token: (await ask(precise, data)).token, data, anchors: precise.anchors });
+		expect(a.accuracy_ms).toBeNull();
+		expect([1, 10, 100, 1000]).toContain(a.resolution_ms);
+		expect(a.time_ms % a.resolution_ms).toBe(0);
+		const b = await verifyToken({ token: (await ask(millis, data)).token, data, anchors: millis.anchors });
+		expect(b.accuracy_ms).toBe(250);
+		expect(b.time_ms % b.resolution_ms).toBe(0);
+		const c = await verifyToken({ token: (await ask(w.tsas.alpha, data)).token, data, anchors: w.tsas.alpha.anchors });
+		expect(c).toMatchObject({ resolution_ms: 1000, accuracy_ms: 1000 });
+		expect(c.time_ms % 1000).toBe(0);
+	});
+
+	it('parses GeneralizedTime resolution (RFC 3161 section 2.4.2)', async () => {
+		const { resolutionOf } = await import('../src/lib/core/rfc3161.ts');
+		expect(resolutionOf('20261127012311Z')).toBe(1000);
+		expect(resolutionOf('20261127012311.6Z')).toBe(100);
+		expect(resolutionOf('20261127012311.62Z')).toBe(10);
+		expect(resolutionOf('20261127012311.625Z')).toBe(1);
+		expect(resolutionOf('20261127012311.625001Z')).toBe(1);
+		expect(() => resolutionOf('2026112701231Z')).toThrow();
+		expect(() => resolutionOf('20261127012311+0100')).toThrow();
 	});
 
 	it('rejects other data, another nonce, another anchor, no anchor', async () => {

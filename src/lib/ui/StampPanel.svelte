@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { blindHash, type ReceiptFile } from '#lib/core/blind.ts';
-	import type { Receipt } from '#lib/core/schemas.ts';
+	import type { Receipt, TokenEntry } from '#lib/core/schemas.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { goto } from '$app/navigation';
 	import AuthorityRows from './AuthorityRows.svelte';
@@ -17,7 +17,8 @@
 	let quorum = $state(2);
 	let strict = $state(false);
 	let anchor = $state(false);
-	let beacon = $state(false);
+	// A fresh public drand round in the lower edge, on by default.
+	let beacon = $state(true);
 	let busy = $state(false);
 	let error = $state('');
 	let receipt = $state<Receipt | null>(null);
@@ -126,6 +127,11 @@
 		app.handover = receiptFile();
 		void goto('/verify');
 	}
+	/** How exact a token's time is: its step (1 s for whole seconds) and the accuracy it states. */
+	const precision = (token: TokenEntry) =>
+		`(${t('result.step', { step: token.resolution_ms === 1000 ? '1 s' : `${token.resolution_ms} ms` })}, ${
+			token.accuracy_ms === null ? t('clock.not_stated') : `${token.accuracy_ms >= 1000 ? `±${token.accuracy_ms / 1000} s` : `±${token.accuracy_ms} ms`} ${t(`clock.source.${token.accuracy_source}`)}`
+		})`;
 	const countdown = $derived(waiting ? Math.max(0, Math.ceil((waiting.readyMs - now) / 1000)) : 0);
 </script>
 
@@ -144,6 +150,15 @@
 		<label class="inline field">
 			<input type="checkbox" bind:checked={blind} />
 			<span>{t('stamp.blind')}<br /><small>{t('stamp.blind_hint')}</small></span>
+		</label>
+		<div class="field row">
+			<label for="quorum" style="margin: 0">{t('stamp.quorum')}</label>
+			<input id="quorum" type="number" min="1" max={Math.max(1, operators)} bind:value={quorum} />
+			<small style="flex: 1 1 200px">{t('stamp.quorum_hint', { operators })}</small>
+		</div>
+		<label class="inline field">
+			<input type="checkbox" bind:checked={strict} />
+			<span>{t('stamp.strict')}<br /><small>{t('stamp.strict_hint')}</small></span>
 		</label>
 	</div>
 
@@ -167,24 +182,15 @@
 			<small><a href="/authorities">{t('stamp.selection', { count: app.selected.length, operators })}</a></small>
 			{#if app.loaded && operators < quorum}<p class="note warn" style="margin-top: 10px">{t('stamp.default_short', { operators })}</p>{/if}
 		</div>
-		<div class="field row">
-			<label for="quorum" style="margin: 0">{t('stamp.quorum')}</label>
-			<input id="quorum" type="number" min="1" max={Math.max(1, operators)} bind:value={quorum} />
-			<small style="flex: 1 1 200px">{t('stamp.quorum_hint', { operators })}</small>
-		</div>
-		<label class="inline field">
-			<input type="checkbox" bind:checked={strict} />
-			<span>{t('stamp.strict')}<br /><small>{t('stamp.strict_hint')}</small></span>
-		</label>
 		<div class="field">
 			<span class="label">{t('stamp.evidence')}</span>
 			<label class="inline" style="margin-bottom: 10px">
-				<input type="checkbox" bind:checked={anchor} />
-				<span>{t('stamp.evidence.anchor')}<br /><small>{t('stamp.evidence.anchor_hint')}</small></span>
-			</label>
-			<label class="inline">
 				<input type="checkbox" bind:checked={beacon} />
 				<span>{t('stamp.evidence.beacon')}<br /><small>{t('stamp.evidence.beacon_hint')}</small></span>
+			</label>
+			<label class="inline">
+				<input type="checkbox" bind:checked={anchor} />
+				<span>{t('stamp.evidence.anchor')}<br /><small>{t('stamp.evidence.anchor_hint')}</small></span>
 			</label>
 		</div>
 	</div>
@@ -231,7 +237,7 @@
 				<Time ms={receipt.window.not_after_ms} large />
 			</div>
 		</div>
-		<p class="hint" style="margin-top: 12px">{t('result.width', { seconds: Math.max(0, (receipt.window.not_after_ms - receipt.window.not_before_ms) / 1000) })}</p>
+		<p class="hint" style="margin-top: 12px">{t('result.width', { seconds: Math.max(0, (receipt.window.not_after_ms - receipt.window.not_before_ms) / 1000).toFixed(3) })}</p>
 		{#if receipt.window.quorum_met}
 			<p class="note ok">{t('result.quorum_met', { quorum: receipt.window.quorum })}</p>
 		{:else}
@@ -254,7 +260,10 @@
 					<strong>{t(`result.${edge}`)}</strong>
 					<ul class="tokens">
 						{#each tokens as token (token.authority)}
-							<li><span class="mono">{token.authority}</span> <span class="hint mono">{new Date(token.time_ms).toISOString().slice(11, 19)} UTC</span></li>
+							<li>
+								<span class="mono">{token.authority}</span>
+								<span class="hint mono">{new Date(token.time_ms).toISOString().slice(11, 23)} UTC · {(token.time_ms / 1000).toFixed(3)} {precision(token)}</span>
+							</li>
 						{/each}
 					</ul>
 				</div>

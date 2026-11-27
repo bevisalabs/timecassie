@@ -2,8 +2,8 @@
 
 Usage:
   python3 tools/tl_check.py URL [URL ...]            report which endpoints are listed
-  python3 tools/tl_check.py --pin ID=URL [...]       also write config/trust/ID.pem from the
-                                                     listed certificate that matched
+  python3 tools/tl_check.py --pin ID=URL [...]       also set the anchor of ID in config/services.json
+                                                     to the listed certificate that matched
 
 Downloads the EU list of lists and every national list into data/tl/ (gitignored).
 The XML signatures of the lists are NOT validated; transport is TLS only.
@@ -12,8 +12,8 @@ import sys, os, re, base64, hashlib, subprocess, tempfile, urllib.request, warni
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
-import timething as T
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trustdoc
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import pkcs7
@@ -73,7 +73,7 @@ QTST_STMT, QC_COMPL = bytes.fromhex("0607040081975e0101"), bytes.fromhex("060604
 def probe(url):
     imprint = os.urandom(32)
     try:
-        token = T.http(url, T.tsa_query(imprint), {"Content-Type": "application/timestamp-query"}, 12)
+        token = trustdoc.post(url, trustdoc.tsa_query(imprint), 12)
         with tempfile.NamedTemporaryFile(suffix=".tsr") as f:
             f.write(token); f.flush()
             p7 = subprocess.run(["openssl", "ts", "-reply", "-in", f.name, "-token_out"], capture_output=True, timeout=10).stdout
@@ -109,7 +109,5 @@ for url, info, err in ThreadPoolExecutor(16).map(probe, ARGS):
         if not granted:
             print("   NOT PINNED: no granted QTST entry"); continue
         which, x = granted[0]
-        pem = x509.load_der_x509_certificate(x[7]).public_bytes(serialization.Encoding.PEM)
-        path = os.path.join(ROOT, "config", "trust", PIN[url] + ".pem")
-        open(path, "wb").write(pem)
-        print(f"   PINNED config/trust/{PIN[url]}.pem from the {x[0]} trusted list ({which} key), sha256 {hashlib.sha256(x[7]).hexdigest()}")
+        sha = trustdoc.set_anchor(PIN[url], x[7], "trusted-list")
+        print(f"   PINNED {PIN[url]} in config/services.json from the {x[0]} trusted list ({which} key), sha256 {sha}")

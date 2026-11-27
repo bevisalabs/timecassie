@@ -14,6 +14,7 @@
 		{ href: '/statistics', key: 'statistics' },
 		{ href: '/verify', key: 'verify' },
 		{ href: '/request', key: 'request' },
+		{ href: '/trust', key: 'trust' },
 		{ href: '/how', key: 'how' },
 		{ href: '/developers', key: 'api' }
 	];

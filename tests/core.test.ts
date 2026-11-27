@@ -42,8 +42,8 @@ describe('receipt format v2, pinned vectors', () => {
 	});
 	it('bind image depends on the root, the pre imprint and every pre token in order', async () => {
 		const tokens = [
-			{ authority: 'a', time_ms: 1, token: toBase64(utf8('token-one')) },
-			{ authority: 'b', time_ms: 2, token: toBase64(utf8('token-two')) }
+			{ authority: 'a', time_ms: 1, resolution_ms: 1000, accuracy_ms: null, accuracy_source: 'none' as const, token: toBase64(utf8('token-one')) },
+			{ authority: 'b', time_ms: 2, resolution_ms: 1000, accuracy_ms: null, accuracy_source: 'none' as const, token: toBase64(utf8('token-two')) }
 		];
 		const pre = await sha256(preImage(seed, null));
 		const vector = '86705902678599943374574c333c5075a7de6245b440e261c386c88ed3e87e4e';

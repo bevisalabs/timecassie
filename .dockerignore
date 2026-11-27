@@ -1,0 +1,16 @@
+.git
+node_modules
+build
+.svelte-kit
+.vite
+coverage
+data
+.env
+.env.*
+!.env.example
+*.pem.key
+service_key.pem
+__pycache__
+tests
+tools
+docs

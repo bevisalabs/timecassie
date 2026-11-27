@@ -89,7 +89,7 @@ describe('health monitor and history', () => {
 		const before = { beta: w.container.health.of('beta'), gamma: w.container.health.of('gamma') };
 		expect(before.gamma).toMatchObject({ state: 'down', error: 'network' });
 
-		const restarted = new HealthMonitor(w.container.registry, { stamp: async () => Promise.reject(new Error('unused')) }, { now: () => Date.now() }, w.container.history, {
+		const restarted = new HealthMonitor(w.container.registry, { stamp: async () => Promise.reject(new Error('unused')) }, { now: () => Date.now(), status: w.clock.status }, w.container.history, {
 			intervalMinutes: 15,
 			maxTimeShiftMs: 3000,
 			retentionDays: 90
@@ -105,7 +105,9 @@ describe('health monitor and history', () => {
 		const [bucket] = w.container.history.buckets('beta', Date.now() - H, Date.now() + H, 2 * H);
 		expect(bucket.offset!.low).toBeLessThanOrEqual(bucket.offset!.avg);
 		expect(bucket.offset!.high).toBeGreaterThanOrEqual(bucket.offset!.avg);
-		expect(bucket.offset!.high - bucket.offset!.low).toBeLessThan(3000);
+		// whole-second tokens stating ±1 s: 1 s resolution + 2 × 1 s accuracy + latency
+		expect(bucket.offset!.high - bucket.offset!.low).toBeGreaterThanOrEqual(2999);
+		expect(bucket.offset!.high - bucket.offset!.low).toBeLessThan(4000);
 	});
 
 	it('classifies failures into codes, never keeping foreign text', () => {

@@ -5,6 +5,7 @@ import { getContainer } from '#lib/server/container.ts';
 /** Fail at start, not at the first request, if configuration, registry or key are unusable. */
 export const init: ServerInit = () => {
 	const c = getContainer();
+	c.referenceClock?.start();
 	c.health.start();
 	if (c.config.stampMode === 'batched') c.batches.start();
 };
@@ -16,6 +17,17 @@ const SECURITY_HEADERS: Record<string, string> = {
 	'Cross-Origin-Opener-Policy': 'same-origin',
 	'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 };
+
+/** Origins the in-browser verifier may contact: drand endpoints and block explorers of the trust document. */
+let connectSrc: string | null = null;
+function connectSources(): string {
+	if (connectSrc === null) {
+		const doc = getContainer().registry.document;
+		const origins = [...doc.beacon.drand.endpoints, ...doc.anchoring.opentimestamps.block_explorers].map((u) => new URL(u).origin);
+		connectSrc = `connect-src 'self' ${[...new Set(origins)].join(' ')}`;
+	}
+	return connectSrc;
+}
 
 function hostOf(origin: string): string | null {
 	try {
@@ -47,6 +59,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const response = await resolve(event);
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
+	const csp = response.headers.get('content-security-policy');
+	if (csp) response.headers.set('content-security-policy', csp.replace(/connect-src [^;]*/, connectSources()));
 	if (isApi && corsOk) {
 		response.headers.set('Access-Control-Allow-Origin', origin);
 		response.headers.append('Vary', 'Origin');

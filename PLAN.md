@@ -1,5 +1,150 @@
 # PLAN
 
+## Iteration 9: no Python outside the import tools, no old configuration, salt step, Docker, Georgia archive
+
+Status: **done 2026-11-27**.
+
+Decisions (user, 2026-11-27):
+- Python may remain only for importing new authorities (`tools/tl_check.py`,
+  `tools/pin_anchor.py`, helper `tools/trustdoc.py`), with documentation of the import
+  process. Everything else in TypeScript.
+- docker-compose: the app only; TLS proxy outside, as documented.
+
+### Steps
+
+- [x] 1. Port `tools/terms_archive.py` to `tools/terms-archive.ts`; it reads the document list from the trust document.
+- [x] 2. Schema: `terms.sources` becomes `[{url, title, version, lang}]`; migrate from `docs/terms/sources.json`; delete that file and the Python archive tool.
+- [x] 3. Check that every value of the old `config/authorities.json` and `config/trust/*.pem` is in `config/services.json`; delete the backup.
+- [x] 4. Salt step: the verifier reports the blinding; VerifyPanel and CLI show file hash, salt, formula, blinded hash, matched leaf.
+- [x] 5. `Dockerfile` (multi-stage, non-root, read-only root filesystem) and `docker-compose.yml` (config read-only, data volume, healthcheck).
+- [x] 6. Georgia archive refresh; quote checked against the archived copy; `clock.statements` points to the file.
+- [x] 7. `tools/README.md`: importing a new authority, step by step. README, AGENTS, HISTORY; tests; e2e.
+
+## Iteration 8: one trust document, stated accuracy only, own reference clock
+
+Status: **done 2026-11-27**.
+
+Decisions (user, 2026-11-27):
+- Reference clock without `min_agreeing` sources: refuse to stamp (fail closed).
+- SNTP from at least 3 high-quality sources first, then a Roughtime cross-check; all of it
+  in a separate worker thread that only keeps the time. Regular re-checks.
+- Receipts record the SHA-256 of the trust document; the document is published signed
+  with the service key, on a page and through the API.
+- Results and service lists show where an accuracy comes from (token, policy, not stated).
+- Later (not this iteration): reflect the reference time onto the host clock, for the
+  Docker production deployment (needs CAP_SYS_TIME or a sidecar; decide then).
+
+### Goal
+
+1. **One trust document, required at start.** Everything this instance trusts and contacts
+   is defined in `config/services.json`: authorities (with their trust anchors inline,
+   base64 DER), beacon, anchoring calendars and block explorers, and the clock sources.
+   No API, UI or admin path can change it; a missing or invalid file stops the start.
+   The archived terms documents stay in `docs/terms/<id>/`; the trust document references
+   them by path and SHA-256.
+2. **Accuracy only from statements.** Per authority, record what it states about its own
+   clock: signed in its tokens, or written in its policy or practice statement (document,
+   section, quote). Nothing is assumed. Where nothing is stated, the accuracy is "not
+   stated" and the page says what that risks.
+3. **Select by accuracy.** The authority lists show the stated accuracy; quick selections
+   and API groups for "up to 500 ms", "up to 1 s", "not stated".
+4. **Own reference clock.** An SNTP client (RFC 4330, over Node's built-in UDP) asks several
+   independent time servers, keeps an in-memory estimate of the system clock's offset
+   with its uncertainty, and every timestamp the service produces uses it: receipt times,
+   batch schedule, health measurements, time-shift detection.
+
+### Design
+
+**Trust document** (`config/services.json`, validated with zod, fail closed):
+
+```json
+{
+  "version": 2,
+  "authorities": [{
+    "id": "sigstore", "name": "...", "operator": "...", "url": "...", "country": "...",
+    "quality": "community", "algorithm": {"signature": "ECDSA", "key": "P-384", "digest": "SHA-256"},
+    "trust_anchors": [{"der_base64": "MIIB...", "sha256": "ab12...", "source": "operator"}],
+    "clock": {
+      "statements": [
+        {"source": "token", "accuracy_ms": 1000, "observed": "2026-11-27"},
+        {"source": "policy", "accuracy_ms": 1000, "document": "docs/terms/sigstore/2026-11-26_...md",
+         "document_sha256": "...", "section": "...", "quote": "..."}
+      ]
+    },
+    "terms": {"...": "as today", "documents": [{"path": "docs/terms/sigstore/...", "sha256": "...", "url": "...", "title": "..."}]},
+    "default": true, "enabled": true
+  }],
+  "beacons": [{"id": "drand-quicknet", "chain": "...", "genesis_s": 1692803367, "period_s": 3, "endpoints": ["..."]}],
+  "anchors": {"opentimestamps": {"calendars": ["..."], "allowed_calendar_domains": ["..."], "block_explorers": ["..."]}},
+  "clock": {"ntp_servers": ["ptbtime1.ptb.de", "ptbtime2.ptb.de", "time.cloudflare.com", "time.nist.gov"], "min_agreeing": 3}
+}
+```
+
+- **Effective stated accuracy** of an authority: the largest value among its statements
+  (the signed token is checked per token at run time; a token stating more than the
+  document wins for that token). No statements: "not stated".
+- **Window for tokens without a stated accuracy:** time step only, as today, but each such
+  token is flagged in the receipt (`accuracy_ms: null`) and the page explains the risk.
+  Optional request field `max_accuracy_ms` (and groups `accuracy:500`, `accuracy:1000`,
+  `accuracy:unknown`) let a requester use only authorities with a stated accuracy within a bound.
+- **Reference clock:** query each server every few minutes; per answer offset
+  θ = ((t1 − t0) + (t2 − t3)) / 2 and delay δ (RFC 5905 section 8); intersection of the
+  ranges [θ − δ/2, θ + δ/2] over the servers (Marzullo); require `min_agreeing` sources,
+  otherwise mark the clock unsynchronised. Time is `monotonic base + offset`, so a jump of
+  the system clock does not move the service's time. Receipts record the clock's
+  uncertainty and how many sources agreed.
+- **CSP** for the browser generated from the same document at build time.
+- `tools/tl_check.py` and `tools/pin_anchor.py` write trust-anchor entries in the new
+  format; `tl_check.py` no longer imports the removed `timething.py`.
+
+### Steps
+
+- [x] 1. Trust document schema and loader; convert `config/authorities.json` and `config/trust/*.pem`; move drand, calendars, explorers out of the code; CSP from the document; remove the old files.
+- [x] 2. Clock statements: research pass over the archived policy documents for the usable authorities (quotes, sections); token statements from a probe; document drift report in the health check.
+- [x] 3. Accuracy in window, receipt (`accuracy_source`), verifier; request field `max_accuracy_ms`; accuracy groups.
+- [x] 4. UI: stated accuracy and its source in the lists, accuracy quick selections, the risk note for "not stated".
+- [x] 5. SNTP client, reference clock service, clock status in `GET /api/v1/service` and on the page; all service timestamps from it.
+- [x] 6. Tools updated; README, HISTORY, AGENTS.
+- [x] 7. Tests: document validation (missing file, bad anchor, duplicate ids), accuracy rules, groups, SNTP parsing and intersection with fake servers, clock fallback, unsynchronised state.
+
+### Follow-ups
+
+- [ ] Reflect the reference time onto the host clock in the Docker deployment (CAP_SYS_TIME or a sidecar).
+- [x] Refresh the Georgia terms archive (done in iteration 9).
+- [ ] Research clock statements of the blocked authorities if any becomes usable.
+
+### Open questions (answered)
+
+1. Behaviour when the reference clock cannot reach `min_agreeing` servers: refuse to stamp
+   (fail closed, recommended for public instances), or continue with the system clock and
+   mark receipts?
+2. Plain SNTP is unauthenticated. Accept that with several independent sources (recommended
+   now), or also add authenticated Roughtime (Cloudflare and others publish it) as a check?
+3. Should receipts record which trust document the instance used (its SHA-256)?
+
+
+## Iteration 7 (2026-11-27): honest window bounds
+
+Status: **done 2026-11-27** (user: include the stated accuracy).
+
+Problem: authorities sign whole seconds (truncated), so two edges inside one second showed
+`831.000 .. 831.000`, claiming millisecond precision the tokens do not have.
+
+Each token proves a range: `[genTime − accuracy, genTime + resolution − 1 ms + accuracy]`,
+with resolution from the digits of its GeneralizedTime (whole seconds: 1000 ms; 3 digits:
+1 ms) and accuracy from its TSTInfo `accuracy` field (RFC 3161 section 2.4.2; missing
+parts count as zero; absent field: 0, recorded as absent). The lower edge uses each token's
+earliest moment, the upper edge its latest; quorum logic unchanged. Time-shift detection
+uses the same ranges. Each token entry in the receipt records `resolution_ms` and
+`accuracy_ms`; the verifier recomputes them from the token and rejects a mismatch.
+
+- [x] 1. Token parser: resolution from the raw GeneralizedTime, accuracy including micros.
+- [x] 2. Policy: token bounds; window and time shift from bounds.
+- [x] 3. Receipt schema (token entry fields), issuer, verifier.
+- [x] 4. UI: bounds with milliseconds and Unix time, per-token "± accuracy" and resolution.
+- [x] 5. Tests: whole-second and millisecond tokens (openssl `clock_precision_digits`), with and without accuracy; window width; verifier rejects edited fields.
+
+
 ## Iteration 6 (2026-11-27): one receipt format for one or many hashes, batched attestation
 
 Status: **done 2026-11-27**. Changed during implementation: no v1 compatibility (user decision); blinding on by default; curl workflow with tickets and client-side salt documented and tested.

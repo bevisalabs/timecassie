@@ -101,6 +101,7 @@ try {
 	check('verdict is Valid', /Valid/.test(verdict) && !/Not valid/.test(verdict), verdict.split('\n')[0]);
 	check('all eight parts are explained', (await js(`document.querySelectorAll('.part').length`)) === 8);
 	check('no part failed', (await js(`document.querySelectorAll('.part.fail').length`)) === 0);
+	check('a salted receipt says so in the overview', /Salted/.test(verdict), verdict.split('\n').slice(0, 3).join(' / '));
 	await shot('2-verified.png');
 
 	// Manual request page
@@ -119,6 +120,26 @@ try {
 	check('deselecting keeps the rest', await go('/statistics?authorities=sslcom,georgia&range=24h', `document.querySelectorAll('.overview tbody tr').length === 2 && document.querySelectorAll('figure.chart').length === 3`));
 	check('charts draw lines or points', (await js(`document.querySelectorAll('figure.chart path[d^="M"], figure.chart circle').length`)) >= 2);
 	await shot('5-statistics.png');
+
+	// Stated accuracy in the list, quick selection by accuracy, statements in the details
+	await go('/authorities', `document.querySelectorAll('tbody tr').length >= 20`);
+	check('accuracy column shows value and source', /±1 s[\s\S]*from its policy/.test(await js(`document.querySelector('main').innerText`)) && /not stated/.test(await js(`document.querySelector('main').innerText`)));
+	await js(`[...document.querySelectorAll('.quick button')].find((b) => b.textContent.includes('500 ms')).click()`);
+	await clickTab('/');
+	check(
+		'quick selection by accuracy (up to ±500 ms)',
+		await until(`document.querySelectorAll('.selected tbody button.name').length >= 1 && [...document.querySelectorAll('.selected tbody tr:not(.detail)')].every((r) => /±[0-9]{1,3} ms/.test(r.innerText))`, 5000),
+		await js(`[...document.querySelectorAll('.selected tbody tr')].map((r) => r.innerText.replace(/[ \t\n]+/g, ' ').slice(0, 90)).join(' | ')`)
+	);
+	await go('/authorities', `document.querySelectorAll('tbody tr').length >= 20`);
+	await js(`[...document.querySelectorAll('tbody button.name')].find((b) => b.textContent.includes('Sectigo')).click()`);
+	check('details quote the policy statement', await until(`/assures time with ±1 second/.test(document.querySelector('tr.detail')?.innerText ?? '')`, 5000));
+	await shot('6-accuracy.png');
+
+	// Trust tab: signed document checked in the browser, reference clock
+	check('trust tab: signature valid and clock listed', await go('/trust', `/signature valid/.test(document.body.innerText) && document.querySelectorAll('tbody tr').length >= 6`));
+	check('trust tab: reference clock confirmed', /confirmed/.test(await js(`document.querySelector('main').innerText`)));
+	await shot('7-trust.png');
 
 	// Language
 	await js(`(() => { const s = document.querySelector('header select'); s.value = 'de'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);

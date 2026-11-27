@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { blindHash, unwrapReceiptFile } from '#lib/core/blind.ts';
-	import type { Check, Part, Report, TrustList } from '#lib/core/verify.ts';
+	import { unwrapReceiptFile } from '#lib/core/blind.ts';
+	import type { Check, Part, Report } from '#lib/core/verify.ts';
+	import { accuracyText } from './format.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import Code from './Code.svelte';
 	import FileField from './FileField.svelte';
@@ -50,16 +51,15 @@
 		}
 	}
 
-	/** The verifier's trust list: authorities, operators and pinned anchors as this service publishes them. */
-	async function trustList(): Promise<TrustList> {
-		const { pemToDer } = await import('#lib/core/bytes.ts');
-		const entries = await Promise.all(
-			app.authorities.map(async (a) => {
-				const pem = await fetch(`/api/v1/authorities/${a.id}/trust`).then((r) => (r.ok ? r.text() : ''));
-				return [a.id, { operator: a.operator, anchors: pemToDer(pem), name: a.name, quality: a.quality, country: a.country }] as const;
-			})
-		);
-		return new Map(entries);
+	/**
+	 * The verifier's trust: this service's signed trust document (authorities, operators,
+	 * pinned anchors, beacon chain, block explorers), checked against its signature first.
+	 */
+	async function trustOptions() {
+		const { trustListOf, verifierSourcesOf, verifySignedTrust } = await import('#lib/core/trust.ts');
+		const signed = await fetch('/api/v1/trust').then((r) => (r.ok ? r.json() : Promise.reject(new Error('trust document unavailable'))));
+		const document = await verifySignedTrust(signed);
+		return { trust: trustListOf(document), sources: verifierSourcesOf(document) };
 	}
 
 	async function run() {
@@ -68,16 +68,12 @@
 		busy = true;
 		try {
 			const { verifyReceipt } = await import('#lib/core/verify.ts');
-			const documentHashes = await Promise.all(
-				documentFiles.map(async (f) => {
-					const h = await hashFile(f);
-					return salt ? blindHash(salt, h) : h;
-				})
-			);
+			const documentHashes = await Promise.all(documentFiles.map((f) => hashFile(f)));
 			report = await verifyReceipt($state.snapshot(receiptInput), {
-				trust: await trustList(),
+				...(await trustOptions()),
 				quorum: quorum ?? undefined,
 				documentHashes,
+				salt: salt ?? undefined,
 				serviceKey: pin ? app.service?.public_key : undefined,
 				online: online ? { fetch: (url, init) => fetch(url, init) } : undefined
 			});
@@ -149,6 +145,7 @@
 		<strong class={report.valid ? 'status-ok' : 'status-fail'}>{report.valid ? `✓ ${t('verify.valid')}` : `✕ ${t('verify.invalid')}`}</strong>
 		{#if report.window && report.receipt}
 			<p>{t('verify.summary', { count: report.receipt.hashes.length })}</p>
+			{#if salt}<p>{t(documentFiles.length ? 'verify.salted' : 'verify.salted_no_file')}</p>{/if}
 			<div class="grid cols-2">
 				<div><small>{t('result.not_before')}</small><br /><Time ms={report.window.not_before_ms} large /></div>
 				<div><small>{t('result.not_after')}</small><br /><Time ms={report.window.not_after_ms} large /></div>
@@ -182,6 +179,17 @@
 										<span class="hint mono">({c.authority})</span>
 									{/if}
 									{text(c)}
+									{#if c.blinding}
+										<dl class="salt">
+											<dt>{t('salt.file')}{#if documentFiles[i]} <small>({documentFiles[i].name})</small>{/if}</dt>
+											<dd class="mono">{c.blinding.file_hash}</dd>
+											<dt>{t('salt.salt')}</dt>
+											<dd class="mono">{c.blinding.salt}</dd>
+											<dt>{t('salt.blinded')}</dt>
+											<dd class="mono">{c.blinding.blinded}</dd>
+										</dl>
+										<small class="hint mono">SHA-256("timething/v2/blind\0" ‖ salt ‖ SHA-256(file))</small>
+									{/if}
 									{#if c.token}
 										<br /><Time ms={c.token.time_ms} />
 										<details>
@@ -195,10 +203,13 @@
 												<dd class="mono">{c.token.policy}</dd>
 												<dt>{t('token.serial')}</dt>
 												<dd class="mono">{c.token.serial}</dd>
-												{#if c.token.accuracy_ms !== null}
-													<dt>{t('token.accuracy')}</dt>
-													<dd>{c.token.accuracy_ms} ms</dd>
-												{/if}
+												<dt>{t('token.resolution')}</dt>
+												<dd>{c.token.resolution_ms === 1000 ? '1 s' : `${c.token.resolution_ms} ms`}</dd>
+												<dt>{t('token.accuracy')}</dt>
+												<dd>
+													{typeof c.params?.accuracy_ms === 'number' ? accuracyText(c.params.accuracy_ms) : t('token.accuracy_none')}
+													<small>({t(`clock.source.${c.params?.accuracy_source ?? 'none'}`)})</small>
+												</dd>
 											</dl>
 											{#if c.token.qualified_statement}<span class="badge qualified">{t('token.qualified')}</span>{/if}
 										</details>
@@ -322,5 +333,15 @@
 		font-weight: 600;
 		display: block;
 		margin-bottom: 6px;
+	}
+	.salt {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 2px 12px;
+		margin: 6px 0 2px;
+	}
+	.salt dd {
+		margin: 0;
+		overflow-wrap: anywhere;
 	}
 </style>

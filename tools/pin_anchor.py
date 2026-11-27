@@ -6,7 +6,7 @@
 For each authority: request one token for a random value, then try, in this order,
   1. system-store: a root from the system certificate store that the token verifies under
   2. first-use:    the topmost certificate the token itself carries
-and write it to config/trust/ID.pem. Prints the anchor source, the signer and the
+and set it as the anchor of ID in config/services.json (the entry must exist). Prints the anchor source, the signer and the
 signature algorithm observed in the token, for the registry entry.
 
 A first-use anchor only proves the authority answered with this chain on the day it was
@@ -28,14 +28,11 @@ from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import pkcs7
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import trustdoc  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SYSTEM_CA = next((p for p in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt") if os.path.exists(p)), None)
-
-
-def query(imprint: bytes) -> bytes:
-    nonce = bytes([secrets.randbelow(0x7F) + 1]) + secrets.token_bytes(7)
-    body = b"\x02\x01\x01" + bytes.fromhex("3031300d060960864801650304020105000420") + imprint + b"\x02\x08" + nonce + b"\x01\x01\xff"
-    return b"\x30" + bytes([len(body)]) + body
 
 
 def verifies(token_file: str, imprint: bytes, ca_file: str) -> bool:
@@ -46,9 +43,7 @@ def verifies(token_file: str, imprint: bytes, ca_file: str) -> bool:
 
 def pin(authority: str, url: str) -> None:
     imprint = secrets.token_bytes(32)
-    req = urllib.request.Request(url, data=query(imprint), headers={"Content-Type": "application/timestamp-query", "User-Agent": "timething-pin/1"})
-    with urllib.request.urlopen(req, timeout=20) as response:
-        token = response.read(1 << 20)
+    token = trustdoc.post(url, trustdoc.tsa_query(imprint))
     with tempfile.TemporaryDirectory() as tmp:
         token_file = os.path.join(tmp, "t.tsr")
         Path(token_file).write_bytes(token)
@@ -62,14 +57,14 @@ def pin(authority: str, url: str) -> None:
         issuers = {c.issuer for c in certs}
         subjects = {c.subject for c in certs}
         signer = next((c for c in certs if c.subject not in issuers), certs[0])
-        target = ROOT / "config" / "trust" / f"{authority}.pem"
+        anchor = None
         source = None
         names = issuers | subjects
         for root in (r for r in roots if r.subject in names):
             candidate = os.path.join(tmp, "c.pem")
             Path(candidate).write_bytes(root.public_bytes(serialization.Encoding.PEM))
             if verifies(token_file, imprint, candidate):
-                target.write_bytes(root.public_bytes(serialization.Encoding.PEM))
+                anchor = root.public_bytes(serialization.Encoding.DER)
                 source = "system-store"
                 break
         if source is None:
@@ -80,17 +75,17 @@ def pin(authority: str, url: str) -> None:
             if not verifies(token_file, imprint, candidate):
                 print(f"{authority}: token does not verify against its own chain, NOT pinned")
                 return
-            target.write_bytes(top.public_bytes(serialization.Encoding.PEM))
+            anchor = top.public_bytes(serialization.Encoding.DER)
             source = "first-use"
     digest = re.findall(r"digestAlgorithm:\s*\n\s*algorithm: (\S+)", cms)
     sig = re.findall(r"signatureAlgorithm:\s*\n\s*algorithm: (\S+)", cms)
     key = signer.public_key()
     size = getattr(key, "key_size", None)
     curve = getattr(getattr(key, "curve", None), "name", None)
-    pem = target.read_bytes()
+    sha = trustdoc.set_anchor(authority, anchor, source)
     print(f"{authority}: source={source} signer={signer.subject.rfc4514_string()[:70]!r} key={curve or size} "
           f"digest={digest[-1] if digest else '?'} sig={sig[-1] if sig else '?'} "
-          f"policy={(re.findall(r'Policy OID: (\\S+)', text) or ['?'])[0]} anchor_sha256={hashlib.sha256(pem).hexdigest()[:16]}")
+          f"policy={(re.findall(r'Policy OID: (\\S+)', text) or ['?'])[0]} anchor_sha256={sha[:16]}")
 
 
 if __name__ == "__main__":

@@ -20,6 +20,8 @@ const Env = z.object({
 	TSA_TIMEOUT_MS: int(500, 30_000, 4000),
 	UPPER_EDGE_PATIENCE_MS: int(200, 30_000, 2000),
 	MAX_TIME_SHIFT_SECONDS: int(1, 3600, 3),
+	TIME_CHECK_INTERVAL_SECONDS: int(64, 3600, 300),
+	TIME_QUERY_TIMEOUT_MS: int(200, 10_000, 2000),
 	CORS_ALLOW_ORIGINS: z.string().default(''),
 	DEPLOYMENT_MODE: DeploymentMode.default('public'),
 	STAMP_MODE: z.enum(['instant', 'batched']).default('instant'),
@@ -53,6 +55,9 @@ export interface Config {
 	upperEdgePatienceMs: number;
 	/** Authorities whose clock is proven further off than this are not used. */
 	maxTimeShiftMs: number;
+	/** Reference clock: seconds between rounds, and the timeout of one query. */
+	timeCheckIntervalSeconds: number;
+	timeQueryTimeoutMs: number;
 	/** Exact origins allowed to call the API from a browser, or ['*']. Empty: same origin only. */
 	corsAllowOrigins: string[];
 	/** Which terms verdict applies: a public service or a dedicated own-use instance. */
@@ -87,6 +92,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 		tsaTimeoutMs: e.TSA_TIMEOUT_MS,
 		upperEdgePatienceMs: e.UPPER_EDGE_PATIENCE_MS,
 		maxTimeShiftMs: e.MAX_TIME_SHIFT_SECONDS * 1000,
+		timeCheckIntervalSeconds: e.TIME_CHECK_INTERVAL_SECONDS,
+		timeQueryTimeoutMs: e.TIME_QUERY_TIMEOUT_MS,
 		corsAllowOrigins: e.CORS_ALLOW_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
 		deploymentMode: e.DEPLOYMENT_MODE,
 		stampMode: e.STAMP_MODE,

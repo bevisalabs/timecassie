@@ -2,7 +2,7 @@
 	/** The authority table used on the Authorities and Stamp tabs: same columns, same details. */
 	import type { AuthorityInfo } from '#lib/core/schemas.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import { algorithmText, conditionText, errorText, termsKey } from './format.ts';
+	import { accuracyText, algorithmText, conditionText, errorText, termsKey } from './format.ts';
 	import { app, toggle } from './state.svelte.ts';
 	import Time from './Time.svelte';
 
@@ -28,7 +28,7 @@
 {#snippet details(a: AuthorityInfo)}
 	<tr class="detail">
 		<td></td>
-		<td colspan="7">
+		<td colspan="8">
 			<div class="grid cols-2">
 				<div>
 					<strong>{t('auth.col.terms')}</strong>
@@ -48,7 +48,7 @@
 						<details>
 							<summary class="hint">{t('terms.sources', { count: a.terms.sources.length })}</summary>
 							<ul>
-								{#each a.terms.sources as url (url)}<li><a href={url} rel="noreferrer noopener" target="_blank" class="mono">{url}</a></li>{/each}
+								{#each a.terms.sources as d (d.url)}<li><a href={d.url} rel="noreferrer noopener" target="_blank">{d.title}</a>{#if d.version}<small> · {d.version}</small>{/if} <small class="mono">{d.lang}</small></li>{/each}
 							</ul>
 						</details>
 					{/if}
@@ -86,6 +86,32 @@
 					</p>
 				</div>
 			</div>
+			<div class="clock">
+				<strong>{t('clock.title')}</strong>
+				{#if a.clock_statements.length === 0}
+					<p class="note warn">{t('clock.none')}</p>
+				{:else}
+					<ul>
+						{#each a.clock_statements as s, i (i)}
+							<li>
+								<span class="badge">{accuracyText(s.accuracy_ms)}</span>
+								<span class="badge src-{s.source}">{t(`clock.source.${s.source}`)}</span>
+								{#if s.source === 'token'}
+									<small>{t('clock.token_observed', { date: s.observed, step: s.resolution_ms === 1000 ? '1 s' : `${s.resolution_ms} ms` })}</small>
+								{:else}
+									<small>{s.section}</small>
+									<blockquote>
+										<p>„{s.quote}“</p>
+										{#if s.translation}<p class="hint">{s.translation}</p>{/if}
+									</blockquote>
+									<small><a href={s.url} rel="noreferrer noopener" target="_blank">{t('clock.source_link')}</a>{#if s.document} · <span class="mono">{s.document}</span>{/if} · {t('clock.found', { date: s.found })}</small>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+					<p class="hint">{t('clock.rule')}</p>
+				{/if}
+			</div>
 		</td>
 	</tr>
 {/snippet}
@@ -110,6 +136,13 @@
 		<td><span class="badge terms-{termsKey(a)}" title={t(`terms.${termsKey(a)}.long`)}>{t(`terms.${termsKey(a)}`)}</span></td>
 		<td class="mono">{algorithmText(a.algorithm)}</td>
 		<td>
+			{#if a.stated_accuracy}
+				<span class="mono">{accuracyText(a.stated_accuracy.accuracy_ms)}</span><br /><small class="src-{a.stated_accuracy.source}">{t(`clock.source.${a.stated_accuracy.source}`)}</small>
+			{:else}
+				<span class="badge warn" title={t('clock.none')}>{t('clock.not_stated')}</span>
+			{/if}
+		</td>
+		<td>
 			<span class="dot {a.health.state}"></span>{t(`auth.health.${a.health.state}`)}
 			{#if a.health.state === 'up'}
 				<br /><small>{t('auth.health.detail', { latency: a.health.latency_ms ?? '–', offset: seconds(a.health.clock_offset_ms), successes: a.health.successes, checks: a.health.checks })}</small>
@@ -132,6 +165,7 @@
 					<th>{t('auth.col.quality')}</th>
 					<th>{t('auth.col.terms')}</th>
 					<th>{t('auth.col.algorithm')}</th>
+					<th>{t('auth.col.accuracy')}</th>
 					<th>{t('auth.col.health')}</th>
 				</tr>
 			</thead>
@@ -180,5 +214,23 @@
 	}
 	.remove {
 		padding: 0 9px;
+	}
+	.clock {
+		margin-top: 10px;
+		padding-top: 8px;
+		border-top: 1px solid var(--line);
+	}
+	.clock li {
+		margin-bottom: 8px;
+	}
+	blockquote {
+		margin: 4px 0;
+		padding-left: 10px;
+		border-left: 2px solid var(--line-strong);
+		max-width: 80ch;
+	}
+	.warn {
+		border-color: var(--warn, var(--bad));
+		color: var(--warn, var(--bad));
 	}
 </style>

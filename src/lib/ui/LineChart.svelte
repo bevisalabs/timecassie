@@ -188,7 +188,7 @@
 					{#each xs as ms, i (ms)}
 						{#if series.some((s) => s.values[i] !== null)}
 							<tr>
-								<td class="mono">{new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC</td>
+								<td class="mono">{new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC · {ms / 1000}</td>
 								{#each series as s (s.id)}<td class="mono">{s.values[i] === null ? '–' : format(s.values[i]!)}</td>{/each}
 							</tr>
 						{/if}
