@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { unwrapReceiptFile } from '#lib/core/blind.ts';
 	import type { Check, Part, Report } from '#lib/core/verify.ts';
+	import ChainDiagram, { type NodeState } from './ChainDiagram.svelte';
 	import { accuracyText, shortName } from './format.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import Code from './Code.svelte';
@@ -33,7 +34,7 @@
 	let message = $state('');
 	let report = $state<Report | null>(null);
 
-	const PARTS: Part[] = ['document', 'batch', 'service', 'lower', 'upper', 'window', 'beacon', 'anchor'];
+	const PARTS: Part[] = ['document', 'batch', 'lower', 'upper', 'window', 'beacon', 'anchor', 'service'];
 	const SYMBOL = { ok: '✓', fail: '✕', info: '·' } as const;
 
 	// A receipt handed over from the stamp panel is loaded and verified at once.
@@ -165,6 +166,15 @@
 			named: named.get(leaf.hash) ?? null
 		}));
 	});
+	/** The hash the diagram follows: the one the visitor's file proves, else the named one, else the first. */
+	const followed = $derived.by(() => {
+		const row = hashRows.find((r) => r.proven !== null) ?? hashRows.find((r) => r.named !== null) ?? hashRows[0];
+		if (!row) return null;
+		const step = report?.checks.find((c) => c.blinding?.blinded === row.hash)?.blinding;
+		const fileHash = step?.file_hash ?? (row.proven !== null ? row.hash : null);
+		const fileName = row.proven !== null ? row.proven || null : row.named;
+		return { hash: row.hash, fileHash, fileName };
+	});
 	const checksOf = (part: Part): Check[] => report?.checks.filter((c) => c.part === part) ?? [];
 	/** ok / fail / info when done; running while checked; waiting until its turn. */
 	/** A valid receipt checked without the stamped file: its hashes are fine, but not tied to a file. */
@@ -213,6 +223,17 @@
 	{#if message}<span>{message}</span>{/if}
 </div>
 
+{#if report?.receipt && followed}
+	<ChainDiagram
+		receipt={report.receipt}
+		imprints={report.imprints}
+		leafHash={followed.hash}
+		fileName={followed.fileName}
+		fileHash={followed.fileHash}
+		salted={salt !== null}
+		stateOf={(part) => partStatus(part) as NodeState}
+	/>
+{/if}
 {#if report}
 	<div class="verdict note {verifying ? '' : !report.valid ? 'bad' : unmatched ? 'warn' : 'ok'}" aria-live="polite" aria-busy={verifying}>
 		{#if verifying}

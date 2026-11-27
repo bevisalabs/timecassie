@@ -28,7 +28,7 @@ export interface TrustedAuthority {
 }
 export type TrustList = ReadonlyMap<string, TrustedAuthority>;
 
-export type Part = 'format' | 'document' | 'batch' | 'service' | 'lower' | 'upper' | 'window' | 'beacon' | 'anchor';
+export type Part = 'format' | 'document' | 'batch' | 'lower' | 'upper' | 'window' | 'beacon' | 'anchor' | 'service';
 export type CheckStatus = 'ok' | 'fail' | 'info';
 
 export interface Check {
@@ -159,17 +159,6 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 			code: ok ? (receipt.tree.size === 1 ? 'batch_single' : 'batch_path_ok') : 'batch_path_bad',
 			params: { hash: leaf.hash, position: leaf.index + 1, size: receipt.tree.size }
 		});
-	}
-
-	// Service acknowledgement
-	progress('service');
-	const signatureOk = await verifyEd25519(fromHex(receipt.service.public_key), fromHex(receipt.signature), signedData(bodyOf(receipt)));
-	checks.push({ part: 'service', status: signatureOk ? 'ok' : 'fail', code: signatureOk ? 'service_signature_ok' : 'service_signature_bad', params: { key: receipt.service.public_key } });
-	if (options.serviceKey === undefined) {
-		checks.push({ part: 'service', status: 'info', code: 'service_key_unpinned' });
-	} else {
-		const pinned = options.serviceKey.toLowerCase() === receipt.service.public_key;
-		checks.push({ part: 'service', status: pinned ? 'ok' : 'fail', code: pinned ? 'service_key_pinned' : 'service_key_mismatch' });
 	}
 
 	// Tokens on both edges
@@ -308,6 +297,17 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 			report.anchor = { state: 'invalid' };
 			checks.push({ part: 'anchor', status: 'fail', code: 'anchor_unreadable' });
 		}
+	}
+
+	// Service acknowledgement: who issued the receipt. Last, because it is not time evidence.
+	progress('service');
+	const signatureOk = await verifyEd25519(fromHex(receipt.service.public_key), fromHex(receipt.signature), signedData(bodyOf(receipt)));
+	checks.push({ part: 'service', status: signatureOk ? 'ok' : 'fail', code: signatureOk ? 'service_signature_ok' : 'service_signature_bad', params: { key: receipt.service.public_key } });
+	if (options.serviceKey === undefined) {
+		checks.push({ part: 'service', status: 'info', code: 'service_key_unpinned' });
+	} else {
+		const pinned = options.serviceKey.toLowerCase() === receipt.service.public_key;
+		checks.push({ part: 'service', status: pinned ? 'ok' : 'fail', code: pinned ? 'service_key_pinned' : 'service_key_mismatch' });
 	}
 
 	report.valid = checks.every((c) => c.status !== 'fail') && report.window !== null;

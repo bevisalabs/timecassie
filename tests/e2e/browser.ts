@@ -99,6 +99,9 @@ try {
 	check('the receipt file was downloaded, with its salt', savedFile?.timething === 1 && /^[0-9a-f]{64}$/.test(savedFile?.blinding?.salt ?? ''), saved.join(', '));
 	const verdict = (await js(`document.querySelector('.verdict')?.innerText`)) ?? '';
 	check('the stamped hash went through the salt step', (await js(`document.querySelectorAll('dl.salt').length`)) === 1);
+	check('the chain diagram shows every step, all confirmed', (await js(`document.querySelectorAll('figure.chain g.node').length`)) === 9 && (await js(`[...document.querySelectorAll('figure.chain g.node')].every((n) => n.classList.contains('ok'))`)) === true);
+	await js(`document.querySelector('figure.chain g.node[aria-label^="Binding"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
+	check('a step of the diagram shows its exact value', await until(`/SHA-256\\(bind\\)[\\s\\S]*[0-9a-f]{64}/.test(document.querySelector('figure.chain .detail')?.innerText ?? '')`, 3000));
 	check('the first card lists the hash, highlighted as yours', (await js(`(() => { const li = document.querySelector('.verdict .hashes li.proven'); return li ? /^[0-9a-f]{64}$/.test(li.querySelector('.hash').textContent) : false; })()`)) === true);
 	check('both network checks are on by default', (await js(`[...document.querySelectorAll('input[type=checkbox]')].filter((c) => /drand|Bitcoin anchor/.test(c.closest('label')?.innerText ?? '')).map((c) => c.checked).join()`)) === 'true,true');
 	check('verdict is Valid', /Valid/.test(verdict) && !/Not valid/.test(verdict), verdict.split('\n')[0]);
@@ -137,6 +140,7 @@ try {
 	await setFile('#receipt', join(downloads, receiptFile ?? 'missing.json'));
 	check('a loaded receipt is checked at once', await until(`/valid/i.test(document.querySelector('.verdict')?.innerText ?? '') && !document.querySelector('.part.running, .part.waiting')`, 60_000), receiptFile);
 	check('without the file, the first card is orange and says the file is missing', (await js(`document.querySelector('.verdict').classList.contains('warn')`)) && /file not matched yet[\s\S]*Add the stamped file/.test(await js(`document.querySelector('.verdict').innerText`)));
+	check('without the file, the diagram marks the file step orange', (await js(`document.querySelector('figure.chain g.node[aria-label^="Your file"]')?.classList.contains('warn')`)) === true);
 	check('card 1 is called Hash and marked orange', (await js(`(() => { const p = document.querySelector('.part'); return p.classList.contains('warn') && /^Hash/.test(p.querySelector('header strong').textContent); })()`)) === true);
 	check('without the file, the hash is marked as named in the receipt file', /quarterly-fin.*named in your receipt file/.test((await js(`document.querySelector('.verdict .hashes li.named')?.innerText`)) ?? ''), await js(`document.querySelector('.verdict .hashes')?.innerText`));
 	await setFile('#document', join(downloads, longName));

@@ -4,7 +4,7 @@
 
 	let { data, form } = $props();
 	const t = $derived(translator(data.lang));
-	const PARTS: Part[] = ['document', 'batch', 'service', 'lower', 'upper', 'window', 'beacon', 'anchor'];
+	const PARTS: Part[] = ['document', 'batch', 'lower', 'upper', 'window', 'beacon', 'anchor', 'service'];
 	const SYMBOL = { ok: '✓', fail: '✕', info: '·' } as const;
 	const report = $derived(form?.report ?? null);
 	const values = $derived(form?.values ?? null);

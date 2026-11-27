@@ -235,7 +235,7 @@ describe('optional evidence', () => {
 				if (firstChecks < 0) firstChecks = partial.checks.length;
 			}
 		});
-		expect(seen).toEqual(['document', 'batch', 'service', 'lower', 'upper', 'window', 'beacon', 'anchor', null]);
+		expect(seen).toEqual(['document', 'batch', 'lower', 'upper', 'window', 'beacon', 'anchor', 'service', null]);
 		expect(firstChecks).toBeGreaterThan(0);
 
 		// The beacon value is part of what the authorities stamped: changing it breaks the lower edge.
