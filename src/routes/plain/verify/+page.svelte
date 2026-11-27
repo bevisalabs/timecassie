@@ -78,6 +78,7 @@
 							{#if c.authority}<strong>{c.authority}</strong>:{/if}
 							{text(c)}
 							{#if c.token} <code>{isoUtc(c.token.time_ms)}</code>{/if}
+							{#if c.params?.key}<br /><code>{c.params.key}</code>{/if}
 							{#if c.blinding}<br /><small>SHA-256(file) <code>{c.blinding.file_hash}</code>, salt <code>{c.blinding.salt}</code> → <code>{c.blinding.blinded}</code></small>{/if}
 						</li>
 					{/each}

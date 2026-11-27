@@ -225,7 +225,7 @@
 	}
 	.axis {
 		fill: var(--muted);
-		font-size: 11.5px;
+		font-size: var(--fs-xs);
 		font-family: var(--mono);
 	}
 	.ref {
@@ -278,7 +278,7 @@
 		border-radius: var(--radius-small);
 		background: var(--raised);
 		border: 1px solid var(--line-strong);
-		font-size: 13px;
+		font-size: var(--fs-s);
 		pointer-events: none;
 	}
 	.tip-row {
@@ -304,8 +304,8 @@
 		padding: 2px 8px;
 		border-radius: 4px;
 		border-color: var(--line);
-		font-size: 12.5px;
-		font-weight: 500;
+		font-size: var(--fs-s);
+		font-weight: 400;
 		color: var(--muted);
 	}
 	.legend button.on {

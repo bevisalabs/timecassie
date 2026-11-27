@@ -31,7 +31,8 @@
 <span class="time" class:large>
 	<span class="label utc">UTC</span>
 	<span class="value utc">{utc}</span>
-	{#if local}
+	<!-- The local row only when it says something else than the UTC row. -->
+	{#if local && local.value !== utc}
 		<span class="label" title={t('time.local')}>{local.zone}</span>
 		<span class="value">{local.value}</span>
 	{/if}
@@ -46,7 +47,7 @@
 		gap: 0 12px;
 		align-items: baseline;
 		line-height: 1.4;
-		font-size: 0.86em;
+		font-size: var(--fs-s);
 		color: var(--muted);
 		font-variant-numeric: tabular-nums;
 	}
@@ -63,11 +64,11 @@
 		font-weight: 600;
 	}
 	.large {
-		font-size: 15px;
+		font-size: var(--fs-s);
 	}
 	.large .value.utc {
-		font-size: 21px;
-		font-weight: 650;
+		font-size: var(--fs-body);
+		font-weight: 600;
 	}
 	.large .label.utc {
 		color: var(--signal);

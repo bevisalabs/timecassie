@@ -128,8 +128,7 @@
 	const edgeLit = (from: Key, to: Key) => focus !== null && (from === focus || to === focus);
 
 	/** What the detail panel shows for a node: exact values and what the step proves. */
-	const detail = $derived.by(() => {
-		const k = shown;
+	function detailOf(k: Key) {
 		const values: [string, string][] = [];
 		if (k === 'file') values.push([t('chain.v.name'), fileName ?? (fileHash ? t('verify.hash_unnamed') : t('chain.not_given'))]);
 		if (k === 'fileHash') values.push(['SHA-256', fileHash ?? t('chain.not_given')]);
@@ -153,6 +152,22 @@
 		if (k === 'upper') for (const e of receipt.post) values.push([e.authority, `${time(e.time_ms)} UTC`]);
 		const node = k === 'path' ? null : at(k);
 		return { title: node?.title ?? t('chain.path_title'), text: t(`chain.x.${k}`), values, state: node?.state ?? stateOf('batch') };
+	}
+	const detail = $derived(detailOf(shown));
+
+	/**
+	 * The panel is as tall as the largest step of this receipt needs, so pointing at another
+	 * step never scrolls it and never moves the page below. A hash takes two rows (label,
+	 * then the hash on its own line). Very deep Merkle paths are capped and scroll.
+	 */
+	const ROW_PX = 23.5;
+	const panelHeight = $derived.by(() => {
+		const keys: Key[] = ['file', 'fileHash', 'stamped', 'path', 'root', 'seed', 'pre', 'lower', 'bind', 'upper', ...(salted ? (['salt'] as Key[]) : [])];
+		const rows = Math.max(
+			...keys.map((k) => detailOf(k).values.reduce((n, [, v]) => n + (/^[0-9a-f]{64}$/.test(v) ? 2.2 : 1), 0))
+		);
+		// padding and title, an explanation of up to three lines, then the rows
+		return Math.min(640, Math.ceil(28 + 26 + 3 * 22 + rows * ROW_PX));
 	});
 
 	function select(key: Key) {
@@ -234,14 +249,14 @@
 		</svg>
 	</div>
 
-	<div class="detail {detail.state}" aria-live="polite">
+	<div class="detail {detail.state}" aria-live="polite" style:height="{panelHeight}px">
 		<strong>{detail.title}</strong>
 		<p>{detail.text}</p>
 		{#if detail.values.length}
-			<dl>
+			<dl class="kv">
 				{#each detail.values as [k, v], i (i)}
 					<dt>{k}</dt>
-					<dd class="mono">{v}</dd>
+					<dd class={/^[0-9a-f]{64}$/.test(v) ? 'hash' : 'mono'}>{v}</dd>
 				{/each}
 			</dl>
 		{/if}
@@ -268,7 +283,7 @@
 	}
 	figcaption strong {
 		font-family: var(--display);
-		font-size: 17px;
+		font-size: 1em;
 	}
 	.canvas {
 		overflow-x: auto;
@@ -321,11 +336,11 @@
 	.edge-label,
 	.edge-name,
 	.node-label {
-		font: 500 10.5px var(--mono);
+		font: var(--fs-xs) var(--mono);
 		fill: var(--muted);
 	}
 	.edge-name {
-		font: 600 12px var(--display);
+		font: 600 var(--fs-xs) var(--display);
 		fill: var(--signal);
 	}
 
@@ -344,11 +359,11 @@
 			fill 0.3s;
 	}
 	.node-title {
-		font: 600 13px var(--display);
+		font: 600 var(--fs-s) var(--display);
 		fill: var(--ink);
 	}
 	.node-value {
-		font: 500 11.5px var(--mono);
+		font: var(--fs-xs) var(--mono);
 		fill: var(--muted);
 	}
 	.node.ok rect {
@@ -426,10 +441,10 @@
 		border-left: 3px solid var(--line-strong);
 		background: var(--panel);
 		border-radius: var(--radius-small);
-		/* Fixed: pointing at another step changes the content, never the page below. */
-		height: 196px;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		/* Room for the scrollbar on both sides: hashes stay centred on the card. */
+		scrollbar-gutter: stable both-edges;
 	}
 	.detail.ok {
 		border-left-color: var(--ok);
@@ -445,22 +460,8 @@
 	}
 	.detail p {
 		margin: 4px 0 6px;
-		font-size: 14px;
+		font-size: var(--fs-s);
 		max-width: 80ch;
-	}
-	.detail dl {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 2px 12px;
-		margin: 0;
-		font-size: 13px;
-	}
-	.detail dt {
-		color: var(--muted);
-	}
-	.detail dd {
-		margin: 0;
-		overflow-wrap: anywhere;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.edge,

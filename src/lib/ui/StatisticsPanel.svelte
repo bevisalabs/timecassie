@@ -225,8 +225,8 @@
 		border-radius: var(--radius-small);
 		border: 1px solid var(--line);
 		background: var(--raised);
-		font-weight: 500;
-		font-size: 13px;
+		font-weight: 400;
+		font-size: var(--fs-s);
 		color: var(--muted);
 		cursor: pointer;
 	}
@@ -243,7 +243,7 @@
 		height: 15px;
 	}
 	.overview {
-		font-size: 13.5px;
+		font-size: var(--fs-s);
 	}
 	.overview td,
 	.overview th {

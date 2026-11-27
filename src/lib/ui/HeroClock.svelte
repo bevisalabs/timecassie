@@ -44,7 +44,7 @@
 		<span class="time">{#each utc.split('') as ch, i (i)}<span class={ch === ':' ? 'colon' : 'digit'}>{ch}</span>{/each}</span>
 		<!-- Same layout as the UTC line: what it is on the left, its value on the right. -->
 		<dl class="lines">
-			{#if local}
+			{#if local && now && now.getTimezoneOffset() !== 0}
 				<dt>{local.zone}</dt>
 				<dd>{local.time}</dd>
 			{/if}
@@ -106,7 +106,7 @@
 		grid-template-columns: auto 1fr;
 		gap: 2px 16px;
 		margin: 8px 0 0;
-		font-size: 14px;
+		font-size: var(--fs-s);
 		color: var(--muted);
 		font-variant-numeric: tabular-nums;
 	}
@@ -119,11 +119,11 @@
 	}
 	.lines .utc {
 		color: var(--signal);
-		font: 600 15px var(--mono);
+		font: 600 var(--fs-m) var(--mono);
 	}
 	.status {
 		margin: 14px 0 0;
-		font-size: 14px;
+		font-size: var(--fs-s);
 		color: var(--muted);
 	}
 </style>

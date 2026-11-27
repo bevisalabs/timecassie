@@ -258,7 +258,7 @@
 		padding: 0;
 		display: grid;
 		gap: 3px;
-		font-size: 14px;
+		font-size: var(--fs-s);
 	}
 	.prereq li {
 		display: flex;
@@ -267,7 +267,7 @@
 	}
 	.prereq .mark {
 		width: 1.1em;
-		font-weight: 700;
+		font-weight: 600;
 		text-align: center;
 	}
 	.prereq .ok .mark {

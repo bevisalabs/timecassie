@@ -105,7 +105,7 @@
 <h3>{t('trust.cfg.title')}</h3>
 <p class="hint">{t('trust.cfg.intro')}</p>
 {#if signed && doc}
-	<dl class="facts">
+	<dl class="kv">
 		<dt>{t('trust.cfg.signature_state')}</dt>
 		<dd>
 			{#if check === 'ok'}<span class="badge terms-permitted">{t('trust.doc.signature_ok')}</span>{:else if check === 'bad'}<span class="badge terms-prohibited">{t('trust.doc.signature_bad')}</span>{:else}…{/if}
@@ -113,11 +113,11 @@
 		<dt>{t('trust.cfg.format')}</dt>
 		<dd class="mono">{doc.format} · {t('trust.cfg.updated', { date: doc.updated })}</dd>
 		<dt>{t('trust.doc.digest')}</dt>
-		<dd class="mono">{signed.digest}</dd>
+		<dd class="hash">{signed.digest}</dd>
 		<dt>{t('trust.doc.key')}</dt>
 		<dd class="mono">{signed.public_key} (Ed25519)</dd>
 		<dt>{t('trust.cfg.signature')}</dt>
-		<dd class="mono">{signed.signature}</dd>
+		<dd class="hash">{signed.signature}</dd>
 	</dl>
 	<p class="hint">{t('trust.doc.receipts')}</p>
 
@@ -134,7 +134,7 @@
 						<td>{a.name}<br /><span class="mono hint">{a.id}</span></td>
 						<td>{a.operator}</td>
 						<td>{t(`auth.quality.${a.quality}`)}</td>
-						<td class="mono">{#each a.trust_anchors as anchor (anchor.sha256)}{anchor.sha256.slice(0, 16)}…<br /><small class="hint">{t(`anchor.${anchor.source}`)}</small>{/each}</td>
+						<td class="mono">{#each a.trust_anchors as anchor (anchor.sha256)}<div>{anchor.sha256.slice(0, 16)}…<br /><small class="hint">{t(`anchor.${anchor.source}`)}</small></div>{/each}</td>
 						<td>{acc ? `${accuracyText(acc.accuracy_ms)} (${t(`clock.source.${acc.source}`)})` : t('clock.not_stated')}</td>
 						<td>{a.enabled ? t('trust.cfg.enabled') : t('trust.cfg.disabled')}{#if a.default} · {t('auth.default')}{/if}</td>
 					</tr>
@@ -146,7 +146,7 @@
 	<div class="grid cols-2">
 		<div>
 			<h4>{t('trust.doc.beacon')}</h4>
-			<dl class="facts">
+			<dl class="kv">
 				<dt>drand chain</dt>
 				<dd class="mono">{doc.beacon.drand.chain}</dd>
 				<dt>{t('trust.cfg.period')}</dt>
@@ -157,7 +157,7 @@
 		</div>
 		<div>
 			<h4>{t('trust.cfg.anchoring')}</h4>
-			<dl class="facts">
+			<dl class="kv">
 				<dt>{t('trust.doc.calendars')}</dt>
 				<dd class="mono">{#each doc.anchoring.opentimestamps.calendars as u (u)}{u}<br />{/each}</dd>
 				<dt>{t('trust.cfg.allowed')}</dt>
@@ -192,19 +192,6 @@
 		margin: 20px 0 8px;
 		font-family: var(--display);
 	}
-	.facts {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 4px 16px;
-		margin: 0;
-	}
-	.facts dt {
-		color: var(--muted);
-	}
-	.facts dd {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
 	.json {
 		max-height: 420px;
 		overflow: auto;
@@ -212,6 +199,6 @@
 		border-radius: var(--radius-small);
 		background: var(--code-bg);
 		color: var(--code-ink);
-		font: 12px/1.45 var(--mono);
+		font: var(--fs-xs)/1.45 var(--mono);
 	}
 </style>

@@ -91,7 +91,7 @@
 	}
 	.brand {
 		grid-area: brand;
-		font: 600 21px/1 var(--display);
+		font: 600 var(--fs-l)/1 var(--display);
 		letter-spacing: 0.02em;
 		color: var(--ink);
 		text-decoration: none;
@@ -114,8 +114,8 @@
 		padding: 0 12px;
 		color: var(--muted);
 		text-decoration: none;
-		font-weight: 500;
-		font-size: 15px;
+		font-weight: 400;
+		font-size: var(--fs-m);
 		white-space: nowrap;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -1px;

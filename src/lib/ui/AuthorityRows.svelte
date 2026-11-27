@@ -32,7 +32,7 @@
 			<div class="facets">
 				<div class="facet" role="group">
 					<h4>{t('auth.d.technical')}</h4>
-					<dl>
+					<dl class="kv">
 						<dt>{t('auth.d.endpoint')}</dt>
 						<dd class="mono">{a.url}{#each a.aliases as alias (alias)}<br />{alias}{/each}</dd>
 						<dt>{t('auth.d.signature')}</dt>
@@ -177,7 +177,7 @@
 <style>
 	.name {
 		all: unset;
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 		border-radius: 4px;
 	}
@@ -225,23 +225,7 @@
 		min-width: 0;
 	}
 	.facet h4 {
-		margin: 0 0 8px;
-		font-family: var(--display);
-		font-size: 15px;
-	}
-	.facet dl {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 4px 12px;
-		margin: 0;
-		font-size: 13.5px;
-	}
-	.facet dt {
-		color: var(--muted);
-	}
-	.facet dd {
-		margin: 0;
-		overflow-wrap: anywhere;
+		margin-top: 0;
 	}
 	.facet ul {
 		margin: 0;
@@ -249,7 +233,7 @@
 		list-style: none;
 		display: grid;
 		gap: 8px;
-		font-size: 13.5px;
+		font-size: var(--fs-s);
 	}
 	.links .button {
 		display: inline-block;

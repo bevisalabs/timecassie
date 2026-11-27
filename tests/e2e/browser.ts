@@ -117,6 +117,8 @@ try {
 			heights.push(await js(`document.querySelector('.verdict').getBoundingClientRect().top`));
 		}
 		check('pointing at diagram steps never moves the page below', new Set(heights).size === 1, heights.join(', '));
+		const overflowing = await js(`(async () => { const out = []; for (const g of document.querySelectorAll('figure.chain g.node, figure.chain g.path-group')) { g.dispatchEvent(new PointerEvent('pointerenter')); await new Promise((r) => setTimeout(r, 30)); const d = document.querySelector('figure.chain .detail'); if (d.scrollHeight > d.clientHeight + 1) out.push(g.getAttribute('aria-label')?.split(':')[0]); } return out.join(', '); })()`);
+		check('the detail panel fits every step without scrolling', overflowing === '', overflowing);
 	}
 	check('the first card lists the hash, highlighted as yours', (await js(`(() => { const li = document.querySelector('.verdict .hashes li.proven'); return li ? /^[0-9a-f]{64}$/.test(li.querySelector('.hash').textContent) : false; })()`)) === true);
 	check('both network checks are on by default', (await js(`[...document.querySelectorAll('input[type=checkbox]')].filter((c) => /drand|Bitcoin anchor/.test(c.closest('label')?.innerText ?? '')).map((c) => c.checked).join()`)) === 'true,true');
@@ -155,6 +157,13 @@ try {
 		await send('DOM.setFileInputFiles', { nodeId: n, files: [path] });
 	};
 	await setFile('#receipt', join(downloads, receiptFile ?? 'missing.json'));
+	// The layout is drawn at once and does not move while the checks finish.
+	await until(`!!document.querySelector('.verdict') && document.querySelectorAll('.part').length === 8`, 30_000);
+	const early = await js(`[document.querySelector('.verdict').getBoundingClientRect().top + scrollY, document.querySelector('.parts').getBoundingClientRect().top + scrollY].map(Math.round).join()`);
+	await until(`!document.querySelector('.part.running, .part.waiting')`, 60_000);
+	await sleep(300);
+	const late = await js(`[document.querySelector('.verdict').getBoundingClientRect().top + scrollY, document.querySelector('.parts').getBoundingClientRect().top + scrollY].map(Math.round).join()`);
+	check('the layout does not move while verifying', early === late, `${early} → ${late}`);
 	check('a loaded receipt is checked at once', await until(`/valid/i.test(document.querySelector('.verdict')?.innerText ?? '') && !document.querySelector('.part.running, .part.waiting')`, 60_000), receiptFile);
 	check('without the file, the first card is orange and says the file is missing', (await js(`document.querySelector('.verdict').classList.contains('warn')`)) && /file not matched yet[\s\S]*Add the stamped file/.test(await js(`document.querySelector('.verdict').innerText`)));
 	check('without the file, the diagram marks the file step orange', (await js(`document.querySelector('figure.chain g.node[aria-label^="Your file"]')?.classList.contains('warn')`)) === true);
@@ -166,8 +175,13 @@ try {
 	check('choosing the stamped file re-checks with the salt step', await until(`document.querySelectorAll('dl.salt').length === 1 && /Valid/.test(document.querySelector('.verdict')?.innerText ?? '')`, 60_000));
 	check('with the file, the result card names it', await until(`/quarterly-fin.*was timestamped/.test(document.querySelector('.stamped.matched')?.innerText ?? '')`, 10_000));
 	check('with the file, the first card is green', (await js(`document.querySelector('.verdict').classList.contains('ok')`)) === true);
-	check('the proven row shows the file name next to its hash, then the stamped hash', /✓ quarterly-fin[^\n]*\s+[0-9a-f]{64}[\s\S]*Stamped, with salt\s+[0-9a-f]{64}/.test((await js(`document.querySelector('.verdict .hashes li.proven')?.innerText`)) ?? ''), await js(`document.querySelector('.verdict .hashes li.proven')?.innerText`));
-	check('the batch card shows the root and every hash', (await js(`(() => { const p = [...document.querySelectorAll('.part')].find((x) => /^Batch/.test(x.querySelector('header strong').textContent)); return /[0-9a-f]{64}/.test(p.querySelector('li.root').innerText) && p.querySelectorAll('.hash-line').length >= 1; })()`)) === true);
+	check('the proven row shows the file name next to its hash, then the stamped hash', /✓ quarterly-fin[^\n]*\s+[0-9a-f]{64}[\s\S]*Stamped, with salt[^\n]*\s+[0-9a-f]{64}/.test((await js(`document.querySelector('.verdict .hashes li.proven')?.innerText`)) ?? ''), await js(`document.querySelector('.verdict .hashes li.proven')?.innerText`));
+	{
+		const centres = await js(`[...document.querySelectorAll('.hash, .ph:not(.time-ph):not(.short)')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => Math.round(r.left + r.width / 2))`);
+		check('every hash on the page is centred on the same axis', Math.max(...centres) - Math.min(...centres) <= 2, [...new Set(centres)].join(','));
+	}
+	check('the service card shows its key in the hash style', /^[0-9a-f]{64}$/.test((await js(`[...document.querySelectorAll('.part')].find((x) => /^Service/.test(x.querySelector('header strong').textContent))?.querySelector('.hash')?.textContent`)) ?? ''));
+	check('the batch card shows the root and every hash', (await js(`(() => { const p = [...document.querySelectorAll('.part')].find((x) => /^Batch/.test(x.querySelector('header strong').textContent)); return /[0-9a-f]{64}/.test(p.querySelector('li.root').innerText) && p.querySelectorAll('.hash').length >= 2; })()`)) === true);
 	check('with the file, the hash is proven yours', /✓ quarterly-fin/.test((await js(`document.querySelector('.verdict .hashes li.proven')?.innerText`)) ?? ''), await js(`document.querySelector('.verdict .hashes')?.innerText`));
 	{
 		// A receipt whose window was edited: no result card, the verdict shows the failure.
@@ -175,7 +189,7 @@ try {
 		tampered.receipt.window.not_before_ms -= 3_600_000;
 		writeFileSync(join(downloads, 'tampered.json'), JSON.stringify(tampered));
 		await setFile('#receipt', join(downloads, 'tampered.json'));
-		check('a tampered receipt shows no result card', await until(`/Not valid/.test(document.querySelector('.verdict')?.innerText ?? '') && !document.querySelector('.part.running, .part.waiting')`, 60_000) && !(await js(`document.querySelector('.stamped')`)));
+		check('a tampered receipt gets no timestamp, in the same place', await until(`/Not valid/.test(document.querySelector('.verdict')?.innerText ?? '') && !document.querySelector('.part.running, .part.waiting')`, 60_000) && !!(await js(`document.querySelector('.stamped.failed')`)) && !(await js(`document.querySelector('.stamped.matched, .stamped.unmatched')`)));
 	}
 	await shot('9-hash-list.png');
 

@@ -125,8 +125,8 @@
 	"check.document_match": "Diese Datei ist Hash {position} von {count} im Beleg",
 	"check.document_mismatch": "Eine Datei ist nicht abgedeckt. Der Beleg deckt ab: {hash}",
 	"check.document_not_given": "Keine Datei angegeben. Die Quittung deckt {count} Hash(es) ab:",
-	"check.service_signature_ok": "Signatur gültig für den Dienstschlüssel {key}",
-	"check.service_signature_bad": "Die Signatur des Dienstes ist nicht gültig",
+	"check.service_signature_ok": "Signatur gültig für diesen Dienstschlüssel:",
+	"check.service_signature_bad": "Die Signatur des Dienstes ist für diesen Schlüssel nicht gültig:",
 	"check.service_key_pinned": "Es ist der erwartete Schlüssel",
 	"check.service_key_mismatch": "Es ist nicht der erwartete Schlüssel",
 	"check.service_key_unpinned": "Kein erwarteter Schlüssel angegeben, der Aussteller ist damit nicht identifiziert",
@@ -573,5 +573,9 @@
 	"verify.ph.computing": "wird berechnet…",
 	"verify.ph.add_file": "Datei hinzufügen, um ihren SHA-256 zu berechnen",
 	"verify.ph.not_given": "Datei nicht angegeben",
-	"verify.hash_named": "{name}: in Ihrer Quittungsdatei genannt; Datei hinzufügen, um es zu belegen"
+	"verify.hash_named": "{name}: in Ihrer Quittungsdatei genannt; Datei hinzufügen, um es zu belegen",
+	"verify.stamped.pending": "der Zeitstempel erscheint, wenn alle Prüfungen fertig sind",
+	"verify.stamped.none": "Kein Zeitstempel möglich",
+	"verify.stamped.none_explain": "Mindestens eine Prüfung ist fehlgeschlagen; die Karten unten zeigen welche.",
+	"verify.ph.no_window": "kein Fenster: siehe die fehlgeschlagenen Prüfungen"
 }

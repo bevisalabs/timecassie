@@ -199,7 +199,7 @@
 	}
 	.bar-label {
 		font-weight: 600;
-		font-size: 14px;
+		font-size: var(--fs-s);
 	}
 	.chips {
 		gap: 6px;
@@ -215,7 +215,7 @@
 	.unusable summary {
 		cursor: pointer;
 		color: var(--muted);
-		font-weight: 500;
+		font-weight: 400;
 	}
 	.group-head {
 		display: flex;

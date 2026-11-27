@@ -125,8 +125,8 @@
 	"check.document_match": "This file is hash {position} of {count} in the receipt",
 	"check.document_mismatch": "A file is not covered. The receipt covers: {hash}",
 	"check.document_not_given": "No file given. The receipt covers {count} hash(es):",
-	"check.service_signature_ok": "Signature valid for service key {key}",
-	"check.service_signature_bad": "The service signature is not valid",
+	"check.service_signature_ok": "Signature valid for this service key:",
+	"check.service_signature_bad": "The service signature is not valid for this key:",
 	"check.service_key_pinned": "It is the key you expected",
 	"check.service_key_mismatch": "It is not the key you expected",
 	"check.service_key_unpinned": "No expected key given, so the issuer is not identified",
@@ -573,5 +573,9 @@
 	"verify.ph.computing": "computing…",
 	"verify.ph.add_file": "add the file to compute its SHA-256",
 	"verify.ph.not_given": "file not given",
-	"verify.hash_named": "{name}: named in your receipt file; add the file to prove it"
+	"verify.hash_named": "{name}: named in your receipt file; add the file to prove it",
+	"verify.stamped.pending": "the timestamp appears when every check is done",
+	"verify.stamped.none": "No timestamp can be given",
+	"verify.stamped.none_explain": "At least one check failed; the cards below say which.",
+	"verify.ph.no_window": "no window: see the failed checks"
 }

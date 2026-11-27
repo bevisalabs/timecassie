@@ -94,7 +94,7 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		font-family: var(--mono);
-		font-size: 13.5px;
+		font-size: var(--fs-s);
 	}
 	.name.empty {
 		font-family: var(--text);

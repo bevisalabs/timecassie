@@ -98,8 +98,8 @@
 		if (verifying) return void (again = true);
 		error = message = '';
 		if (receiptInput === null) return void (error = t('verify.error.receipt'));
+		// The previous result stays until the first new one replaces it: nothing blinks.
 		busy = verifying = true;
-		report = null;
 		try {
 			const { verifyReceipt } = await import('#lib/core/verify.ts');
 			const files = [...handedDocuments.map((d) => ({ name: d.name, hash: d.hash })), ...(await Promise.all(documentFiles.map(async (f) => ({ name: f.name, hash: await hashFile(f) }))))];
@@ -234,21 +234,29 @@
 	{#if message}<span>{message}</span>{/if}
 </div>
 
-{#if proven && report?.window && report.receipt}
-	<!-- One timestamp inside the proven window: its middle, ± half the width. The edges
-	     themselves are in the verdict card below. Shown only when no check failed. -->
-	<div class="stamped {unmatched ? 'unmatched' : 'matched'}" role="region" aria-labelledby="stamped-title">
-		<h3 id="stamped-title">
-			✓ {unmatched ? t('verify.stamped.hashes', { count: report.receipt.hashes.length }) : followed?.fileName ? t('verify.stamped.file', { name: shortName(followed.fileName, 40) }) : t('verify.stamped.hash')}
-		</h3>
-		<div class="moment">
-			<Time ms={middle} large />
-			<span class="tolerance">± {half} s</span>
-		</div>
-		<p class="hint">
-			{t('verify.stamped.explain', { half })}
-			{#if unmatched}<strong>{t('verify.stamped.add_file')}</strong>{/if}
-		</p>
+{#if report?.receipt}
+	<!-- Drawn as soon as the receipt is read, so nothing below moves: placeholders while
+	     checking, the timestamp when no check failed, a short refusal otherwise. -->
+	<div class="stamped {verifying ? 'pending' : proven ? (unmatched ? 'unmatched' : 'matched') : 'failed'}" role="region" aria-labelledby="stamped-title" aria-busy={verifying}>
+		{#if verifying}
+			<h3 id="stamped-title" class="card-title"><span class="ph short">{t('verify.ph.computing')}</span></h3>
+			<div class="moment"><span class="ph time-ph">{t('verify.stamped.pending')}</span></div>
+		{:else if proven && report.window}
+			<h3 id="stamped-title" class="card-title">
+				✓ {unmatched ? t('verify.stamped.hashes', { count: report.receipt.hashes.length }) : followed?.fileName ? t('verify.stamped.file', { name: shortName(followed.fileName, 40) }) : t('verify.stamped.hash')}
+			</h3>
+			<div class="moment">
+				<Time ms={middle} large />
+				<span class="tolerance">± {half} s</span>
+			</div>
+			<p class="hint">
+				{t('verify.stamped.explain', { half })}
+				{#if unmatched}<strong>{t('verify.stamped.add_file')}</strong>{/if}
+			</p>
+		{:else}
+			<h3 id="stamped-title" class="card-title">✕ {t('verify.stamped.none')}</h3>
+			<p class="hint">{t('verify.stamped.none_explain')}</p>
+		{/if}
 	</div>
 {/if}
 {#if report?.receipt && followed}
@@ -269,34 +277,41 @@
 		{:else}
 			<strong class={!report.valid ? 'status-fail' : unmatched ? 'status-warn' : 'status-ok'}>{!report.valid ? `✕ ${t('verify.invalid')}` : unmatched ? `✓ ${t('verify.valid_no_file')}` : `✓ ${t('verify.valid')}`}</strong>
 		{/if}
-		{#if report.window && report.receipt}
+		{#if report.receipt}
 			<p>{t('verify.summary', { count: report.receipt.hashes.length })}</p>
-			{#if unmatched && report.valid}<p><strong>{t('verify.no_file', { count: report.receipt.hashes.length })}</strong></p>{/if}
+			<p class="status-line">
+				{#if verifying}<span class="ph">{t('verify.ph.computing')}</span>
+				{:else if unmatched && report.valid}<strong>{t('verify.no_file', { count: report.receipt.hashes.length })}</strong>
+				{:else if salt}{t('verify.salted')}{/if}
+			</p>
 			<ul class="hashes">
 				{#each hashRows as row (row.hash)}
 					<!-- The same two lines for every hash: the file (or a placeholder), then the stamped value. -->
 					<li class:proven={row.proven !== null} class:named={row.proven === null && row.named !== null}>
-						<dl class="pair">
+						<dl class="kv pair">
 							{#if row.proven !== null && row.fileHash}
 								<dt class="file" title={row.proven}>✓ {shortName(row.proven || t('verify.hash_unnamed'), 28)}</dt>
-								<dd class="mono">{row.fileHash}</dd>
+								<dd class="hash">{row.fileHash}</dd>
 							{:else}
 								<dt class:file-named={row.named !== null} title={row.named ?? undefined}>{row.named !== null ? shortName(row.named, 28) : t('verify.pair.file_label')}</dt>
 								<dd><span class="ph">{verifying && given.length > 0 ? t('verify.ph.computing') : row.named !== null ? t('verify.ph.add_file') : t('verify.ph.not_given')}</span></dd>
 							{/if}
-							<dt>{salt ? t('verify.pair.stamped_salted') : t('verify.pair.stamped_same')}</dt>
-							<dd><span class="mono hash">{row.hash}</span> <small class="where">{t('verify.hash_position', { position: row.position, size: report.receipt.tree.size })}</small></dd>
+							<dt>{salt ? t('verify.pair.stamped_salted') : t('verify.pair.stamped_same')} <small class="where">· {t('verify.hash_position', { position: row.position, size: report.receipt.tree.size })}</small></dt>
+							<dd class="hash">{row.hash}</dd>
 						</dl>
 					</li>
 				{/each}
 			</ul>
-			{#if salt && !unmatched}<p>{t('verify.salted')}</p>{/if}
 			<div class="grid cols-2">
-				<div><small>{t('result.not_before')}</small><br /><Time ms={report.window.not_before_ms} large /></div>
-				<div><small>{t('result.not_after')}</small><br /><Time ms={report.window.not_after_ms} large /></div>
+				<div><small>{t('result.not_before')}</small><br />{#if report.window}<Time ms={report.window.not_before_ms} large />{:else}<span class="ph time-ph">{verifying ? t('verify.ph.computing') : t('verify.ph.no_window')}</span>{/if}</div>
+				<div><small>{t('result.not_after')}</small><br />{#if report.window}<Time ms={report.window.not_after_ms} large />{:else}<span class="ph time-ph">{verifying ? t('verify.ph.computing') : t('verify.ph.no_window')}</span>{/if}</div>
 			</div>
 			<p class="hint" style="margin: 10px 0 0">
-				{t('verify.confirmed', { lower: report.operators.lower, upper: report.operators.upper, qlower: report.qualified.lower, qupper: report.qualified.upper, quorum: report.window.quorum })}
+				{#if report.window}
+					{t('verify.confirmed', { lower: report.operators.lower, upper: report.operators.upper, qlower: report.qualified.lower, qupper: report.qualified.upper, quorum: report.window.quorum })}
+				{:else}
+					<span class="ph">{verifying ? t('verify.ph.computing') : t('verify.ph.no_window')}</span>
+				{/if}
 			</p>
 		{:else}
 			{#each checksOf('format') as c (c.code)}<p>{text(c)}</p>{/each}
@@ -310,7 +325,7 @@
 					<header>
 						<span class="step">{index + 1}</span>
 						<div>
-							<strong>{t(`part.${part}`)}</strong>
+							<strong class="card-title">{t(`part.${part}`)}</strong>
 							{#if partStatus(part) === 'running'}<span class="state running"><span class="spinner" aria-hidden="true"></span>{t('verify.part_running')}</span>{:else if partStatus(part) === 'waiting'}<span class="state">{t('verify.part_waiting')}</span>{/if}
 							<p class="hint">{t(`part.${part}.attests`)}</p>
 						</div>
@@ -319,7 +334,7 @@
 						{#if part === 'batch' && report.receipt}
 							<li class="root">
 								<span class="symbol" aria-hidden="true">⌂</span>
-								<div>{t('verify.batch.root', { size: report.receipt.tree.size })}<br /><span class="mono hash-line">{report.receipt.tree.root}</span></div>
+								<div>{t('verify.batch.root', { size: report.receipt.tree.size })}<span class="hash">{report.receipt.tree.root}</span></div>
 							</li>
 							<!-- Every hash of the receipt, known from the start; its check fills in when done. -->
 							{#each report.receipt.hashes as leaf (leaf.hash)}
@@ -328,7 +343,7 @@
 									<span class="status-{c?.status ?? 'info'} symbol">{c ? SYMBOL[c.status] : '…'}</span>
 									<div>
 										{#if c}{text(c)}{:else}<span class="ph">{t('verify.ph.computing')}</span>{/if}
-										<br /><span class="mono hash-line">{leaf.hash}</span>
+										<span class="hash">{leaf.hash}</span>
 									</div>
 								</li>
 							{/each}
@@ -342,27 +357,28 @@
 										<span class="hint mono">({c.authority})</span>
 									{/if}
 									{text(c)}
+									{#if c.part === 'service' && c.params?.key}<span class="hash">{c.params.key}</span>{/if}
 									{#if c.code === 'document_not_given' && report.receipt}
-										{#each report.receipt.hashes as h (h.hash)}<br /><span class="mono hash-line">{h.hash}</span>{/each}
+										{#each report.receipt.hashes as h (h.hash)}<span class="hash">{h.hash}</span>{/each}
 									{/if}
 									{#if c.code === 'document_salted' && salt}
-										<dl class="salt">
+										<dl class="kv salt">
 											<dt>{t('salt.file')}</dt>
 											<dd><span class="ph">{t('verify.ph.add_file')}</span></dd>
 											<dt>{t('salt.salt')}</dt>
-											<dd class="mono">{salt}</dd>
+											<dd class="hash">{salt}</dd>
 											<dt>{t('salt.blinded')}</dt>
 											<dd><span class="ph">{t('verify.ph.add_file')}</span></dd>
 										</dl>
 									{/if}
 									{#if c.blinding}
-										<dl class="salt">
+										<dl class="kv salt">
 											<dt>{t('salt.file')}{#if documentNames[i]} <small title={documentNames[i]}>({shortName(documentNames[i], 24)})</small>{/if}</dt>
-											<dd class="mono">{c.blinding.file_hash}</dd>
+											<dd class="hash">{c.blinding.file_hash}</dd>
 											<dt>{t('salt.salt')}</dt>
-											<dd class="mono">{c.blinding.salt}</dd>
+											<dd class="hash">{c.blinding.salt}</dd>
 											<dt>{t('salt.blinded')}</dt>
-											<dd class="mono">{c.blinding.blinded}</dd>
+											<dd class="hash">{c.blinding.blinded}</dd>
 										</dl>
 										<small class="hint mono">SHA-256("timething/v2/blind\0" ‖ salt ‖ SHA-256(file))</small>
 									{/if}
@@ -370,7 +386,7 @@
 										<br /><Time ms={c.token.time_ms} />
 										<details>
 											<summary class="hint">{c.token.signer.split(', ').find((p) => p.startsWith('CN='))?.slice(3) ?? c.token.signer}</summary>
-											<dl>
+											<dl class="kv">
 												<dt>{t('token.signer')}</dt>
 												<dd>{c.token.chain.join(' ← ')}</dd>
 												<dt>{t('token.algorithm')}</dt>
@@ -429,7 +445,8 @@
 		padding: 18px 20px;
 	}
 	.verdict > strong {
-		font-size: 22px;
+		display: block;
+		font: 600 var(--fs-body)/1.35 var(--display);
 	}
 	.verdict p {
 		margin: 6px 0 12px;
@@ -451,6 +468,23 @@
 	.status-warn {
 		color: var(--warn);
 	}
+	/* Each check line: its symbol, then a column taking the rest, so hashes centre in it. */
+	/* Hashes in the numbered cards span the card's full width (the list is indented by
+	   42px + the ✓ column + its gap), so they centre on the card like everywhere else. */
+	.part li :global(.hash),
+	.part li :global(.ph) {
+		margin-left: calc(-42px - 1em - 10px);
+		width: calc(100% + 42px + 1em + 10px);
+	}
+	.part li :global(.ph) {
+		width: min(64ch, calc(100% + 42px + 1em + 10px));
+		margin-right: auto;
+		margin-left: max(calc(-42px - 1em - 10px), calc((100% - 64ch - 42px - 1em - 10px) / 2));
+	}
+	.part li > div {
+		flex: 1;
+		min-width: 0;
+	}
 	.part.warn {
 		border-left-color: var(--warn);
 	}
@@ -462,7 +496,7 @@
 	}
 	.state {
 		margin-left: 10px;
-		font-size: 13px;
+		font-size: var(--fs-s);
 		color: var(--muted);
 	}
 	.state.running {
@@ -472,6 +506,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 10px;
+		height: 1.25em;
 	}
 	.spinner {
 		display: inline-block;
@@ -514,8 +549,8 @@
 		border-radius: 50%;
 		background: var(--signal);
 		color: var(--on-signal);
-		font-weight: 700;
-		font-size: 14px;
+		font-weight: 600;
+		font-size: var(--fs-s);
 	}
 	ul {
 		list-style: none;
@@ -529,26 +564,12 @@
 		border-top: 1px solid var(--line);
 	}
 	.symbol {
-		font-weight: 700;
+		font-weight: 600;
 		width: 1em;
 		flex: none;
 	}
 	details summary {
 		cursor: pointer;
-	}
-	dl {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 2px 14px;
-		margin: 6px 0;
-		font-size: 13.5px;
-	}
-	dt {
-		color: var(--muted);
-	}
-	dd {
-		margin: 0;
-		overflow-wrap: anywhere;
 	}
 	.manual {
 		margin-top: 20px;
@@ -566,6 +587,38 @@
 		border-left: 4px solid var(--ok);
 		background: color-mix(in srgb, var(--ok) 7%, var(--raised));
 	}
+	.stamped {
+		min-height: 180px;
+	}
+	/* One slot for the sentence about file or salt: the same height in every state. */
+	.status-line {
+		min-height: 3.2em;
+	}
+	.stamped.pending {
+		border-left-color: var(--signal);
+		background: var(--raised);
+	}
+	.stamped.failed {
+		border-left-color: var(--bad);
+		background: color-mix(in srgb, var(--bad) 6%, var(--raised));
+	}
+	.stamped.failed h3 {
+		color: var(--bad);
+	}
+	.ph.short {
+		display: inline-block;
+		width: auto;
+		min-width: 18ch;
+	}
+	/* Same height as a large <Time>: three rows. */
+	.ph.time-ph {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: min(32ch, 100%);
+		margin: 0;
+		height: 4.5em;
+	}
 	.stamped.unmatched {
 		border-left-color: var(--warn);
 		background: color-mix(in srgb, var(--warn) 7%, var(--raised));
@@ -573,7 +626,7 @@
 	.stamped h3 {
 		margin: 0 0 14px;
 		font-family: var(--display);
-		font-size: 20px;
+		font-size: 1em;
 		overflow-wrap: anywhere;
 	}
 	.stamped.matched h3 {
@@ -589,7 +642,7 @@
 		gap: 6px 18px;
 	}
 	.tolerance {
-		font: 650 21px var(--mono);
+		font: 600 var(--fs-body) var(--mono);
 		color: var(--signal);
 	}
 	.stamped p {
@@ -613,57 +666,26 @@
 		color: var(--muted);
 	}
 	/* A hash that is not there (yet): same place and width as a hash, plainly marked. */
-	.ph {
-		display: inline-block;
-		min-width: min(64ch, 100%);
-		padding: 0 8px;
-		border: 1px dashed var(--line-strong);
-		border-radius: 4px;
-		font: italic 12.5px var(--mono);
-		color: var(--muted);
-		text-align: center;
-	}
 	.pair dt.file-named {
 		color: var(--signal);
 		font-weight: 600;
 	}
-	.hash-line {
-		font-size: 13px;
-		overflow-wrap: anywhere;
-	}
 	.pair {
 		flex-basis: 100%;
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 1px 12px;
 		margin: 2px 0 0;
-		font-size: 13px;
-	}
-	.pair dt {
-		color: var(--muted);
 	}
 	.pair dt.file {
 		color: var(--ok);
 		font-weight: 600;
 	}
-	.pair dd {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-	.hashes .hash {
-		overflow-wrap: anywhere;
-		font-size: 13px;
-	}
 	.hashes .where {
-		font-size: 12px;
+		font-size: var(--fs-s);
+		color: var(--muted);
 	}
 	.hashes li.proven {
 		color: var(--ink);
 		border-left-color: var(--ok);
 		background: color-mix(in srgb, var(--ok) 12%, transparent);
-	}
-	.hashes li.proven .hash {
-		font-weight: 600;
 	}
 	.hashes li.named {
 		color: var(--ink);
@@ -671,7 +693,7 @@
 		background: color-mix(in srgb, var(--signal) 8%, transparent);
 	}
 	.tag {
-		font-size: 12.5px;
+		font-size: var(--fs-s);
 		font-weight: 600;
 		color: var(--signal);
 	}
@@ -679,17 +701,9 @@
 		color: var(--ok);
 	}
 	.salt {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 2px 12px;
 		margin: 6px 0 2px;
 	}
-	.salt dt {
+	.salt > dt {
 		max-width: 16em;
-		overflow-wrap: anywhere;
-	}
-	.salt dd {
-		margin: 0;
-		overflow-wrap: anywhere;
 	}
 </style>
