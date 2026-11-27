@@ -1,5 +1,17 @@
 # History of security-relevant changes
 
+## 2026-11-27: smaller runtime image, current dependencies
+
+- The runtime image no longer contains build tools or package managers: plain Alpine,
+  the Node binary and its libraries; npm, npx, corepack, yarn and apk are absent.
+  Development packages that `npm prune` had left behind are gone (clean production
+  install in its own stage). Base images pinned by digest; source maps not shipped.
+- pkijs 3 → 4 and asn1js 3 → 4 (token verification). All tests, including the real
+  token fixtures, pass unchanged. TypeScript stays at 6: SvelteKit and svelte-check do
+  not support 7 yet.
+
+Compatibility: no format or API change. No migration.
+
 ## 2026-11-27: verifier performs the salt step itself
 
 - The verification overview reported only "valid" for salted receipts: the page and the

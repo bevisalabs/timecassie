@@ -181,8 +181,14 @@ docker compose up -d --build
 docker compose exec -T timething node cli/verify.ts /dev/stdin < receipt.json
 ```
 
-The container runs as an unprivileged user on a read-only root filesystem with all
-capabilities dropped. `config/` is mounted read-only (the trust document); the signing
+The image is built in stages: compiling happens in a build stage, production
+dependencies are installed cleanly in a second one, and the runtime is plain Alpine with
+only the Node binary, its three runtime libraries, the build output and the production
+dependencies (about 165 MB, 64 MB compressed). It contains no npm, npx, corepack, yarn
+or apk. Both base images are pinned by digest; to update, pull `node:26-alpine` and
+`alpine:3.24` and replace the digests at the top of the `Dockerfile` (same Alpine release
+in both). The container runs as an unprivileged user on a read-only root filesystem with
+all capabilities dropped. `config/` is mounted read-only (the trust document); the signing
 key, health history and tickets live in the `timething-data` volume; back it up, the key
 cannot be recreated. The app listens on `127.0.0.1:3000` of the host only: put the TLS
 proxy below in front. Outbound UDP 123 and 2002 must be allowed for the reference clock.
