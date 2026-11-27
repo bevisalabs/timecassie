@@ -10,8 +10,6 @@ export const app = $state({
 	loadError: false,
 	/** Authority ids a stamp will use. */
 	selected: [] as string[],
-	/** The selection last made by hand on the Authorities tab, kept in this browser. */
-	custom: null as string[] | null,
 	/** A receipt handed from the stamp panel to the verify panel. */
 	handover: null as ReceiptFile | null
 });
@@ -30,30 +28,8 @@ export function select(ids: string[]): void {
 	app.selected = [...new Set(ids)].filter((id) => allowed.has(id)).sort();
 }
 
-const CUSTOM_KEY = 'customSelection';
-
-/** A selection made by hand on the Authorities tab: becomes the custom selection. */
-export function setCustom(ids: string[]): void {
-	select(ids);
-	app.custom = [...app.selected];
-	try {
-		localStorage.setItem(CUSTOM_KEY, JSON.stringify(app.custom));
-	} catch {
-		// kept for this visit only
-	}
-}
-
-function storedCustom(): string[] | null {
-	try {
-		const value: unknown = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? 'null');
-		return Array.isArray(value) && value.every((v) => typeof v === 'string') ? value : null;
-	} catch {
-		return null;
-	}
-}
-
 export function toggle(id: string, on: boolean): void {
-	setCustom(on ? [...app.selected, id] : app.selected.filter((x) => x !== id));
+	select(on ? [...app.selected, id] : app.selected.filter((x) => x !== id));
 }
 
 /** Load the authority list (and once, the service description). Called on mount and periodically. */
@@ -69,10 +45,7 @@ export async function refresh(): Promise<void> {
 		app.service = service;
 		app.loaded = true;
 		app.loadError = false;
-		if (first) {
-			app.custom = storedCustom();
-			select(preselection());
-		}
+		if (first) select(preselection());
 	} catch {
 		app.loadError = true;
 	}

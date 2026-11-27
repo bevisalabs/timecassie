@@ -3,9 +3,9 @@
 	import type { Receipt, TokenEntry } from '#lib/core/schemas.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { goto } from '$app/navigation';
-	import AuthorityRows from './AuthorityRows.svelte';
+	import AuthorityTable from './AuthorityTable.svelte';
 	import FileField from './FileField.svelte';
-	import { app, download, hashFile, operatorsIn, select } from './state.svelte.ts';
+	import { app, download, hashFile, operatorsIn } from './state.svelte.ts';
 	import Time from './Time.svelte';
 
 	let hash = $state('');
@@ -29,26 +29,6 @@
 	let now = $state(Date.now());
 
 	const operators = $derived(operatorsIn(app.selected));
-	const usableAuthorities = $derived(app.authorities.filter((a) => a.availability === 'usable'));
-	const ids = (keep: (a: (typeof usableAuthorities)[number]) => boolean) => usableAuthorities.filter(keep).map((a) => a.id);
-	const picks = $derived([
-		{ key: 'community', ids: ids((a) => a.quality === 'community') },
-		{ key: 'qualified', ids: ids((a) => a.quality === 'qualified') },
-		{ key: 'public-ca', ids: ids((a) => a.quality === 'public-ca') },
-		{ key: 'eu', ids: ids((a) => a.region === 'eu') },
-		{ key: 'all', ids: ids(() => true) }
-	]);
-	const algorithmPicks = $derived([
-		{ label: 'RSA', ids: ids((a) => a.algorithm.signature === 'RSA') },
-		{ label: 'ECDSA', ids: ids((a) => a.algorithm.signature === 'ECDSA') },
-		{ label: 'SHA-256', ids: ids((a) => a.algorithm.digest === 'SHA-256') },
-		{ label: 'SHA-384', ids: ids((a) => a.algorithm.digest === 'SHA-384') },
-		{ label: 'SHA-512', ids: ids((a) => a.algorithm.digest === 'SHA-512') }
-	]);
-	const customIds = $derived(app.custom?.filter((id) => usableAuthorities.some((a) => a.id === id)) ?? []);
-	const selectedAuthorities = $derived(app.selected.map((id) => app.authorities.find((a) => a.id === id)).filter((a) => a !== undefined));
-	const isPicked = (ids: string[]) => ids.length === app.selected.length && ids.every((id) => app.selected.includes(id));
-
 	async function take(chosen: File[]) {
 		hashing = true;
 		try {
@@ -163,25 +143,6 @@
 
 	<div>
 		<div class="field">
-			<span class="label">{t('stamp.pick')}</span>
-			<div class="row">
-				<button type="button" class="chip" aria-pressed={customIds.length > 0 && isPicked(customIds)} disabled={customIds.length === 0} title={customIds.length === 0 ? t('stamp.pick.custom_none') : ''} onclick={() => select(customIds)}>
-					{t('stamp.pick.custom')}
-				</button>
-				{#each picks as pick (pick.key)}
-					<button type="button" class="chip" aria-pressed={isPicked(pick.ids)} disabled={pick.ids.length === 0} onclick={() => select(pick.ids)}>{t(`stamp.pick.${pick.key}`)}</button>
-				{/each}
-			</div>
-			<span class="label" style="margin-top: 12px">{t('stamp.pick.algorithm')}</span>
-			<div class="row">
-				{#each algorithmPicks as pick (pick.label)}
-					<button type="button" class="chip mono" aria-pressed={isPicked(pick.ids)} disabled={pick.ids.length === 0} onclick={() => select(pick.ids)}>{pick.label}</button>
-				{/each}
-			</div>
-			<small><a href="/authorities">{t('stamp.selection', { count: app.selected.length, operators })}</a></small>
-			{#if app.loaded && operators < quorum}<p class="note warn" style="margin-top: 10px">{t('stamp.default_short', { operators })}</p>{/if}
-		</div>
-		<div class="field">
 			<span class="label">{t('stamp.evidence')}</span>
 			<label class="inline" style="margin-bottom: 10px">
 				<input type="checkbox" bind:checked={beacon} />
@@ -194,21 +155,22 @@
 		</div>
 	</div>
 
-	<div class="selected" style="grid-column: 1 / -1">
-		<span class="label">{t('stamp.selected', { count: selectedAuthorities.length, operators })}</span>
-		{#if selectedAuthorities.length === 0}
-			<p class="hint">{t('stamp.selected_none')}</p>
-		{:else}
-			<AuthorityRows members={selectedAuthorities} mode="remove" onremove={(id) => select(app.selected.filter((x) => x !== id))} />
-		{/if}
-	</div>
+	<section id="authorities" class="authorities" style="grid-column: 1 / -1" aria-labelledby="authorities-title">
+		<h3 id="authorities-title">{t('stamp.authorities')}</h3>
+		<AuthorityTable />
+	</section>
 
 	{#if app.service?.stamp_mode === 'batched'}
 		<p class="note" style="grid-column: 1 / -1">{t('stamp.batched_mode', { seconds: app.service.batch_at_seconds.map((n) => `:${String(n).padStart(2, '0')}`).join(', ') })}</p>
 	{/if}
-	<div class="row" style="grid-column: 1 / -1">
+	<!-- Always in reach, however long the list: what a stamp will use, and the button. -->
+	<div class="actionbar" style="grid-column: 1 / -1">
+		<div class="summary">
+			<strong>{t('stamp.bar', { count: app.selected.length, operators, quorum })}</strong>
+			{#if app.loaded && operators < quorum}<small class="status-fail">{t('stamp.default_short', { operators })}</small>{/if}
+			{#if error}<small class="status-fail" role="alert">{error}</small>{/if}
+		</div>
 		<button class="primary" disabled={busy || hashing}>{waiting ? t('stamp.waiting') : busy ? t('stamp.working') : t('stamp.submit')}</button>
-		{#if error}<span class="status-fail" role="alert">{error}</span>{/if}
 	</div>
 </form>
 
@@ -320,5 +282,30 @@
 		justify-content: space-between;
 		gap: 12px;
 		padding: 3px 0;
+	}
+	.authorities h3 {
+		margin: 8px 0 10px;
+	}
+	.actionbar {
+		position: sticky;
+		bottom: 0;
+		z-index: 5;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 18px;
+		align-items: center;
+		justify-content: space-between;
+		margin: 4px -12px -12px;
+		padding: 12px;
+		border-top: 1px solid var(--line-strong);
+		border-radius: 0 0 var(--radius) var(--radius);
+		background: color-mix(in srgb, var(--raised) 88%, transparent);
+		backdrop-filter: blur(10px);
+	}
+	.actionbar .summary {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
 	}
 </style>

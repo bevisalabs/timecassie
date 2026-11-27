@@ -11,7 +11,6 @@
 	const tabs = [
 		{ href: '/', key: 'stamp' },
 		{ href: '/verify', key: 'verify' },
-		{ href: '/authorities', key: 'authorities' },
 		{ href: '/request', key: 'request' },
 		{ href: '/trust', key: 'trust' },
 		{ href: '/statistics', key: 'statistics' },

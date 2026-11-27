@@ -64,33 +64,23 @@ try {
 	};
 	const clickTab = async (href: string) => js(`document.querySelector('nav.tabs a[href="${href}"]').click()`);
 
-	// Authorities tab: list, blocked groups, terms badges
-	check('authorities tab loads', await go('/authorities', `document.querySelectorAll('tbody tr').length >= 20`));
-	check('blocked group is listed with disabled checkboxes', await js(`(() => { const g = document.querySelector('.group.disabled'); return !!g && [...g.querySelectorAll('input[type=checkbox]')].every((c) => c.disabled); })()`));
-	check('the list has no terms column', !(await js(`[...document.querySelectorAll('thead th')].some((th) => th.textContent.trim() === 'Terms')`)));
-	// start from an empty selection (a fresh visit preselects the community authorities)
-	await js(`document.querySelectorAll('tbody input[type=checkbox]:checked').forEach((box) => box.click())`);
-	// pick two authorities whose terms are least restrictive for a test stamp
-	await js(`(() => { for (const id of ['sslcom', 'georgia']) { const box = document.querySelector('input[aria-label="' + [...document.querySelectorAll('tbody tr')].find((r) => r.textContent.includes(id))?.querySelector('input').getAttribute('aria-label') + '"]'); if (box && !box.checked) box.click(); } })()`);
-
-	// Stamp tab, reached by client-side navigation so the selection is kept
-	await clickTab('/');
-	check('stamp tab opens', await until(`!!document.querySelector('#hash')`));
+	// One page: inputs, the authority list with quick picks, the action bar
+	check('stamp page loads with the authority list', await go('/', `!!document.querySelector('#hash') && document.querySelectorAll('#authorities tbody tr').length >= 10`));
 	const firstWord = await js(`document.querySelector('h1 .word').textContent`);
 	await sleep(2800);
 	check('headline word changes', (await js(`document.querySelector('h1 .word').textContent`)) !== firstWord && (await js(`document.querySelector('h1').getAttribute('aria-label')`)) === 'Prove that a file, a hash or a signature existed.');
-	check('selection survives the tab change', /2 authorities from 2 operators/.test(await js(`document.querySelector('form a[href="/authorities"]').textContent`)), await js(`document.querySelector('form a[href="/authorities"]').textContent`));
-	check('custom selection button is active', (await js(`[...document.querySelectorAll('form button.chip')].find((b) => b.textContent.includes('Custom selection'))?.getAttribute('aria-pressed')`)) === 'true');
-	check('selected authorities are listed below', (await js(`document.querySelectorAll('.selected tbody button.name').length`)) === 2);
-	await js(`[...document.querySelectorAll('form button.chip')].find((b) => b.textContent.trim() === 'All').click()`);
-	check('a quick selection replaces the list', (await js(`document.querySelectorAll('.selected tbody button.name').length`)) > 2);
-	await js(`[...document.querySelectorAll('form button.chip')].find((b) => b.textContent.includes('Custom selection')).click()`);
-	check('the custom selection comes back exactly', (await js(`[...document.querySelectorAll('.selected tbody button.name')].map((e) => e.textContent).sort().join('|')`)) === 'Georgian Public Service Development Agency TSA|SSL.com Timestamping Unit');
-	check('a fresh visit preselects the community authorities', await go('/', `[...document.querySelectorAll('.selected tbody button.name')].map((e) => e.textContent).sort().join('|') === 'FreeTSA|Sigstore public timestamp authority'`), await js(`[...document.querySelectorAll('.selected tbody button.name')].map((e) => e.textContent).join('|')`));
-	await js(`[...document.querySelectorAll('form button.chip')].find((b) => b.textContent.includes('Custom selection')).click()`);
-	check('the custom selection is still one click away', (await js(`document.querySelectorAll('.selected tbody button.name').length`)) === 2);
+	check('the community authorities are preselected', (await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`)) === 'FreeTSA|Sigstore public timestamp authority', await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`));
+	check('the Community pick shows as active', (await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.trim() === 'Community')?.getAttribute('aria-pressed')`)) === 'true');
+	check('the action bar counts the selection', /2 authorities · 2 operators · quorum 2/.test(await js(`document.querySelector('.actionbar').innerText`)));
+	check('the list has no terms column', !(await js(`[...document.querySelectorAll('thead th')].some((th) => th.textContent.trim() === 'Terms')`)));
+	check('unusable authorities are collapsed, with disabled boxes', await js(`(() => { const d = document.querySelector('details.unusable'); return !!d && !d.open && [...d.querySelectorAll('input[type=checkbox]')].every((c) => c.disabled); })()`));
+	await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.trim() === 'All').click()`);
+	check('a quick pick ticks the boxes in the list', (await js(`document.querySelectorAll('#authorities tbody input[type=checkbox]:checked').length`)) >= 10);
+	await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.trim() === 'None').click()`);
+	check('None clears the list', (await js(`document.querySelectorAll('#authorities tbody input[type=checkbox]:checked').length`)) === 0);
+	await js(`(() => { for (const id of ['sslcom', 'georgia']) [...document.querySelectorAll('#authorities tbody tr')].find((r) => r.textContent.includes(id))?.querySelector('input').click(); })()`);
+	check('ticking single boxes builds the selection', (await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`)) === 'Georgian Public Service Development Agency TSA|SSL.com Timestamping Unit', await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`));
 	check('every file picker is the styled one', (await js(`document.querySelectorAll('input[type=file]:not(.native)').length`)) === 0);
-	check('algorithm chips exist', (await js(`[...document.querySelectorAll('button.chip.mono')].map((b) => b.textContent).join(',')`)) === 'RSA,ECDSA,SHA-256,SHA-384,SHA-512');
 	const hash = 'c0ffee'.padEnd(64, 'a');
 	await js(`(() => { const i = document.querySelector('#hash'); i.value = '${hash}'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('form button.primary').click(); })()`);
 	check('stamp returns a receipt', await until(`!!document.querySelector('.result')`));
@@ -115,8 +105,8 @@ try {
 	await shot('3-request.png');
 
 	// Details by clicking the name, statistics page
-	await go('/authorities', `document.querySelectorAll('tbody tr').length >= 20`);
-	await js(`document.querySelector('tbody button.name').click()`);
+	await go('/', `document.querySelectorAll('#authorities tbody tr').length >= 10`);
+	await js(`document.querySelector('#authorities tbody button.name').click()`);
 	check('clicking the name opens the details', await until(`!!document.querySelector('tr.detail a[href^="/statistics"]')`, 5000));
 	check('statistics draw every checked authority by default', await go('/statistics', `document.querySelectorAll('.overview tbody tr').length >= 10 && document.querySelectorAll('figure.chart').length === 3 && document.querySelectorAll('figure.chart:first-of-type .legend button').length >= 10`));
 	await js(`document.querySelector('figure.chart .legend button').dispatchEvent(new PointerEvent('pointerenter'))`);
@@ -125,19 +115,14 @@ try {
 	check('charts draw lines or points', (await js(`document.querySelectorAll('figure.chart path[d^="M"], figure.chart circle').length`)) >= 2);
 	await shot('5-statistics.png');
 
-	// Stated accuracy in the list, quick selection by accuracy, statements in the details
-	await go('/authorities', `document.querySelectorAll('tbody tr').length >= 20`);
-	check('accuracy column shows value and source', /±1 s[\s\S]*from its policy/.test(await js(`document.querySelector('main').innerText`)) && /not stated/.test(await js(`document.querySelector('main').innerText`)));
-	await js(`[...document.querySelectorAll('.quick button')].find((b) => b.textContent.includes('500 ms')).click()`);
-	await clickTab('/');
-	check(
-		'quick selection by accuracy (up to ±500 ms)',
-		await until(`document.querySelectorAll('.selected tbody button.name').length >= 1 && [...document.querySelectorAll('.selected tbody tr:not(.detail)')].every((r) => /±[0-9]{1,3} ms/.test(r.innerText))`, 5000),
-		await js(`[...document.querySelectorAll('.selected tbody tr')].map((r) => r.innerText.replace(/[ \t\n]+/g, ' ').slice(0, 90)).join(' | ')`)
-	);
-	await go('/authorities', `document.querySelectorAll('tbody tr').length >= 20`);
-	await js(`[...document.querySelectorAll('tbody button.name')].find((b) => b.textContent.includes('Sectigo')).click()`);
+	// Stated accuracy in the list, quick pick by accuracy, statements in the details
+	await go('/', `document.querySelectorAll('#authorities tbody tr').length >= 10`);
+	check('accuracy column shows value and source', /±1 s[\s\S]*from its policy/.test(await js(`document.querySelector('#authorities').innerText`)) && /not stated/.test(await js(`document.querySelector('#authorities').innerText`)));
+	await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.includes('500 ms')).click()`);
+	check('quick pick by accuracy (up to ±500 ms)', (await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`)) === 'Microsoft Public RSA Time Stamping Authority', await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`));
+	await js(`[...document.querySelectorAll('#authorities tbody button.name')].find((b) => b.textContent.includes('Sectigo')).click()`);
 	check('details quote the policy statement', await until(`/assures time with ±1 second/.test(document.querySelector('tr.detail')?.innerText ?? '')`, 5000));
+	check('old /authorities links land on the list', await go('/authorities', `location.pathname === '/' && location.hash === '#authorities'`));
 	await shot('6-accuracy.png');
 
 	// Trust tab: signed document checked in the browser, reference clock
@@ -149,9 +134,9 @@ try {
 	await js(`(() => { const s = document.querySelector('header select'); s.value = 'de'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
 	check('language switches to German', await until(`document.querySelector('nav.tabs a[href="/request"]').textContent === 'Manuelle Anfrage'`, 5000));
 	check('html lang follows', (await js('document.documentElement.lang')) === 'de');
-	await clickTab('/authorities');
-	check('German authority tab', await until(`/Nicht verfügbar: Nutzungsbedingungen/.test(document.body.innerText)`, 5000));
-	await shot('4-german-authorities.png');
+	await clickTab('/');
+	check('German stamp page with the list', await until(`/Nicht nutzbar/.test(document.body.innerText) && /Zeitstempeldienste/.test(document.body.innerText)`, 5000));
+	await shot('4-german-stamp.png');
 	check('no script errors or CSP violations', errors.length === 0, errors.slice(0, 3).join(' | '));
 	ws.close();
 } finally {

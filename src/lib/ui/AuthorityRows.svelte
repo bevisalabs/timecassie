@@ -1,5 +1,5 @@
 <script lang="ts">
-	/** The authority table used on the Authorities and Stamp tabs: same columns, same details. */
+	/** The rows of the authority list on the Stamp page; a name opens its details. */
 	import type { AuthorityInfo } from '#lib/core/schemas.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { accuracyText, algorithmText, conditionText, errorText } from './format.ts';
@@ -8,10 +8,8 @@
 
 	let {
 		members,
-		selectable = true,
-		mode = 'select',
-		onremove
-	}: { members: AuthorityInfo[]; selectable?: boolean; mode?: 'select' | 'remove'; onremove?: (id: string) => void } = $props();
+		selectable = true
+	}: { members: AuthorityInfo[]; selectable?: boolean } = $props();
 
 	let open = $state<string | null>(null);
 	const regionNames = $derived.by(() => {
@@ -119,11 +117,7 @@
 {#snippet row(a: AuthorityInfo, selectable: boolean)}
 	<tr class:blocked={!selectable}>
 		<td>
-			{#if mode === 'remove'}
-				<button class="chip remove" type="button" aria-label={t('stamp.remove', { name: a.name })} title={t('stamp.remove', { name: a.name })} onclick={() => onremove?.(a.id)}>×</button>
-			{:else}
-				<input type="checkbox" aria-label={a.name} disabled={!selectable} checked={selectable && app.selected.includes(a.id)} onchange={(e) => toggle(a.id, e.currentTarget.checked)} />
-			{/if}
+			<input type="checkbox" aria-label={a.name} disabled={!selectable} checked={selectable && app.selected.includes(a.id)} onchange={(e) => toggle(a.id, e.currentTarget.checked)} />
 		</td>
 		<td>
 			<button class="name" type="button" aria-expanded={open === a.id} onclick={() => (open = open === a.id ? null : a.id)}>{a.name}</button><br />
@@ -209,9 +203,6 @@
 	.detail ul {
 		margin: 4px 0 8px;
 		padding-left: 18px;
-	}
-	.remove {
-		padding: 0 9px;
 	}
 	.clock {
 		margin-top: 10px;

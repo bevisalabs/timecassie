@@ -1,5 +1,21 @@
 # PLAN
 
+## Proposal (branch `proposal/authorities-on-stamp`): authority list on the Stamp page
+
+Status: **proposal, for review**.
+
+- The Authorities tab is gone; its list is part of the Stamp page (`#authorities`).
+  `/authorities` redirects there (308).
+- One selection mechanism: quick picks (Community, EU qualified, Public CAs, EU, All,
+  None, accuracy up to ±500 ms / ±1 s) only tick boxes in the list; group checkboxes
+  and single boxes do the same. No separate "custom selection", nothing stored.
+- Every visit starts with the community authorities; that group is listed first.
+- Unusable authorities are collapsed at the end of the list, with their reasons.
+- A sticky bar keeps "n authorities · m operators · quorum q" and the Stamp button in reach.
+- Algorithm chips dropped: grouping by algorithm, with its group checkbox, covers them.
+- Tabs: Stamp, Verify, Manual request, Trust, Statistics, How it works, API.
+
+
 ## Iteration 9: no Python outside the import tools, no old configuration, salt step, Docker, Georgia archive
 
 Status: **done 2026-11-27**.
