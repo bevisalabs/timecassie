@@ -7,6 +7,24 @@ import type { Authority, Stamped, TimestampClient } from '../ports.ts';
 
 const MAX_RESPONSE_BYTES = 20_000;
 
+/** An HTTP error answer of an authority; carries Retry-After (RFC 9110 section 10.2.3) when sent. */
+export class TsaHttpError extends Error {
+	readonly status: number;
+	readonly retryAfterMs: number | null;
+	constructor(authority: string, status: number, retryAfterMs: number | null) {
+		super(`${authority}: HTTP ${status}`);
+		this.status = status;
+		this.retryAfterMs = retryAfterMs;
+	}
+}
+
+/** Retry-After as delay-seconds or HTTP-date; null when absent or unreadable; at most one day. */
+export function retryAfterMs(value: string | null, nowMs: number): number | null {
+	if (!value) return null;
+	const seconds = /^\d+$/.test(value.trim()) ? Number(value.trim()) * 1000 : Date.parse(value) - nowMs;
+	return Number.isFinite(seconds) && seconds >= 0 ? Math.min(seconds, 86_400_000) : null;
+}
+
 /** RFC 3161 section 3.4: time-stamp protocol over HTTP. */
 export class HttpTimestampClient implements TimestampClient {
 	private readonly fetchFn: Fetch;
@@ -27,7 +45,7 @@ export class HttpTimestampClient implements TimestampClient {
 			redirect: 'error',
 			signal: AbortSignal.timeout(this.timeoutMs)
 		});
-		if (!response.ok) throw new Error(`${authority.id}: HTTP ${response.status}`);
+		if (!response.ok) throw new TsaHttpError(authority.id, response.status, retryAfterMs(response.headers.get('retry-after'), Date.now()));
 		const declared = Number(response.headers.get('content-length') ?? 0);
 		if (declared > MAX_RESPONSE_BYTES) throw new Error(`${authority.id}: response too large`);
 		const token = new Uint8Array(await response.arrayBuffer());

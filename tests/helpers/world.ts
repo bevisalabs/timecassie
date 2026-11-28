@@ -80,7 +80,7 @@ export function trustDocument(authorities: RegistryEntry[]): TrustDocument {
  * Operators: Alpha (alpha, alpha2), Beta (beta), Gamma (gamma), Delta (delta, not in default),
  * Epsilon (prohibited for public), Zeta (technical block), Eta (conditioned for public).
  */
-export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: Timers } = {}): World {
+export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: Timers; adjust?: (doc: TrustDocument) => void } = {}): World {
 	const mode: DeploymentMode = overrides.deploymentMode ?? 'public';
 	const dir = mkdtempSync(join(tmpdir(), 'timecassie-test-'));
 	const tsas = Object.fromEntries(['alpha', 'alpha2', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta'].map((n) => [n, new FakeTsa(dir, n)]));
@@ -112,7 +112,7 @@ export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: T
 		configDir: dir, dataDir: join(dir, 'data'), healthIntervalMinutes: 15, defaultQuorum: 2, rateLimitPerMinute: 600, rateLimitBurst: 100,
 		maxConcurrentStamps: 8, healthRetentionDays: 90, stampMode: 'instant', batchAtSeconds: [0, 15, 30, 45], maxHashesPerRequest: 100, batchMaxLeaves: 10_000, ticketRetentionHours: 24, tsaTimeoutMs: 3000, upperEdgePatienceMs: 3000, maxTimeShiftMs: 3000, timeCheckIntervalSeconds: 300, timeQueryTimeoutMs: 500, corsAllowOrigins: [], deploymentMode: mode, ...overrides
 	};
-	const registry = new Registry(trustDocument([
+	const doc = trustDocument([
 		authority('alpha', 'Alpha', tsas.alpha, 'qualified'),
 		authority('alpha2', 'Alpha', tsas.alpha2, 'public-ca'),
 		authority('beta', 'Beta', tsas.beta, 'public-ca'),
@@ -124,7 +124,9 @@ export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: T
 		authority('zeta', 'Zeta', tsas.zeta, 'public-ca', true, PERMITTED, 'weak_algorithm'),
 		// Conditioned: selectable, never in the default group.
 		authority('eta', 'Eta', tsas.eta, 'community', true, { ...PERMITTED, public: 'conditioned', conditions: [{ code: 'rate_limit', params: { count: 20, period: '20 min' } }] })
-	]), mode);
+	]);
+	options.adjust?.(doc);
+	const registry = new Registry(doc, mode);
 	const container = createContainer({
 		config, registry, clock,
 		signer: new FileSigner(config.dataDir),

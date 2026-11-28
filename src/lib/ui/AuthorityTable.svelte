@@ -24,7 +24,7 @@
 	const countryName = (code: string) => (code === 'ZZ' ? t('auth.country_unknown') : (regionNames?.of(code) ?? code));
 
 	const usable = $derived(app.authorities.filter((a) => a.availability === 'usable'));
-	const REASONS = ['terms', 'weak_algorithm', 'time_shift'] as const;
+	const REASONS = ['terms', 'weak_algorithm', 'time_shift', 'rate_limited'] as const;
 	const unavailable = $derived(REASONS.map((reason) => ({ reason, members: app.authorities.filter((a) => a.availability === reason) })));
 	const shift = $derived(app.service?.max_time_shift_seconds ?? 3);
 

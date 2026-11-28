@@ -116,9 +116,9 @@ export const Algorithm = z
 	.meta({ id: 'Algorithm' });
 export type Algorithm = z.infer<typeof Algorithm>;
 
-export const Availability = z.enum(['usable', 'terms', 'weak_algorithm', 'time_shift']).meta({
+export const Availability = z.enum(['usable', 'terms', 'weak_algorithm', 'time_shift', 'rate_limited']).meta({
 	description:
-		'usable: may be queried automatically. terms: its terms and conditions prohibit use by this kind of deployment. weak_algorithm: signs with a weak hashing algorithm (SHA-1). time_shift: its clock was more than the allowed time shift away in the latest probe. Unavailable authorities are never used for stamps; only time_shift ones keep being probed, so they can recover.'
+		'usable: may be queried automatically. terms: its terms and conditions prohibit use by this kind of deployment. weak_algorithm: signs with a weak hashing algorithm (SHA-1). time_shift: its clock was more than the allowed time shift away in the latest probe. rate_limited: it refused our requests; it is left out of stamps until a probe succeeds. Unavailable authorities are never used for stamps; time_shift and rate_limited ones keep being probed (with backoff), so they can recover.'
 });
 export type Availability = z.infer<typeof Availability>;
 
@@ -282,7 +282,7 @@ export type Ticket = z.infer<typeof Ticket>;
 
 export const Health = z
 	.strictObject({
-		state: z.enum(['up', 'down', 'unknown', 'not_contacted']),
+		state: z.enum(['up', 'down', 'rate_limited', 'unknown', 'not_contacted']).meta({ description: 'rate_limited: the authority refused our requests (HTTP 429 or "not granted"); probes back off' }),
 		checked_ms: z.int().nonnegative().nullable(),
 		latency_ms: z.int().nonnegative().nullable(),
 		clock_offset_ms: z.int().nullable().meta({ description: 'Signed time of the authority minus this server clock at the probe' }),
@@ -292,7 +292,8 @@ export const Health = z
 		error: z.string().nullable().meta({ description: 'Short code of the latest failure, for example timeout, network, http_503, token_signature' }),
 		observed_algorithm: z.string().nullable().meta({ description: 'Signature algorithm seen in the latest probe' }),
 		algorithm_mismatch: z.boolean().meta({ description: 'The observed algorithm differs from the registry' }),
-		time_shift: z.boolean().meta({ description: 'The latest probe proved a clock difference beyond the allowed time shift' })
+		time_shift: z.boolean().meta({ description: 'The latest probe proved a clock difference beyond the allowed time shift' }),
+		next_check_ms: z.int().nullable().meta({ description: 'When this authority is probed next (interval, jitter, backoff after refusals)' })
 	})
 	.meta({ id: 'Health' });
 export type Health = z.infer<typeof Health>;
@@ -507,6 +508,18 @@ export const RegistryEntry = z.strictObject({
 	quality_evidence: QualityEvidence.nullable(),
 	algorithm: Algorithm,
 	trust_anchors: z.array(TrustAnchor).min(1).max(4),
+	probe: z
+		.strictObject({ interval_minutes: z.int().min(1).max(1440) })
+		.optional()
+		.meta({ description: 'Own health-probe interval; never below the published-limit rule' }),
+	requests: z
+		.strictObject({
+			count: z.int().min(1).max(1_000_000),
+			period: z.string().regex(/^\d+ (s|min|h|day)$/),
+			note: z.string().max(300)
+		})
+		.optional()
+		.meta({ description: 'Request budget for probes and stamps together, where the operator publishes no number' }),
 	clock: z.strictObject({ statements: z.array(ClockStatement).max(6) }),
 	aliases: z.array(z.url({ protocol: /^https?$/ })).max(8),
 	terms: Terms,

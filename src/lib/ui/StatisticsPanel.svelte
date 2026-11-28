@@ -36,7 +36,7 @@
 	let histories = $state<Record<string, History | 'error'>>({});
 	let ready = $state(false);
 
-	const probed = $derived(app.authorities.filter((a) => a.availability === 'usable' || a.availability === 'time_shift'));
+	const probed = $derived(app.authorities.filter((a) => a.availability === 'usable' || a.availability === 'time_shift' || a.availability === 'rate_limited'));
 	const neverProbed = $derived(app.authorities.filter((a) => a.availability === 'terms' || a.availability === 'weak_algorithm'));
 	const selected = $derived(probed.map((a) => a.id).filter((id) => !hidden.includes(id)));
 	const toggle = (id: string, on: boolean) => (hidden = on ? hidden.filter((x) => x !== id) : [...hidden, id]);

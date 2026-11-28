@@ -1,18 +1,28 @@
 /**
- * Periodically asks every usable authority for one token, keeps the latest outcome in
+ * Asks every usable authority for one token now and then, keeps the latest outcome in
  * memory and every outcome in the health history (time series). The latest outcome decides
- * the run-time availability (time shift); the history feeds the statistics page and
- * restores the state after a restart.
+ * the run-time availability (time shift, rate limited); the history feeds the statistics
+ * page and restores the state after a restart.
+ *
+ * Each authority has its own schedule: its interval (core/policy.ts probeIntervalFor),
+ * ±10 % jitter, and after refusals (HTTP 429, "not granted") a doubling backoff up to a
+ * day, at least as long as Retry-After asks. First probes after a start are spread over
+ * two minutes. Every request also counts against the authority's budget (budget.ts).
  */
 import { randomBytes } from '#lib/core/bytes.ts';
-import { probeIntervalMs, timeShifted, tokenBounds } from '#lib/core/policy.ts';
+import { isRefusal, jittered, nextProbeDelayMs, probeIntervalFor, timeShifted, tokenBounds } from '#lib/core/policy.ts';
 import { TokenError } from '#lib/core/rfc3161.ts';
 import type { Health } from '#lib/core/schemas.ts';
 import type { Clock, HealthHistory, ProbeRecord, TimestampClient } from '../ports.ts';
 import type { Registry } from './registry.ts';
+import { TsaHttpError } from '../adapters/tsa-http.ts';
+import { BudgetExhausted } from './budget.ts';
 
 const PROBE_CONCURRENCY = 3;
-const CLOCK_RETRY_MS = 5_000;
+const TICK_MS = 15_000;
+const START_SPREAD_MS = 120_000;
+/** When the budget is used up, look again after at most this long (the bucket refills). */
+const BUDGET_RETRY_MS = 10 * 60_000;
 const DAY_MS = 86_400_000;
 const UNKNOWN: Health = {
 	state: 'unknown',
@@ -25,13 +35,16 @@ const UNKNOWN: Health = {
 	error: null,
 	observed_algorithm: null,
 	algorithm_mismatch: false,
-	time_shift: false
+	time_shift: false,
+	next_check_ms: null
 };
 const NOT_CONTACTED: Health = { ...UNKNOWN, state: 'not_contacted' };
 
 /** A short, stable code for a failed probe. Never text from the authority. */
 export function errorCode(e: unknown): string {
 	if (e instanceof TokenError) return `token_${e.code}`;
+	if (e instanceof BudgetExhausted) return 'budget';
+	if (e instanceof TsaHttpError) return `http_${e.status}`;
 	const message = e instanceof Error ? e.message : String(e);
 	const name = e instanceof Error ? e.name : '';
 	if (name === 'TimeoutError' || name === 'AbortError' || /timeout|timed out/i.test(message)) return 'timeout';
@@ -50,7 +63,10 @@ export interface HealthOptions {
 export class HealthMonitor {
 	private readonly state = new Map<string, Health>();
 	private timer: ReturnType<typeof setInterval> | null = null;
-	private retry: ReturnType<typeof setTimeout> | null = null;
+	/** Per authority: when it is due next, and how many refusals in a row it gave. */
+	private readonly schedule = new Map<string, { next: number | null; refusals: number }>();
+	/** First probe after a start, spread so the authorities are not all asked in one second. */
+	private readonly startAt = new Map<string, number>();
 	private running: Promise<void> | null = null;
 	private lastPrune = 0;
 	private readonly registry: Registry;
@@ -77,12 +93,26 @@ export class HealthMonitor {
 	}
 
 	/** The latest stored probe of every usable authority becomes its current state. */
+	/** The probe interval of one authority (trust document, published limits, configuration). */
+	private intervalOf(id: string): number {
+		return probeIntervalFor(this.registry.authorities.get(id)!, this.options.intervalMinutes * 60_000);
+	}
+
+	/**
+	 * The latest stored probe of every usable authority becomes its current state, and sets
+	 * when it is due again: a refusal counts as one, so a restart never shortens a backoff.
+	 */
 	private restore(): void {
 		for (const s of this.history.summaries()) {
 			const authority = this.registry.authorities.get(s.latest.authority);
 			if (!authority) continue;
+			const refused = !s.latest.ok && isRefusal(s.latest.error);
+			const refusals = refused ? 1 : 0;
+			// Jittered like a live schedule, so authorities checked together drift apart.
+			const next = s.latest.checked_ms + jittered(nextProbeDelayMs(this.intervalOf(authority.id), refusals));
+			this.schedule.set(authority.id, { next, refusals });
 			this.state.set(s.latest.authority, {
-				state: s.latest.ok ? 'up' : 'down',
+				state: s.latest.ok ? 'up' : refused ? 'rate_limited' : 'down',
 				checked_ms: s.latest.checked_ms,
 				latency_ms: s.latest.latency_ms,
 				clock_offset_ms: s.latest.offset_ms,
@@ -92,7 +122,8 @@ export class HealthMonitor {
 				error: s.latest.error,
 				observed_algorithm: s.latest.observed_algorithm,
 				algorithm_mismatch: this.mismatch(s.latest.observed_algorithm, authority.algorithm),
-				time_shift: s.latest.time_shift
+				time_shift: s.latest.time_shift,
+				next_check_ms: next
 			});
 		}
 	}
@@ -103,58 +134,75 @@ export class HealthMonitor {
 		return family !== declared.signature || digest !== declared.digest;
 	}
 
+	/** Background schedule: a tick every 15 s probes the authorities that are due. */
 	start(): void {
 		if (this.timer) return;
-		this.timer = setInterval(() => void this.probeAll(), this.options.intervalMinutes * 60_000);
+		const now = this.clock.now();
+		// Never probed or already overdue: a random slot in the first two minutes, never all at once.
+		for (const id of this.registry.authorities.keys()) {
+			const planned = this.schedule.get(id);
+			const slot = now + Math.floor(Math.random() * START_SPREAD_MS);
+			if (planned?.next == null) this.startAt.set(id, slot);
+			else if (planned.next <= now) planned.next = slot;
+		}
+		this.timer = setInterval(() => void this.tick(), TICK_MS);
 		this.timer.unref();
-		void this.probeAll();
+		void this.tick();
 	}
 
 	stop(): void {
 		if (this.timer) clearInterval(this.timer);
-		if (this.retry) clearTimeout(this.retry);
-		this.timer = this.retry = null;
+		this.timer = null;
+	}
+
+	private tick(): Promise<void> {
+		// Offsets are measured against the service clock: without a confirmed clock, wait.
+		if (this.running || !this.clock.status().synced) return Promise.resolve();
+		const now = this.clock.now();
+		const due = [...this.registry.authorities.keys()].filter((id) => (this.schedule.get(id)?.next ?? this.startAt.get(id) ?? now) <= now);
+		if (due.length === 0) return Promise.resolve();
+		this.running = this.round(due).finally(() => (this.running = null));
+		return this.running;
 	}
 
 	/** Proven too far off in the latest successful probe. Recovers with the next good probe. */
 	isTimeShifted = (id: string): boolean => this.state.get(id)?.time_shift === true;
+
+	/** Why an authority is left out of stamps right now, if it is. */
+	pauseReason = (id: string): 'time_shift' | 'rate_limited' | null => {
+		const h = this.state.get(id);
+		if (h?.state === 'rate_limited') return 'rate_limited';
+		return h?.time_shift === true ? 'time_shift' : null;
+	};
 
 	of(id: string): Health {
 		if (!this.registry.authorities.has(id)) return NOT_CONTACTED;
 		return this.state.get(id) ?? UNKNOWN;
 	}
 
-	/** One round over all authorities that are due (all with `force`). Concurrent calls share the running round. */
+	/**
+	 * One round over all authorities that are due (all with `force`); never-probed ones are
+	 * due. Concurrent calls share the running round.
+	 */
 	probeAll(force = false): Promise<void> {
-		// Offsets are measured against the service clock: without a confirmed clock, wait.
-		if (!this.clock.status().synced) {
-			if (this.timer && !this.retry) {
-				this.retry = setTimeout(() => {
-					this.retry = null;
-					void this.probeAll(force);
-				}, CLOCK_RETRY_MS);
-				this.retry.unref();
-			}
-			return Promise.resolve();
-		}
-		this.running ??= this.round(force).finally(() => (this.running = null));
+		if (!this.clock.status().synced) return Promise.resolve();
+		const now = this.clock.now();
+		const due = [...this.registry.authorities.keys()].filter((id) => {
+			const next = this.schedule.get(id)?.next;
+			return force || next == null || now >= next - 5_000;
+		});
+		this.running ??= this.round(due).finally(() => (this.running = null));
 		return this.running;
 	}
 
 	/** A few at a time, so that verifying one answer does not distort the timing of another. */
-	private async round(force: boolean): Promise<void> {
+	private async round(ids: string[]): Promise<void> {
 		const now = this.clock.now();
 		if (now - this.lastPrune >= DAY_MS) {
 			this.history.prune(now - this.options.retentionDays * DAY_MS);
 			this.lastPrune = now;
 		}
-		// Authorities with a published rate limit are probed less often (core/policy.ts probeIntervalMs).
-		const queue = [...this.registry.authorities.values()]
-			.filter((a) => {
-				const last = this.state.get(a.id)?.checked_ms;
-				return force || last == null || now - last >= probeIntervalMs(a.terms, this.options.intervalMinutes * 60_000) - 5_000;
-			})
-			.map((a) => a.id);
+		const queue = [...ids];
 		const worker = async () => {
 			for (let id = queue.shift(); id !== undefined; id = queue.shift()) await this.probe(id);
 		};
@@ -164,9 +212,13 @@ export class HealthMonitor {
 	private async probe(id: string): Promise<void> {
 		const authority = this.registry.authorities.get(id)!;
 		const previous = this.of(id);
+		const interval = this.intervalOf(id);
 		const sent = this.clock.now();
 		const u = this.clock.status().uncertainty_ms ?? 0;
+		const before = this.schedule.get(id) ?? { next: null, refusals: 0 };
+		this.startAt.delete(id);
 		let record: ProbeRecord;
+		let retryAfter: number | null = null;
 		try {
 			const stamped = await this.client.stamp(authority, randomBytes(32));
 			const received = sent + stamped.latency_ms;
@@ -188,6 +240,12 @@ export class HealthMonitor {
 				error: null
 			};
 		} catch (e) {
+			if (e instanceof BudgetExhausted) {
+				// Not a probe: nothing was sent. Look again when the budget has refilled a little.
+				this.schedule.set(id, { next: sent + Math.min(interval, BUDGET_RETRY_MS), refusals: before.refusals });
+				return;
+			}
+			if (e instanceof TsaHttpError) retryAfter = e.retryAfterMs;
 			record = {
 				authority: id,
 				checked_ms: sent,
@@ -207,19 +265,24 @@ export class HealthMonitor {
 		} catch (e) {
 			console.error('health history: cannot record probe', e);
 		}
-		const up = record.ok;
+		const refused = !record.ok && isRefusal(record.error);
+		const refusals = refused ? before.refusals + 1 : 0;
+		const next = sent + (refused ? nextProbeDelayMs(interval, refusals, retryAfter) : jittered(interval));
+		this.schedule.set(id, { next, refusals });
+		const state: Health['state'] = record.ok ? 'up' : refused ? 'rate_limited' : 'down';
 		this.state.set(id, {
-			state: up ? 'up' : 'down',
+			state,
 			checked_ms: record.checked_ms,
 			latency_ms: record.latency_ms,
 			clock_offset_ms: record.offset_ms,
-			since_ms: previous.state === (up ? 'up' : 'down') ? previous.since_ms : record.checked_ms,
+			since_ms: previous.state === state ? previous.since_ms : record.checked_ms,
 			checks: previous.checks + 1,
-			successes: previous.successes + (up ? 1 : 0),
+			successes: previous.successes + (record.ok ? 1 : 0),
 			error: record.error,
 			observed_algorithm: record.observed_algorithm ?? previous.observed_algorithm,
-			algorithm_mismatch: up ? this.mismatch(record.observed_algorithm, authority.algorithm) : previous.algorithm_mismatch,
-			time_shift: record.time_shift
+			algorithm_mismatch: record.ok ? this.mismatch(record.observed_algorithm, authority.algorithm) : previous.algorithm_mismatch,
+			time_shift: record.time_shift,
+			next_check_ms: next
 		});
 	}
 }

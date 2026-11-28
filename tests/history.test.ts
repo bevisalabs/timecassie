@@ -94,7 +94,12 @@ describe('health monitor and history', () => {
 			maxTimeShiftMs: 3000,
 			retentionDays: 90
 		});
-		expect(restarted.of('beta')).toEqual(before.beta);
+		// Everything but the due time comes back as it was; the due time is one interval
+		// (±10 % jitter) after the last check.
+		expect({ ...restarted.of('beta'), next_check_ms: null }).toEqual({ ...before.beta, next_check_ms: null });
+		const due = restarted.of('beta').next_check_ms! - before.beta.checked_ms!;
+		expect(due).toBeGreaterThanOrEqual(0.9 * 15 * 60_000);
+		expect(due).toBeLessThanOrEqual(1.1 * 15 * 60_000);
 		expect(restarted.of('gamma')).toMatchObject({ state: 'down', error: 'network', checks: 1, successes: 0 });
 		expect(restarted.of('epsilon').state).toBe('not_contacted');
 	});

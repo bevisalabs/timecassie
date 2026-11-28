@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
 
 	// "Prove ___ existed." The middle word cycles file -> hash -> signature, each change
@@ -9,10 +9,23 @@
 	const STEP_MS = 45;
 	const STEPS = 12;
 
-	const words = $derived(t('hero.words').split('|'));
+	// A word may carry its article ("eine Datei"): the article stays plain, only the noun
+	// is the coloured, scrambling part. English keeps its article in the prefix ("Prove a").
+	const entries = $derived(
+		t('hero.words')
+			.split('|')
+			.map((w) => {
+				const at = w.lastIndexOf(' ');
+				return at < 0 ? { article: '', noun: w } : { article: w.slice(0, at), noun: w.slice(at + 1) };
+			})
+	);
+	const words = $derived(entries.map((e) => e.noun));
 	let index = $state(0);
 	let shown = $state('');
+	const article = $derived(entries[index % entries.length]?.article ?? '');
 	let motion = true;
+	/** The scramble in progress, if any; a language switch cancels it. */
+	let scramble: ReturnType<typeof setInterval> | undefined;
 
 	function scrambleTo(target: string) {
 		let step = 0;
@@ -36,7 +49,6 @@
 		motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 		shown = words[0];
 		if (!motion) return;
-		let scramble: ReturnType<typeof setInterval> | undefined;
 		const cycle = setInterval(() => {
 			index = (index + 1) % words.length;
 			clearInterval(scramble);
@@ -48,13 +60,19 @@
 		};
 	});
 	// A language switch shows the new word at once.
+	// Only a change of language (not the next word of the cycle) cancels a running scramble.
 	$effect(() => {
-		shown = words[index % words.length];
+		const list = words;
+		untrack(() => {
+			clearInterval(scramble);
+			shown = list[index % list.length];
+		});
 	});
 </script>
 
 <h1 aria-label={t('hero.sentence')}>
 	<span aria-hidden="true">{t('hero.prefix')}</span>
+	{#if article}<span aria-hidden="true">{article}</span>{/if}
 	<span class="word" aria-hidden="true">{shown || words[0]}</span>
 	<span aria-hidden="true">{t('hero.suffix')}</span>
 </h1>

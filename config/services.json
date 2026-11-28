@@ -1138,6 +1138,14 @@
 					"subject": "CN=Timestamp Unit 202301,organizationIdentifier=NTRBE-0671516647,O=QTSP: FPS Policy and Support - BOSA,L=Brussels,C=BE"
 				}
 			],
+			"probe": {
+				"interval_minutes": 360
+			},
+			"requests": {
+				"count": 48,
+				"period": "1 day",
+				"note": "No number published (terms: volume limits). Behind Cloudflare, which refused 4 probes per hour on 2026-11-28 (HTTP 429, no Retry-After). Our own conservative budget, not the operator's."
+			},
 			"clock": {
 				"statements": [
 					{
@@ -1787,6 +1795,14 @@
 					"subject": "C=GE,O=Ministry of Justice of Georgia,OU=Public Service Development Agency,CN=SDA TimeStamping CA G2"
 				}
 			],
+			"probe": {
+				"interval_minutes": 360
+			},
+			"requests": {
+				"count": 96,
+				"period": "1 day",
+				"note": "No number published (order No. 315: volume limits). Our own conservative budget, not the operator's."
+			},
 			"clock": {
 				"statements": [
 					{

@@ -150,7 +150,7 @@ Environment variables, see [`.env.example`](.env.example). Invalid values stop t
 
 | Variable | Default | |
 |---|---|---|
-| `HEALTH_INTERVAL_MINUTES` | 15 | Probe interval for all authorities |
+| `HEALTH_INTERVAL_MINUTES` | 15 | Default probe interval; an authority's `probe.interval_minutes` in the trust document overrides it |
 | `HEALTH_RETENTION_DAYS` | 90 | Days of probe history kept in `DATA_DIR/health.sqlite` |
 | `DEFAULT_QUORUM` | 2 | |
 | `RATE_LIMIT_PER_MINUTE` / `RATE_LIMIT_BURST` | 12 / 6 | Per client address |
@@ -401,6 +401,23 @@ currently time-shifted are left out.
 | status `no_terms_found` | Nothing published; selectable, shown separately |
 
 Health probes are spaced so that they use at most a quarter of any published rate limit.
+
+**Probe schedule and request budgets.** Every authority has its own schedule:
+
+- **Interval:** `probe.interval_minutes` in the trust document (Belgium and Georgia: 6 h,
+  as they state volume limits without a number), else `HEALTH_INTERVAL_MINUTES`, never
+  below the published-limit rule. Each due time gets ±10 % jitter; after a start, first
+  and overdue probes are spread over two minutes, never fired in one second.
+- **Backoff:** an authority that refuses (HTTP 429 or a "not granted" status) is
+  `rate_limited`: it is left out of stamps, and the next probe waits twice as long each
+  time (at least as long as `Retry-After` asks), up to one day. The first success resets it.
+- **Budget:** probes and stamps together count against one budget per authority: the
+  trust document's `requests` (Belgium 48 and Georgia 96 per day; our own conservative
+  numbers, not the operators'), else a published rate limit. Nothing is sent beyond it;
+  an authority without room for a stamp's two requests is left out of that stamp.
+  Per-second pacing rules allow one stamp's two edges back to back.
+
+The authority details show when each one is checked next.
 
 **With the current review, a public deployment has one authority in `default`.** Stamps
 without an explicit selection therefore cannot reach the default quorum of 2.

@@ -51,7 +51,10 @@ export interface StampDeps {
 	maxTimeShiftMs: number;
 	maxHashesPerRequest: number;
 	/** Run-time availability: proven too far off in the latest probe. */
-	isTimeShifted: (id: string) => boolean;
+	/** Why an authority is left out right now (health.ts pauseReason), if it is. */
+	pauseReason: (id: string) => 'time_shift' | 'rate_limited' | null;
+	/** Requests an authority's budget still allows now (budget.ts); a stamp needs two. */
+	budgetAvailable: (id: string) => number;
 }
 
 /** A validated request, ready to join a batch. */
@@ -96,12 +99,15 @@ export class StampService {
 				const availability = registry.availabilityOf(id);
 				if (availability === 'terms') return 'unavailable: its terms and conditions do not allow this use';
 				if (availability === 'weak_algorithm') return 'unavailable: weak hashing algorithm';
-				if (this.deps.isTimeShifted(id)) return `unavailable: too much time shift (>${this.deps.maxTimeShiftMs / 1000} s)`;
+				const paused = this.deps.pauseReason(id);
+				if (paused === 'time_shift') return `unavailable: too much time shift (>${this.deps.maxTimeShiftMs / 1000} s)`;
+				if (paused === 'rate_limited') return 'unavailable: it refused our requests (rate limited); it is used again after a successful check';
+				if (this.deps.budgetAvailable(id) < 2) return 'unavailable: the request budget for this authority is used up for now';
 				return null;
 			});
-			// Members of groups that are currently time-shifted are left out of the selection.
-			selection = selection.filter((id) => !this.deps.isTimeShifted(id));
-			if (selection.length === 0) throw new SelectionError('every selected authority is currently unavailable (too much time shift)');
+			// Members of groups that are paused (time shift, rate limited, budget) are left out.
+			selection = selection.filter((id) => this.deps.pauseReason(id) === null && this.deps.budgetAvailable(id) >= 2);
+			if (selection.length === 0) throw new SelectionError('every selected authority is currently unavailable (time shift, rate limit or request budget)');
 		} catch (e) {
 			throw new StampError(422, (e as Error).message);
 		}

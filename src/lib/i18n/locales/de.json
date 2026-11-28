@@ -338,7 +338,7 @@
 	"stats.summary": "Zusammenfassung für den gewählten Zeitraum",
 	"stats.col.checks": "Prüfungen",
 	"hero.prefix": "Belege, dass",
-	"hero.words": "Datei|Hash|Signatur",
+	"hero.words": "eine Datei|ein Hash|eine Signatur",
 	"hero.suffix": "existierte.",
 	"hero.sentence": "Belege, dass eine Datei, ein Hash oder eine Signatur existierte.",
 	"file.several": "{count} Dateien",
@@ -578,5 +578,12 @@
 	"verify.stamped.none": "Kein Zeitstempel möglich",
 	"verify.stamped.none_explain": "Mindestens eine Prüfung ist fehlgeschlagen; die Karten unten zeigen welche.",
 	"verify.ph.no_window": "kein Fenster: siehe die fehlgeschlagenen Prüfungen",
-	"app.tagline_long": "Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses"
+	"app.tagline_long": "Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses",
+	"auth.health.rate_limited": "Rate-Limit",
+	"unavailable.rate_limited": "Nicht verfügbar: hat unsere Anfragen abgelehnt (Rate-Limit)",
+	"unavailable.rate_limited.hint": "Sie antworteten mit HTTP 429 oder „nicht gewährt“. Nicht für Stempel genutzt; später mit wachsender Pause erneut geprüft und nach einer erfolgreichen Prüfung wieder verfügbar.",
+	"request.unavailable.rate_limited": "Es hat unsere letzten Anfragen abgelehnt (Rate-Limit); eine manuelle Anfrage von Ihrer eigenen Adresse kann trotzdem funktionieren.",
+	"auth.d.next_check": "Nächste Prüfung",
+	"auth.d.backoff": "nach Ablehnungen längere Pause",
+	"probe.error.budget": "Anfragebudget vorerst aufgebraucht"
 }

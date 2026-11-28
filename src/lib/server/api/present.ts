@@ -17,7 +17,7 @@ export function authorityInfo(c: Container, a: Authority): AuthorityInfo {
 		quality: a.quality,
 		quality_evidence: a.quality_evidence,
 		algorithm: a.algorithm,
-		availability: availabilityOf(a, c.registry.mode) === 'usable' && c.health.isTimeShifted(a.id) ? 'time_shift' : availabilityOf(a, c.registry.mode),
+		availability: availabilityOf(a, c.registry.mode) === 'usable' ? (c.health.pauseReason(a.id) ?? 'usable') : availabilityOf(a, c.registry.mode),
 		terms: a.terms,
 		terms_verdict: verdictFor(a.terms, c.registry.mode),
 		aliases: a.aliases,

@@ -187,8 +187,10 @@ node cli/verify.ts receipt.json
 
 ## Known gaps
 
-- Stamps do not enforce published rate limits of conditioned authorities; only health
-  probes do. In a public deployment, selecting them at volume can breach their terms.
+- Request budgets (services/budget.ts) cover probes and stamps; per-second pacing rules
+  allow one stamp's two edges back to back. Limits that are neither published nor in the
+  trust document are not enforced. Refusals (429, "not granted") pause an authority with
+  backoff; never retry faster than core/policy.ts nextProbeDelayMs.
 - With the 2026-11-26 review, the public `default` group holds one authority.
 - The trusted-list check is a Python tool and does not validate XML signatures.
 - Plain NTP is unauthenticated (limited by several operators and the Roughtime check).

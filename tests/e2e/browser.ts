@@ -73,7 +73,7 @@ try {
 	check('stamp page loads with the authority list', await go('/', `!!document.querySelector('#hash') && document.querySelectorAll('#authorities tbody tr').length >= 10`));
 	const firstWord = await js(`document.querySelector('h1 .word').textContent`);
 	await sleep(2800);
-	check('headline word changes', (await js(`document.querySelector('h1 .word').textContent`)) !== firstWord && (await js(`document.querySelector('h1').getAttribute('aria-label')`)) === 'Prove that a file, a hash or a signature existed.');
+	check('headline word changes', (await js(`document.querySelector('h1 .word').textContent`)) !== firstWord && (await js(`document.querySelector('h1').getAttribute('aria-label')`)) === 'Prove a file, a hash or a signature existed.');
 	check('the community authorities are preselected', (await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`)) === 'FreeTSA|Sigstore public timestamp authority', await js(`[...document.querySelectorAll('#authorities tbody input[type=checkbox]:checked')].map((b) => b.getAttribute('aria-label')).sort().join('|')`));
 	check('the Community pick shows as active', (await js(`[...document.querySelectorAll('#authorities button.chip')].find((b) => b.textContent.trim() === 'Community')?.getAttribute('aria-pressed')`)) === 'true');
 	check('the checklist counts the selection', /2 authorities selected, from 2 operators/.test(await js(`document.querySelector('.actionbar').innerText`)));

@@ -22,7 +22,9 @@ export class FakeTsa {
 	readonly url: string;
 	readonly anchors: Bytes[];
 	/** Behaviour switch for a test. */
-	mode: 'ok' | 'down' | 'http-error' | 'garbage' | 'other-imprint' = 'ok';
+	mode: 'ok' | 'down' | 'http-error' | 'rate-limited' | 'garbage' | 'other-imprint' = 'ok';
+	/** Sent with HTTP 429 in mode 'rate-limited', when set. */
+	retryAfter: string | null = null;
 	requests = 0;
 	private readonly dir: string;
 
@@ -47,6 +49,7 @@ export class FakeTsa {
 	answer(query: Uint8Array): Response {
 		this.requests++;
 		if (this.mode === 'down') throw new TypeError('fetch failed');
+		if (this.mode === 'rate-limited') return new Response('slow down', { status: 429, headers: this.retryAfter ? { 'Retry-After': this.retryAfter } : {} });
 		if (this.mode === 'http-error') return new Response('nope', { status: 500 });
 		if (this.mode === 'garbage') return new Response(new Uint8Array([0x30, 0x03, 0x02, 0x01, 0x00]));
 		const q = Uint8Array.from(query);

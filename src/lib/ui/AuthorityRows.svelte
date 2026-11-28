@@ -47,6 +47,10 @@
 							<dt>{t('auth.d.trusted_list')}</dt>
 							<dd>{a.quality_evidence.provider} · {a.quality_evidence.service}<br /><small>{countryName(a.quality_evidence.list_country)}, {t(`auth.matched.${a.quality_evidence.matched}`)}, {a.quality_evidence.checked}</small></dd>
 						{/if}
+						{#if a.health.next_check_ms}
+							<dt>{t('auth.d.next_check')}</dt>
+							<dd><Time ms={a.health.next_check_ms} />{#if a.health.state === 'rate_limited'}<br /><small class="status-warn">{t('auth.d.backoff')}</small>{/if}</dd>
+						{/if}
 						<dt>{t('auth.d.checked')}</dt>
 						<dd>
 							{#if a.health.checked_ms}<Time ms={a.health.checked_ms} />{:else}–{/if}
@@ -98,7 +102,7 @@
 				<div class="facet" role="group">
 					<h4>{t('auth.d.links')}</h4>
 					<ul class="links">
-						{#if a.availability === 'usable' || a.availability === 'time_shift'}<li><a class="button" href="/statistics?authorities={a.id}">{t('auth.statistics')}</a></li>{/if}
+						{#if a.availability === 'usable' || a.availability === 'time_shift' || a.availability === 'rate_limited'}<li><a class="button" href="/statistics?authorities={a.id}">{t('auth.statistics')}</a></li>{/if}
 						<li><a href="/request?authority={a.id}">{t('auth.manual_request')}</a></li>
 						<li><a href="/api/v1/authorities/{a.id}/trust" download="{a.id}.pem">{t('auth.d.anchor_download')}</a></li>
 					</ul>

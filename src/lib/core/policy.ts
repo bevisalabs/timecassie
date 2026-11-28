@@ -189,3 +189,54 @@ export function bestWindow(pre: Vote[], post: Vote[], requested: number, operato
 	}
 	return null;
 }
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Probe interval of one authority: its own setting in the trust document (probe.interval_minutes),
+ * else the configured default, never below what keeps probes within a quarter of a
+ * published rate limit.
+ */
+export function probeIntervalFor(entry: { terms: Terms; probe?: { interval_minutes: number } }, configuredMs: number): number {
+	const base = entry.probe ? entry.probe.interval_minutes * 60_000 : configuredMs;
+	return probeIntervalMs(entry.terms, base);
+}
+
+/**
+ * Requests this service may send to one authority, probes and stamps together: the trust
+ * document's `requests`, else a published rate limit, else no limit (null).
+ */
+export function requestBudgetOf(entry: { terms: Terms; requests?: { count: number; period: string } }): { count: number; periodMs: number } | null {
+	if (entry.requests) {
+		const ms = periodMs(entry.requests.period);
+		if (ms !== null) return { count: entry.requests.count, periodMs: ms };
+	}
+	let tightest: { count: number; periodMs: number } | null = null;
+	for (const c of entry.terms.conditions) {
+		if (c.code !== 'rate_limit') continue;
+		const count = Number(c.params?.count);
+		const ms = periodMs(String(c.params?.period ?? ''));
+		if (!Number.isInteger(count) || count < 1 || ms === null) continue;
+		if (!tightest || count / ms < tightest.count / tightest.periodMs) tightest = { count, periodMs: ms };
+	}
+	return tightest;
+}
+
+/** Errors that mean "the authority refuses us for now" rather than "it is broken". */
+export function isRefusal(code: string | null): boolean {
+	return code === 'http_429' || code === 'token_not_granted';
+}
+
+/**
+ * When to probe again. After `refusals` refusals in a row the wait doubles each time
+ * (and is at least what Retry-After asked for), up to one day; otherwise the interval.
+ */
+export function nextProbeDelayMs(intervalMs: number, refusals: number, retryAfterMs: number | null = null): number {
+	if (refusals <= 0) return intervalMs;
+	return Math.min(DAY_MS, Math.max(retryAfterMs ?? 0, intervalMs * 2 ** refusals));
+}
+
+/** ±10 % random spread, so probes of many authorities never fire in the same second. */
+export function jittered(ms: number, random: number = Math.random()): number {
+	return Math.round(ms * (0.9 + 0.2 * random));
+}

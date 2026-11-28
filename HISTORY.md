@@ -1,5 +1,17 @@
 # History of security-relevant changes
 
+## 2026-11-28: probe backoff, per-authority intervals and request budgets
+
+- Belgium's timestamp service (behind Cloudflare) answered HTTP 429 to most health probes
+  and stayed blocked for hours; probes kept going every 15 min, which kept the block alive.
+  Now: refusals (429, "not granted") put an authority into `rate_limited` (left out of
+  stamps) with doubling backoff up to a day and Retry-After honoured; intervals per
+  authority from the trust document; jitter and spread starts; one request budget per
+  authority for probes and stamps together. Requests beyond a budget are never sent.
+
+Compatibility: Health gains `state: rate_limited` and `next_check_ms`; Availability gains
+`rate_limited`; the trust document gains optional `probe` and `requests`. No migration.
+
 ## 2026-11-27: renamed to TimeCassie; format restarts at v1
 
 - All identifiers that are hashed or signed changed: domain tags `timecassie/v1/…`

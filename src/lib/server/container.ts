@@ -15,6 +15,7 @@ import { loadConfig, type Config } from './config.ts';
 import { VERSION } from './version.ts';
 import type { AnchorService, BeaconSource, Clock, HealthHistory, RateLimiter, Signer, TicketStore, TimestampClient } from './ports.ts';
 import { BatchQueue, type Timers } from './services/batch.ts';
+import { BudgetedClient, RequestBudget } from './services/budget.ts';
 import { HealthMonitor } from './services/health.ts';
 import { loadRegistry, type Registry } from './services/registry.ts';
 import { StampService } from './services/stamp.ts';
@@ -62,7 +63,9 @@ export function createContainer(overrides: Overrides = {}): Container {
 	const clock: Clock = overrides.clock ?? referenceClock!;
 	const ots = registry.document.anchoring.opentimestamps;
 	const signer = overrides.signer ?? new FileSigner(config.dataDir);
-	const client = overrides.client ?? new HttpTimestampClient(fetchFn, config.tsaTimeoutMs);
+	// Every request to an authority, probe or stamp, counts against its budget (budget.ts).
+	const budget = new RequestBudget(registry.authorities.values(), clock);
+	const client = new BudgetedClient(overrides.client ?? new HttpTimestampClient(fetchFn, config.tsaTimeoutMs), budget);
 	const history = overrides.history ?? new SqliteHealthHistory(join(config.dataDir, 'health.sqlite'));
 	const health = new HealthMonitor(registry, client, clock, history, {
 		intervalMinutes: config.healthIntervalMinutes,
@@ -81,7 +84,8 @@ export function createContainer(overrides: Overrides = {}): Container {
 		upperEdgePatienceMs: config.upperEdgePatienceMs,
 		maxTimeShiftMs: config.maxTimeShiftMs,
 		maxHashesPerRequest: config.maxHashesPerRequest,
-		isTimeShifted: health.isTimeShifted
+		pauseReason: health.pauseReason,
+		budgetAvailable: (id: string) => budget.available(id)
 	});
 	let signedTrust: Promise<SignedTrustDocument> | null = null;
 	const tickets = overrides.tickets ?? new SqliteTicketStore(join(config.dataDir, 'tickets.sqlite'));

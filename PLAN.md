@@ -1,5 +1,39 @@
 # PLAN
 
+## Request budgets and backoff per authority (done 2026-11-28)
+
+Observed 2026-11-28: Belgium (behind Cloudflare, no published number, "volume limits")
+answered HTTP 429 to most health probes: blocked 7.5 h, 10 probes accepted, blocked again
+for 9+ h; no Retry-After. WoTrus shows the same pattern with "not granted". Probes kept
+going every 15 min while blocked, which most likely kept the blocks alive. Many test
+restarts with fresh data folders probed all authorities in the same second.
+
+- [x] 1. Backoff per authority: after HTTP 429, a "not granted" status or Retry-After, the
+         next probe waits twice as long (Retry-After when given), up to 24 h; reset on success.
+- [x] 2. Probe interval per authority in the trust document (`probe.interval_minutes`),
+         default HEALTH_INTERVAL_MINUTES, never below the published-limit rule
+         (core/policy.ts probeIntervalMs). Proposed: 6 h for "volume limits" without a number
+         (Belgium, Izenpe, Georgia, ...), 15 min otherwise.
+- [x] 3. Spread probes with random jitter across the interval; no burst at start.
+- [x] 4. Health state `rate_limited`, distinct from `down`; such an authority is left out
+         of stamp selections until a probe succeeds again.
+- [x] 5. One request budget per authority for probes and stamps together (token bucket from
+         the trust document), closing the known gap in AGENTS.md.
+      Done as proposed; Belgium and Georgia (volume limits, no number) got probe 6 h and
+      own budgets 48 / 96 per day in config/services.json. Per-second pacing rules leave
+      room for one stamp's two edges. Izenpe has no volume condition and keeps 15 min.
+- [x] 6. Tests: backoff doubling and reset, Retry-After, jitter bounds, rate-limited state.
+
+## Future ideas (not planned yet)
+
+- **Separate outgoing address for health checks.** Probes leave through another IP
+  (a second interface, a proxy or a small egress container), so monitoring and real stamps
+  do not share one per-IP quota at the authorities, and a block caused by probes never
+  stops stamping. Needs: an outgoing-proxy setting per request type (probe / stamp) in the
+  HTTP client adapter, and a note in the terms review, since some operators may see
+  several addresses from one service as circumvention of their limits.
+
+
 ## Rename to TimeCassie (2026-11-27, done)
 
 TimeCassie – Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses.

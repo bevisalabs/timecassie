@@ -337,10 +337,10 @@
 	"stats.legend": "Services in this chart",
 	"stats.summary": "Summary for the selected range",
 	"stats.col.checks": "Checks",
-	"hero.prefix": "Prove",
+	"hero.prefix": "Prove a",
 	"hero.words": "file|hash|signature",
 	"hero.suffix": "existed.",
-	"hero.sentence": "Prove that a file, a hash or a signature existed.",
+	"hero.sentence": "Prove a file, a hash or a signature existed.",
 	"file.several": "{count} files",
 	"stamp.files_hashed": "{count} files hashed; they will be covered by one receipt.",
 	"stamp.waiting": "Waiting for the batch…",
@@ -578,5 +578,12 @@
 	"verify.stamped.none": "No timestamp can be given",
 	"verify.stamped.none_explain": "At least one check failed; the cards below say which.",
 	"verify.ph.no_window": "no window: see the failed checks",
-	"app.tagline_long": "Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses"
+	"app.tagline_long": "Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses",
+	"auth.health.rate_limited": "rate limited",
+	"unavailable.rate_limited": "Unavailable: refused our requests (rate limited)",
+	"unavailable.rate_limited.hint": "They answered with HTTP 429 or \"not granted\". Not used for stamps; checked again later with a growing pause, and available again after a successful check.",
+	"request.unavailable.rate_limited": "It refused our recent requests (rate limited); a manual request from your own address may still work.",
+	"auth.d.next_check": "Next check",
+	"auth.d.backoff": "waiting longer after refusals",
+	"probe.error.budget": "Request budget used up for now"
 }
