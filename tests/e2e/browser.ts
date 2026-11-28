@@ -9,14 +9,17 @@
  * built-in WebSocket, so no browser automation package is required.
  */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:3210';
 const shots = process.argv[3];
 const port = 9333 + Math.floor(Math.random() * 500);
-const chrome = spawn('chromium', ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'tt-e2e-'))}`, '--window-size=1280,1000', 'about:blank'], { stdio: 'ignore' });
+// Browser profile and downloads live in throw-away folders, removed at the end.
+const profile = mkdtempSync(join(tmpdir(), 'tc-e2e-'));
+const downloads = mkdtempSync(join(tmpdir(), 'timecassie-e2e-'));
+const chrome = spawn('chromium', ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--window-size=1280,1000', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let failed = 0;
@@ -56,7 +59,6 @@ try {
 	};
 
 	// Downloads land in a throw-away folder, so the test can see the saved receipt.
-	const downloads = mkdtempSync(join(tmpdir(), 'timecassie-e2e-'));
 	await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
 	await send('DOM.enable');
 	await send('Runtime.enable');
@@ -269,7 +271,10 @@ try {
 	check('no script errors or CSP violations', errors.length === 0, errors.slice(0, 3).join(' | '));
 	ws.close();
 } finally {
+	const exited = new Promise((r) => chrome.once('exit', r));
 	chrome.kill();
+	await Promise.race([exited, sleep(5000)]);
+	for (const dir of [profile, downloads]) rmSync(dir, { recursive: true, force: true });
 }
 console.log(failed === 0 ? '\nall checks passed' : `\n${failed} check(s) failed`);
 process.exit(failed === 0 ? 0 : 1);

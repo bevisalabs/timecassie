@@ -1,5 +1,6 @@
 /** A complete service wired to fake authorities, for integration tests. */
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { hashSync } from 'bcryptjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -24,6 +25,9 @@ const TAG_PENDING = fromHex('83dfe30d2ef90c8e');
 const TAG_BITCOIN = fromHex('0588960d73d71901');
 export const CALENDAR = 'https://cal.opentimestamps.org';
 export const BLOCK_HEIGHT = 123;
+
+/** Temporary folders of the worlds made so far; tests/helpers/cleanup.ts removes them. */
+export const createdDirs: string[] = [];
 
 export interface World {
 	dir: string;
@@ -80,9 +84,10 @@ export function trustDocument(authorities: RegistryEntry[]): TrustDocument {
  * Operators: Alpha (alpha, alpha2), Beta (beta), Gamma (gamma), Delta (delta, not in default),
  * Epsilon (prohibited for public), Zeta (technical block), Eta (conditioned for public).
  */
-export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: Timers; adjust?: (doc: TrustDocument) => void } = {}): World {
+export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: Timers; adjust?: (doc: TrustDocument) => void; /** Turns authentication on with these users (bcrypt cost 10). */ users?: Record<string, string> } = {}): World {
 	const mode: DeploymentMode = overrides.deploymentMode ?? 'public';
 	const dir = mkdtempSync(join(tmpdir(), 'timecassie-test-'));
+	createdDirs.push(dir);
 	const tsas = Object.fromEntries(['alpha', 'alpha2', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta'].map((n) => [n, new FakeTsa(dir, n)]));
 	const clock = { offset: 0, synced: true, now: () => Date.now() + clock.offset, status: () => ({ synced: clock.synced, uncertainty_ms: clock.synced ? 5 : null, ntp_operators: 3, roughtime_operators: 2 }) };
 	const calendar = { confirmed: false, commitments: [] as Bytes[] };
@@ -110,7 +115,7 @@ export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: T
 
 	const config: Config = {
 		configDir: dir, dataDir: join(dir, 'data'), healthIntervalMinutes: 15, defaultQuorum: 2, rateLimitPerMinute: 600, rateLimitBurst: 100,
-		maxConcurrentStamps: 8, healthRetentionDays: 90, stampMode: 'instant', batchAtSeconds: [0, 15, 30, 45], maxHashesPerRequest: 100, batchMaxLeaves: 10_000, ticketRetentionHours: 24, tsaTimeoutMs: 3000, upperEdgePatienceMs: 3000, maxTimeShiftMs: 3000, timeCheckIntervalSeconds: 300, timeQueryTimeoutMs: 500, corsAllowOrigins: [], deploymentMode: mode, ...overrides
+		maxConcurrentStamps: 8, healthRetentionDays: 90, stampMode: 'instant', batchAtSeconds: [0, 15, 30, 45], maxHashesPerRequest: 100, batchMaxLeaves: 10_000, ticketRetentionHours: 24, tsaTimeoutMs: 3000, upperEdgePatienceMs: 3000, maxTimeShiftMs: 3000, timeCheckIntervalSeconds: 300, timeQueryTimeoutMs: 500, corsAllowOrigins: [], deploymentMode: mode, authMode: 'off', authUsersFile: join(dir, 'users'), authSessionHours: 12, sourceUrl: 'https://github.com/bevisalabs/timecassie', ...overrides
 	};
 	const doc = trustDocument([
 		authority('alpha', 'Alpha', tsas.alpha, 'qualified'),
@@ -126,6 +131,10 @@ export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: T
 		authority('eta', 'Eta', tsas.eta, 'community', true, { ...PERMITTED, public: 'conditioned', conditions: [{ code: 'rate_limit', params: { count: 20, period: '20 min' } }] })
 	]);
 	options.adjust?.(doc);
+	if (options.users) {
+		writeFileSync(config.authUsersFile, Object.entries(options.users).map(([n, p]) => `${n}:${hashSync(p, 10)}\n`).join(''));
+		config.authMode = 'password';
+	}
 	const registry = new Registry(doc, mode);
 	const container = createContainer({
 		config, registry, clock,

@@ -165,12 +165,12 @@ describe('registry and service endpoints', () => {
 
 	it('health follows an authority going down and coming back', async () => {
 		w.tsas.gamma.mode = 'down';
-		w.clock.offset += 16 * 60_000; // the next probe round is due
+		w.clock.offset += 20 * 60_000; // the next probe round is due (15 min + 10 % jitter)
 		await w.container.health.probeAll();
 		expect(w.container.health.of('gamma')).toMatchObject({ state: 'down', latency_ms: null });
 		expect(w.container.health.of('gamma').error).toBeTruthy();
 		w.tsas.gamma.mode = 'ok';
-		w.clock.offset += 16 * 60_000;
+		w.clock.offset += 20 * 60_000; // beyond 15 min + 10 % jitter
 		await w.container.health.probeAll();
 		expect(w.container.health.of('gamma').state).toBe('up');
 		expect(w.container.health.of('gamma').checks).toBeGreaterThan(w.container.health.of('gamma').successes);

@@ -37,6 +37,12 @@ const Env = z.object({
 			return seconds.sort((a, b) => a - b);
 		}),
 	MAX_HASHES_PER_REQUEST: int(1, 100, 100),
+	AUTH_MODE: z.enum(['off', 'password']).default('off'),
+	AUTH_USERS_FILE: z.string().min(1).default('/run/timecassie/users'),
+	AUTH_SESSION_HOURS: int(1, 720, 12),
+	// AGPL-3.0 section 13: users of a modified version must be offered its source. A fork
+	// that runs changed code points this to its own repository.
+	SOURCE_URL: z.url({ protocol: /^https$/ }).default('https://github.com/bevisalabs/timecassie'),
 	BATCH_MAX_LEAVES: int(1, 100_000, 10_000),
 	TICKET_RETENTION_HOURS: int(1, 720, 24)
 });
@@ -70,6 +76,12 @@ export interface Config {
 	/** Batched mode: hashes per batch; requests beyond it are refused. */
 	batchMaxLeaves: number;
 	ticketRetentionHours: number;
+	/** off: open to everyone. password: every request needs a user of the users file (htpasswd, bcrypt). */
+	authMode: 'off' | 'password';
+	authUsersFile: string;
+	authSessionHours: number;
+	/** Public repository of the code this instance runs (AGPL-3.0 section 13). */
+	sourceUrl: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -100,6 +112,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 		batchAtSeconds: e.BATCH_AT_SECONDS,
 		maxHashesPerRequest: e.MAX_HASHES_PER_REQUEST,
 		batchMaxLeaves: e.BATCH_MAX_LEAVES,
-		ticketRetentionHours: e.TICKET_RETENTION_HOURS
+		ticketRetentionHours: e.TICKET_RETENTION_HOURS,
+		authMode: e.AUTH_MODE,
+		authUsersFile: e.AUTH_USERS_FILE,
+		authSessionHours: e.AUTH_SESSION_HOURS,
+		sourceUrl: e.SOURCE_URL
 	};
 }

@@ -213,6 +213,7 @@
 	"api.example.simple": "Stamp a file",
 	"api.example.json": "The same as JSON, for two files",
 	"footer.key": "Service key (Ed25519)",
+	"footer.source": "Source code",
 	"copy": "Copy",
 	"copied": "Copied",
 	"nav.label": "Sections",
@@ -585,5 +586,16 @@
 	"request.unavailable.rate_limited": "It refused our recent requests (rate limited); a manual request from your own address may still work.",
 	"auth.d.next_check": "Next check",
 	"auth.d.backoff": "waiting longer after refusals",
-	"probe.error.budget": "Request budget used up for now"
+	"probe.error.budget": "Request budget used up for now",
+	"login.title": "Sign in",
+	"login.intro": "This TimeCassie instance is open to its users only.",
+	"login.name": "User name",
+	"login.password": "Password",
+	"login.submit": "Sign in",
+	"login.invalid": "User name or password is wrong.",
+	"login.limited": "Too many attempts. Try again in {seconds} s.",
+	"login.api": "Scripts and the API sign in on every request with HTTP Basic, e.g. curl -u name:password.",
+	"login.signed_in": "Signed in as {name}",
+	"login.sign_out": "Sign out",
+	"api.auth": "This instance needs a user: every API request carries HTTP Basic credentials. curl -u NAME asks for the password; scripts keep it in a ~/.netrc file (curl --netrc) instead of the command line."
 }

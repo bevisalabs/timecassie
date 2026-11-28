@@ -4,7 +4,7 @@
 	import { locales } from '#lib/i18n/index.svelte.ts';
 	import { plainHref, translator } from '#lib/plain/link.ts';
 
-	let { data, children }: { data: { lang: string; serviceKey: string; mode: string; version: string }; children: Snippet } = $props();
+	let { data, children }: { data: { lang: string; serviceKey: string; mode: string; version: string; user: string | null; source: string }; children: Snippet } = $props();
 	const t = $derived(translator(data.lang));
 	const nav = [
 		['/', 'nav.stamp'],
@@ -27,6 +27,9 @@
 		| {#each locales as l, i (l.code)}{#if i > 0} / {/if}<a href={plainHref(l.code, '/')} hreflang={l.code}>{l.name}</a>{/each}
 		| <a href="/">{t('plain.full')}</a>
 	</nav>
+	{#if data.user}
+		<form method="POST" action="/logout?style=plain"><p>{t('login.signed_in', { name: data.user })} <button type="submit">{t('login.sign_out')}</button></p></form>
+	{/if}
 	<hr />
 </header>
 
@@ -36,5 +39,5 @@
 
 <footer>
 	<hr />
-	<p><small>TimeCassie – {t('app.tagline_long')} · {t('footer.version', { version: data.version })} · {t('footer.key')}: <code>{data.serviceKey}</code> · {t('plain.note')}</small></p>
+	<p><small>TimeCassie – {t('app.tagline_long')} · {t('footer.version', { version: data.version })} · {t('footer.key')}: <code>{data.serviceKey}</code> · <a href={data.source}>{t('footer.source')}</a> (AGPL-3.0-only) · {t('plain.note')}</small></p>
 </footer>

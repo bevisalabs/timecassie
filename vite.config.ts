@@ -44,7 +44,8 @@ export default defineConfig({
 			},
 			adapter: adapter(),
 			// The API is meant for non-browser clients too (curl sends text/plain without an Origin
-			// header), so SvelteKit's form-origin check is replaced by the check in hooks.server.ts.
+			// header), so SvelteKit's form-origin check is replaced by the check in hooks.server.ts,
+			// which covers every changing request (API and forms).
 			csrf: { trustedOrigins: ['*'] },
 			csp: {
 				mode: 'hash',
@@ -70,6 +71,8 @@ export default defineConfig({
 	build: { assetsInlineLimit: 0 },
 	test: {
 		include: ['tests/**/*.test.ts'],
-		testTimeout: 30_000
+		testTimeout: 30_000,
+		// Removes the temporary folders of every test world after each test file.
+		setupFiles: ['tests/helpers/cleanup.ts']
 	}
 });

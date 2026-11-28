@@ -130,3 +130,29 @@ export interface HealthHistory {
 	prune(beforeMs: number): number;
 	close(): void;
 }
+
+/** Who made a request, once authenticated. `method` names the provider that confirmed it. */
+export interface Principal {
+	name: string;
+	method: 'password' | 'oidc';
+}
+
+/**
+ * Checks a name and password: the users file now (adapters/users-htpasswd.ts), a database
+ * later. Must spend the same time on unknown names as on wrong passwords.
+ */
+export interface PasswordProvider {
+	verify(name: string, password: string): Promise<Principal | null>;
+	/** Whether the name is still a user; sessions of removed users end at once. */
+	knows(name: string): boolean;
+}
+
+/** Browser sessions after a login. Only a hash of the token is stored. */
+export interface SessionStore {
+	/** A new random token for `principal`, valid until `expires_ms`. */
+	create(principal: Principal, expires_ms: number): string;
+	/** The principal of a valid token at `now_ms`, or null. */
+	get(token: string, now_ms: number): Principal | null;
+	delete(token: string): void;
+	prune(now_ms: number): void;
+}

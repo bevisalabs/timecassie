@@ -42,6 +42,8 @@ export function serviceInfo(c: Container): ServiceInfo {
 		public_key: c.signer.publicKeyHex,
 		signature_algorithm: 'Ed25519',
 		deployment_mode: c.registry.mode,
+		authentication: c.config.authMode,
+		source: { url: c.config.sourceUrl, license: 'AGPL-3.0-only' },
 		defaults: { quorum: c.config.defaultQuorum, group: 'default', evidence: [] },
 		limits: { max_quorum: LIMITS.maxQuorum, requests_per_minute: c.config.rateLimitPerMinute, burst: c.config.rateLimitBurst },
 		evidence_available: c.stamps.evidenceAvailable,

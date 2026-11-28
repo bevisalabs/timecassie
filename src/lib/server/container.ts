@@ -5,7 +5,9 @@ import type { ClockInfo, SignedTrustDocument } from '#lib/core/schemas.ts';
 import { trustBytes } from '#lib/core/trust.ts';
 import { OpenTimestampsAnchor } from './adapters/anchor-opentimestamps.ts';
 import { SqliteHealthHistory } from './adapters/history-sqlite.ts';
+import { SqliteSessionStore } from './adapters/sessions-sqlite.ts';
 import { SqliteTicketStore } from './adapters/tickets-sqlite.ts';
+import { HtpasswdUsers } from './adapters/users-htpasswd.ts';
 import { DrandBeacon } from './adapters/beacon-drand.ts';
 import { ReferenceClock } from './adapters/clock-reference.ts';
 import { MemoryRateLimiter } from './adapters/ratelimit-memory.ts';
@@ -13,7 +15,8 @@ import { FileSigner } from './adapters/signer-file.ts';
 import { HttpTimestampClient } from './adapters/tsa-http.ts';
 import { loadConfig, type Config } from './config.ts';
 import { VERSION } from './version.ts';
-import type { AnchorService, BeaconSource, Clock, HealthHistory, RateLimiter, Signer, TicketStore, TimestampClient } from './ports.ts';
+import type { AnchorService, BeaconSource, Clock, HealthHistory, PasswordProvider, RateLimiter, SessionStore, Signer, TicketStore, TimestampClient } from './ports.ts';
+import { AuthService } from './services/auth.ts';
 import { BatchQueue, type Timers } from './services/batch.ts';
 import { BudgetedClient, RequestBudget } from './services/budget.ts';
 import { HealthMonitor } from './services/health.ts';
@@ -34,6 +37,8 @@ export interface Container {
 	batches: BatchQueue;
 	limiter: RateLimiter;
 	stamps: StampService;
+	/** Authentication, when AUTH_MODE is not off. */
+	auth: AuthService | null;
 	/** The trust document, signed with the service key once and then cached. */
 	signedTrust: () => Promise<SignedTrustDocument>;
 	/** Number of stamp requests in flight, bounded by config.maxConcurrentStamps. */
@@ -52,6 +57,8 @@ export interface Overrides {
 	history?: HealthHistory;
 	tickets?: TicketStore;
 	timers?: Timers;
+	passwords?: PasswordProvider;
+	sessions?: SessionStore;
 }
 
 export function createContainer(overrides: Overrides = {}): Container {
@@ -121,6 +128,18 @@ export function createContainer(overrides: Overrides = {}): Container {
 		health,
 		history,
 		limiter: overrides.limiter ?? new MemoryRateLimiter(config.rateLimitPerMinute, config.rateLimitBurst, clock),
+		auth:
+			config.authMode === 'password'
+				? new AuthService({
+						// A missing, unreadable, empty or malformed users file stops the start (fail closed).
+						passwords: overrides.passwords ?? new HtpasswdUsers(config.authUsersFile),
+						sessions: overrides.sessions ?? new SqliteSessionStore(join(config.dataDir, 'sessions.sqlite')),
+						sessionHours: config.authSessionHours,
+						perAddress: new MemoryRateLimiter(10, 20, clock),
+						perName: new MemoryRateLimiter(5, 10, clock),
+						now: () => clock.now()
+					})
+				: null,
 		signedTrust: () =>
 			(signedTrust ??= signer.sign(trustBytes(registry.document)).then((signature) => ({
 				format: 'timecassie-trust-signed-v1' as const,

@@ -33,6 +33,8 @@ services:
       - timecassie-data:/data
       # The trust document; read-only, the service never writes it.
       - ./config:/app/config:ro
+      # Users for AUTH_MODE=password (tools/auth-user.ts); gitignored, read-only here.
+      - ./secrets:/run/timecassie:ro
     read_only: true
     tmpfs:
       - /tmp

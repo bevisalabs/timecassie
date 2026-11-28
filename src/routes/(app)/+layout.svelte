@@ -2,11 +2,12 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { initLocale, locale, locales, setLocale, t } from '#lib/i18n/index.svelte.ts';
+	import { watchSession } from '#lib/ui/session.ts';
 	import { app, refresh } from '#lib/ui/state.svelte.ts';
 	import type { LayoutProps } from './$types';
 	import '../../app.css';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 
 	const tabs = [
 		{ href: '/', key: 'stamp' },
@@ -26,10 +27,15 @@
 		} catch {
 			// no stored preference
 		}
+		// A session that ends while the page is open (expired, user removed): back to the login.
+		const unwatch = watchSession();
 		void refresh();
 		// Health is re-checked on the server every few minutes; pick the results up regularly.
 		const timer = setInterval(() => void refresh(), 60_000);
-		return () => clearInterval(timer);
+		return () => {
+			clearInterval(timer);
+			unwatch();
+		};
 	});
 
 	function toggleTheme() {
@@ -56,6 +62,12 @@
 			{#each locales as l (l.code)}<option value={l.code}>{l.name}</option>{/each}
 		</select>
 		<button class="chip" type="button" onclick={toggleTheme} title={t('theme.toggle')} aria-label={t('theme.toggle')}>◐</button>
+		{#if data.user}
+			<form method="POST" action="/logout" class="row session">
+				<small title={t('login.signed_in', { name: data.user })}>{data.user}</small>
+				<button class="chip" type="submit">{t('login.sign_out')}</button>
+			</form>
+		{/if}
 	</div>
 	<nav class="tabs" aria-label={t('nav.label')}>
 		{#each tabs as tab (tab.href)}
@@ -68,7 +80,7 @@
 	{@render children()}
 	<footer>
 		{#if app.service}
-			<small>TimeCassie – {t('app.tagline_long')} · {t('footer.version', { version: app.service.version })} · {t('footer.key')}: <span class="mono">{app.service.public_key}</span></small>
+			<small>TimeCassie – {t('app.tagline_long')} · {t('footer.version', { version: app.service.version })} · {t('footer.key')}: <span class="mono">{app.service.public_key}</span> · <a href={app.service.source.url} rel="noopener">{t('footer.source')}</a> ({app.service.source.license})</small>
 		{/if}
 	</footer>
 </main>
@@ -149,5 +161,9 @@
 		.tabs a {
 			padding: 10px 12px;
 		}
+	}
+	.session {
+		gap: 8px;
+		margin: 0;
 	}
 </style>

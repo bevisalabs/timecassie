@@ -5,7 +5,10 @@ declare global {
 	const __APP_VERSION__: string;
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			/** Who sent the request, when authentication is on (hooks.server.ts). */
+			user: import('#lib/server/ports.ts').Principal | null;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

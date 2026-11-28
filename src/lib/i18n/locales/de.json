@@ -213,6 +213,7 @@
 	"api.example.simple": "Eine Datei stempeln",
 	"api.example.json": "Dasselbe als JSON, für zwei Dateien",
 	"footer.key": "Dienstschlüssel (Ed25519)",
+	"footer.source": "Quellcode",
 	"copy": "Kopieren",
 	"copied": "Kopiert",
 	"nav.label": "Bereiche",
@@ -585,5 +586,16 @@
 	"request.unavailable.rate_limited": "Es hat unsere letzten Anfragen abgelehnt (Rate-Limit); eine manuelle Anfrage von Ihrer eigenen Adresse kann trotzdem funktionieren.",
 	"auth.d.next_check": "Nächste Prüfung",
 	"auth.d.backoff": "nach Ablehnungen längere Pause",
-	"probe.error.budget": "Anfragebudget vorerst aufgebraucht"
+	"probe.error.budget": "Anfragebudget vorerst aufgebraucht",
+	"login.title": "Anmelden",
+	"login.intro": "Diese TimeCassie-Instanz ist nur für ihre Nutzer offen.",
+	"login.name": "Benutzername",
+	"login.password": "Passwort",
+	"login.submit": "Anmelden",
+	"login.invalid": "Benutzername oder Passwort ist falsch.",
+	"login.limited": "Zu viele Versuche. In {seconds} s erneut versuchen.",
+	"login.api": "Skripte und die API melden sich bei jeder Anfrage mit HTTP Basic an, z. B. curl -u name:passwort.",
+	"login.signed_in": "Angemeldet als {name}",
+	"login.sign_out": "Abmelden",
+	"api.auth": "Diese Instanz braucht einen Benutzer: Jede API-Anfrage trägt HTTP-Basic-Zugangsdaten. curl -u NAME fragt nach dem Passwort; Skripte halten es in einer ~/.netrc-Datei (curl --netrc) statt in der Befehlszeile."
 }

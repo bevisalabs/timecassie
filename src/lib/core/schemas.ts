@@ -429,6 +429,10 @@ export const ServiceInfo = z
 		public_key: Hex64,
 		signature_algorithm: z.literal('Ed25519'),
 		deployment_mode: DeploymentMode,
+		authentication: z.enum(['off', 'password']).meta({ description: 'password: every request needs a user of this instance (HTTP Basic, or a session from /login)' }),
+		source: z
+			.strictObject({ url: z.url(), license: z.literal('AGPL-3.0-only') })
+			.meta({ description: 'Where the source code of this running version is (AGPL-3.0 section 13)' }),
 		defaults: z.strictObject({ quorum: z.int(), group: GroupId, evidence: z.array(EvidenceKind) }),
 		limits: z.strictObject({
 			max_quorum: z.int(),

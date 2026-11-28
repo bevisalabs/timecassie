@@ -1,5 +1,83 @@
 # PLAN
 
+## Authentication (branch feat/authentication, done 2026-11-28)
+
+Goal: an environment setting turns on authentication for the whole instance. First
+method: username/password from a file mounted into the container. Built so OAuth/OIDC
+or a database of users can be added without changing the rest.
+
+### Design
+
+```mermaid
+flowchart LR
+  R[request] --> G{AuthGate<br/>hooks.server.ts}
+  G -- exempt: login, built assets, /healthz --> P[route]
+  G -- session cookie valid --> P
+  G -- Authorization: Basic valid --> P
+  G -- browser page --> L[/login?next=…/]
+  G -- API / curl --> U[401 + WWW-Authenticate: Basic]
+  L --> PP[PasswordProvider<br/>file now, database later]
+  L -.later.-> RP[RedirectProvider<br/>OAuth / OIDC]
+  PP --> S[(sessions.sqlite<br/>DATA_DIR)]
+```
+
+- **Configuration:** `AUTH_MODE=off|password` (default off; later `oidc`),
+  `AUTH_USERS_FILE` (default `/run/timecassie/users`), `AUTH_SESSION_HOURS` (12).
+  Unknown mode, or `password` with a missing, unreadable, empty or malformed file: the
+  server does not start (fail closed).
+- **Users file:** Apache htpasswd format, bcrypt lines only (`name:$2y$…`, as written by
+  `htpasswd -B`); `#` comments. Other htpasswd schemes (MD5 `$apr1$`, `{SHA}`, crypt,
+  plain) are refused at start, as is a cost below 10. Library `bcryptjs` (pure JS, no
+  dependencies). Passwords over 72 bytes are refused (bcrypt ignores the rest). A tool
+  manages the file without Apache tools: `node tools/auth-user.ts add|remove|list FILE NAME`
+  (password read without echo, cost 12). Read at start; reloaded when the file changes.
+- **Ports:** `PasswordProvider { verify(name, password): Promise<Principal | null> }`
+  (file adapter now; a database adapter later), `RedirectProvider` for OAuth/OIDC later;
+  `AuthGate` only knows these interfaces. `SessionStore` port, SQLite adapter.
+- **Everything protected:** every page, every API route, the plain style. Exempt only:
+  the login page and its form post, the app's built static files (code and fonts, the
+  same for everyone and published as open source), and `GET /healthz` (answers `ok`,
+  nothing else) for the container health check.
+- **Health:** `GET /healthz` open, answers only `ok` (confirmed).
+- **Browser:** own login page (confirmed) (full and plain style), then a session cookie: random
+  256-bit id, stored hashed in `DATA_DIR/sessions.sqlite`, `HttpOnly`, `SameSite=Lax`,
+  `Secure` behind HTTPS, expiry `AUTH_SESSION_HOURS`. Header shows the user and
+  "Sign out" (session deleted server-side).
+- **API and curl:** `Authorization: Basic` on every request (`curl -u name:password`);
+  without it `401` with `WWW-Authenticate: Basic realm="TimeCassie", charset="UTF-8"`.
+  OpenAPI lists the scheme. API help shows `-u`.
+- **Brute force:** failed logins rate limited per address and per name; unknown names
+  cost the same scrypt time; one error text for every failure; constant-time compare.
+- **Docker:** `secrets/users` (gitignored) mounted read-only at `/run/timecassie/users`;
+  health check moves to `/healthz`.
+
+### Steps
+
+- [x] 1. Config (`AUTH_MODE`, `AUTH_USERS_FILE`, `AUTH_SESSION_HOURS`), fail-closed checks.
+- [x] 2. Ports and adapters: htpasswd provider (bcryptjs), session store (SQLite).
+- [x] 3. Gate in hooks.server.ts: exemptions, cookie, Basic header, 401 / redirect.
+- [x] 4. Login and logout (full and plain style), user and "Sign out" in the header.
+- [x] 5. `tools/auth-user.ts`; Docker mount and `/healthz`; `.env.example`, README.
+- [x] 6. OpenAPI security scheme; API help with `-u`.
+- [x] 7. Tests: file parsing and fail-closed start, bcrypt verify, unknown user = wrong
+      password, every route protected, Basic for API, login/logout/expiry, rate limit on
+      failures, exemptions, cross-site posts.
+- [x] 8. e2e `tests/e2e/auth.ts` against a container with authentication on. It found
+      that our own form posts carry `Origin: null` (Referrer-Policy no-referrer); the
+      origin check now uses Fetch Metadata (Sec-Fetch-Site) first.
+- [x] 9. Tests clean up their temporary folders (they filled the /tmp quota).
+- [x] 10. Found on the way: SvelteKit's CSRF check was off and the replacement covered
+      only /api; now every changing request from another origin gets 403.
+
+Decisions: bcryptjs 3.0.3 (no dependencies); `/healthz` open; own login page.
+
+## License (2026-11-28)
+
+- [x] `LICENSE`: AGPL-3.0 text from gnu.org (sha256 0d96a4ff…abcb0).
+- [x] `package.json` `AGPL-3.0-only`, repository URL; README section.
+- [x] Section 13 (source for network users): `SOURCE_URL` (default the GitHub repository)
+      in the footer of both styles, on the login page and in `/api/v1/service`.
+
 ## Request budgets and backoff per authority (done 2026-11-28)
 
 Observed 2026-11-28: Belgium (behind Cloudflare, no published number, "volume limits")

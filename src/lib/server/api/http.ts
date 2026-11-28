@@ -7,6 +7,7 @@ import { StampError } from '../services/stamp.ts';
 
 const TITLES: Record<number, string> = {
 	400: 'Bad Request',
+	401: 'Unauthorized',
 	403: 'Forbidden',
 	404: 'Not Found',
 	413: 'Content Too Large',

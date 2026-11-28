@@ -4,6 +4,7 @@ import { API_PREFIX, operations, Problem } from './contract.ts';
 
 const PROBLEM_TEXT: Record<number, string> = {
 	400: 'The request is malformed or does not match the schema',
+	401: 'Sign-in required: send Authorization: Basic with a user of this instance',
 	404: 'Not found',
 	413: 'The body is too large',
 	415: 'Unsupported content type',
@@ -37,7 +38,8 @@ function queryParameters(bodySchema: JsonSchema, skip: string[]) {
 		});
 }
 
-export function buildOpenApi(serverUrl: string): Record<string, unknown> {
+/** With `authenticated`, every operation needs HTTP Basic (RFC 7617) and can answer 401. */
+export function buildOpenApi(serverUrl: string, authenticated = false): Record<string, unknown> {
 	const { schemas } = z.toJSONSchema(z.globalRegistry, { uri: (id) => `#/components/schemas/${id}`, io: 'input' }) as { schemas: Record<string, JsonSchema> };
 	for (const schema of Object.values(schemas)) {
 		delete schema.$schema;
@@ -59,7 +61,7 @@ export function buildOpenApi(serverUrl: string): Record<string, unknown> {
 		for (const extra of op.alsoSuccess ?? []) {
 			responses[extra.status] = { description: extra.description, content: { 'application/json': { schema: ref(extra.schema) } } };
 		}
-		for (const status of op.errors) {
+		for (const status of authenticated ? [401, ...op.errors] : op.errors) {
 			responses[status] = { description: PROBLEM_TEXT[status], content: { 'application/problem+json': { schema: ref(Problem) } } };
 		}
 		const parameters = [
@@ -101,6 +103,7 @@ export function buildOpenApi(serverUrl: string): Record<string, unknown> {
 			{ name: 'service', description: 'About this service' }
 		],
 		paths,
-		components: { schemas }
+		...(authenticated ? { security: [{ basic: [] }] } : {}),
+		components: { schemas, ...(authenticated ? { securitySchemes: { basic: { type: 'http', scheme: 'basic', description: 'A user of this instance (curl -u name:password)' } } } : {}) }
 	};
 }

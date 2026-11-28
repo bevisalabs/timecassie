@@ -165,6 +165,10 @@ Environment variables, see [`.env.example`](.env.example). Invalid values stop t
 | `MAX_HASHES_PER_REQUEST` | 100 | |
 | `TICKET_RETENTION_HOURS` | 24 | |
 | `CONFIG_DIR` / `DATA_DIR` | `./config` / `./data` | |
+| `AUTH_MODE` | `off` | `off` or `password`: every page and API request needs a user |
+| `AUTH_USERS_FILE` | `/run/timecassie/users` | htpasswd file, bcrypt lines only |
+| `AUTH_SESSION_HOURS` | 12 | Lifetime of a browser session |
+| `SOURCE_URL` | this repository | Source link in the footer and `/api/v1/service` (AGPL-3.0 section 13); point it to your fork if you run changed code |
 
 The receipt-signing key is `DATA_DIR/service_key.pem` (Ed25519, PKCS#8, mode 0600),
 created on first start. Back it up; never commit it.
@@ -174,6 +178,50 @@ Every health probe is stored in `DATA_DIR/health.sqlite` (SQLite through Node's 
 range, time-shift flag, observed algorithm and a short error code. After a restart the
 last state is restored from it. Copy it with `sqlite3 health.sqlite ".backup copy.sqlite"`
 or while the server is stopped. Losing it only loses statistics.
+
+## Authentication
+
+With `AUTH_MODE=password`, every page and every API request needs a user. Only the
+login page, `GET /healthz` (answers `ok`) and the build files (`/_app/`) are open.
+
+```mermaid
+flowchart LR
+  R[request] --> G{gate}
+  G -- session cookie --> P[page / API]
+  G -- Authorization: Basic --> P
+  G -- browser --> L[/login/] --> S[(sessions.sqlite)]
+  G -- API client --> U[401 WWW-Authenticate: Basic]
+```
+
+- **Users file:** Apache htpasswd format with bcrypt lines only (`htpasswd -B` works too).
+  Other schemes (`$apr1$`, `{SHA}`, crypt, plain) and a bcrypt cost below 10 stop the start;
+  so do a missing or empty file. A file changed into an unusable one refuses every login
+  until it is fixed. Removing a user ends their sessions at once.
+  ```
+  mkdir -p secrets
+  node tools/auth-user.ts add secrets/users NAME     # asks for the password (15+ characters)
+  node tools/auth-user.ts list secrets/users
+  node tools/auth-user.ts remove secrets/users NAME
+  ```
+  `docker-compose.yml` mounts `./secrets` read-only at `/run/timecassie`; the container
+  user (uid 1000) must be able to read the file.
+- **Browsers:** login page (both styles), then a session cookie: 256 random bits, only
+  their SHA-256 stored in `DATA_DIR/sessions.sqlite`, `HttpOnly`, `SameSite=Lax`, behind
+  HTTPS `__Host-` and `Secure`. "Sign out" ends the session on the server.
+- **API and scripts:** HTTP Basic (RFC 7617) on every request, e.g. `curl -u NAME`.
+  Put passwords for scripts in `~/.netrc` (`curl --netrc`), not on the command line.
+- **Brute force:** at most 10 attempts per minute per client address and 5 per user name
+  (bursts 20 / 10), then 429; an unknown name costs the same bcrypt time; every failure
+  has the same text.
+- Other methods (OAuth / OIDC, users in a database) plug in behind the `PasswordProvider`
+  and `SessionStore` ports (`services/auth.ts`); the gate does not change.
+
+## License
+
+TimeCassie is free software under the [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0-only). Source: https://github.com/bevisalabs/timecassie. If you run a modified
+version as a network service, section 13 requires offering its source to its users: set
+`SOURCE_URL` to where your version is published.
 
 ## Version
 

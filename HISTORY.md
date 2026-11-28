@@ -1,5 +1,19 @@
 # History of security-relevant changes
 
+## 2026-11-28: authentication; origin check for all changing requests
+
+- New: `AUTH_MODE=password` closes every page and API route behind a login (htpasswd
+  users file with bcrypt, session cookies, HTTP Basic for the API). Fails closed on a
+  missing or malformed users file.
+- Fixed: SvelteKit's form-origin (CSRF) check was turned off in `vite.config.ts` for the
+  sake of curl, and the replacement in `hooks.server.ts` only covered `/api/`. Other sites
+  could post to the plain-style forms (and would have reached the login and logout). Now
+  every changing request whose Origin is another site gets 403; clients without Origin
+  (curl, scripts) are unaffected.
+
+Compatibility: ServiceInfo gains `authentication` and `source`; the container health check
+uses `/healthz`. No migration; rollback possible (with `AUTH_MODE=off` nothing changes).
+
 ## 2026-11-28: probe backoff, per-authority intervals and request budgets
 
 - Belgium's timestamp service (behind Cloudflare) answered HTTP 429 to most health probes
