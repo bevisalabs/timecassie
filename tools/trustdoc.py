@@ -53,6 +53,6 @@ def tsa_query(imprint: bytes) -> bytes:
 
 
 def post(url: str, data: bytes, timeout: float = 20) -> bytes:
-    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/timestamp-query", "User-Agent": "timething-tools/1"})
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/timestamp-query", "User-Agent": "timecassie-tools/1"})
     with urllib.request.urlopen(req, timeout=timeout) as response:
         return response.read(1 << 20)

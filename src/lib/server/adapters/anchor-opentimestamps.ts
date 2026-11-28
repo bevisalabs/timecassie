@@ -4,7 +4,7 @@ import { bitcoinAttestations, dumpProof, loadProof, mergeNode, newProof, parseTi
 import type { Anchor } from '#lib/core/schemas.ts';
 import type { AnchorService } from '../ports.ts';
 
-const HEADERS = { Accept: 'application/vnd.opentimestamps.v1', 'User-Agent': 'timething/1' };
+const HEADERS = { Accept: 'application/vnd.opentimestamps.v1', 'User-Agent': 'timecassie/1' };
 const MAX_RESPONSE_BYTES = 10_000;
 
 /** Bitcoin anchoring through the public OpenTimestamps calendar servers. */

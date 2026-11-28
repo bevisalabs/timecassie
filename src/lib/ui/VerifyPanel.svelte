@@ -140,7 +140,7 @@
 			if (!response.ok) throw new Error(body.detail ?? body.title);
 			if (body.anchored) {
 				receiptInput = body.receipt;
-				download(receiptName || 'receipt.json', salt ? { timething: 1, receipt: body.receipt, blinding: { salt } } : body.receipt);
+				download(receiptName || 'receipt.json', salt ? { timecassie: 1, receipt: body.receipt, blinding: { salt } } : body.receipt);
 				message = t('verify.upgraded');
 				await run();
 			} else message = t('verify.not_yet');
@@ -380,7 +380,7 @@
 											<dt>{t('salt.blinded')}</dt>
 											<dd class="hash">{c.blinding.blinded}</dd>
 										</dl>
-										<small class="hint mono">SHA-256("timething/v2/blind\0" ‖ salt ‖ SHA-256(file))</small>
+										<small class="hint mono">SHA-256("timecassie/v1/blind\0" ‖ salt ‖ SHA-256(file))</small>
 									{/if}
 									{#if c.token}
 										<br /><Time ms={c.token.time_ms} />

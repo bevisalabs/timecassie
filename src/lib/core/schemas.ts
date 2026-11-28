@@ -6,7 +6,7 @@
 import { z } from 'zod';
 
 /** The receipt format: one or more hashes as leaves of a Merkle tree whose root is attested. */
-export const RECEIPT_VERSION = 'timething-receipt-v2';
+export const RECEIPT_VERSION = 'timecassie-receipt-v1';
 
 export const LIMITS = {
 	maxQuorum: 16,
@@ -202,7 +202,7 @@ const RequestEcho = z.strictObject({
 const ServiceEcho = z.strictObject({
 	public_key: Hex64.meta({ description: 'Ed25519 public key of the issuing service' }),
 	software: z
-		.strictObject({ name: z.literal('timething'), version: z.string().regex(/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,99}$/) })
+		.strictObject({ name: z.literal('timecassie'), version: z.string().regex(/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,99}$/) })
 		.meta({ description: 'The program that issued the receipt: tag-commits-hash[-dirty], from git' }),
 	trust_document: Hex64.meta({ description: 'Digest of the trust document the service used (GET /api/v1/trust)' }),
 	clock: z
@@ -522,7 +522,7 @@ const HttpsBase = z.url({ protocol: /^https$/ }).refine((u) => !u.endsWith('/'),
 /** Everything this instance trusts and contacts. Required at start; nothing else can change it. */
 export const TrustDocument = z
 	.strictObject({
-		format: z.literal('timething-trust-v1'),
+		format: z.literal('timecassie-trust-v1'),
 		updated: IsoDate,
 		authorities: z.array(RegistryEntry).min(1).max(200),
 		beacon: z.strictObject({
@@ -569,9 +569,9 @@ export type TrustDocument = z.infer<typeof TrustDocument>;
 /** The trust document as this service publishes it, signed with its service key (core/trust.ts). */
 export const SignedTrustDocument = z
 	.strictObject({
-		format: z.literal('timething-trust-signed-v1'),
+		format: z.literal('timecassie-trust-signed-v1'),
 		document: TrustDocument,
-		digest: Hex64.meta({ description: 'SHA-256 of "timething/v2/trust\\0" || canonical JSON of document; receipts name it in service.trust_document' }),
+		digest: Hex64.meta({ description: 'SHA-256 of "timecassie/v1/trust\\0" || canonical JSON of document; receipts name it in service.trust_document' }),
 		public_key: Hex64.meta({ description: 'Ed25519 public key of this service' }),
 		signature: z.string().regex(/^[0-9a-f]{128}$/).meta({ description: 'Ed25519 over the same bytes as the digest' })
 	})

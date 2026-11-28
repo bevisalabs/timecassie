@@ -57,7 +57,7 @@ export const DRAND_CHAIN: TrustDocument['beacon']['drand'] = {
 /** A trust document around test authorities. */
 export function trustDocument(authorities: RegistryEntry[]): TrustDocument {
 	return {
-		format: 'timething-trust-v1',
+		format: 'timecassie-trust-v1',
 		updated: '2026-11-27',
 		authorities,
 		beacon: { drand: DRAND_CHAIN },
@@ -82,7 +82,7 @@ export function trustDocument(authorities: RegistryEntry[]): TrustDocument {
  */
 export function makeWorld(overrides: Partial<Config> = {}, options: { timers?: Timers } = {}): World {
 	const mode: DeploymentMode = overrides.deploymentMode ?? 'public';
-	const dir = mkdtempSync(join(tmpdir(), 'timething-test-'));
+	const dir = mkdtempSync(join(tmpdir(), 'timecassie-test-'));
 	const tsas = Object.fromEntries(['alpha', 'alpha2', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta'].map((n) => [n, new FakeTsa(dir, n)]));
 	const clock = { offset: 0, synced: true, now: () => Date.now() + clock.offset, status: () => ({ synced: clock.synced, uncertainty_ms: clock.synced ? 5 : null, ntp_operators: 3, roughtime_operators: 2 }) };
 	const calendar = { confirmed: false, commitments: [] as Bytes[] };

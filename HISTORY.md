@@ -1,5 +1,19 @@
 # History of security-relevant changes
 
+## 2026-11-27: renamed to TimeCassie; format restarts at v1
+
+- All identifiers that are hashed or signed changed: domain tags `timecassie/v1/…`
+  (pre, bind, leaf, receipt, anchor, blind, trust), receipt format
+  `timecassie-receipt-v1`, trust formats `timecassie-trust-v1` and
+  `timecassie-trust-signed-v1`, `service.software.name` `timecassie`, receipt file marker
+  `timecassie: 1`. Pinned vectors in tests/core.test.ts replaced (independently
+  recomputed with Python hashlib).
+
+Compatibility: receipts and trust documents of the old name do not verify (no backwards
+compatibility, by decision); no migration. The Docker data volume is now
+`timecassie-data`, so a container starts with a new signing key, health history and
+tickets; the old volume `timething_timething-data` can be removed by hand.
+
 ## 2026-11-27: smaller runtime image, current dependencies
 
 - The runtime image no longer contains build tools or package managers: plain Alpine,

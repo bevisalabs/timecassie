@@ -119,7 +119,7 @@ export function createContainer(overrides: Overrides = {}): Container {
 		limiter: overrides.limiter ?? new MemoryRateLimiter(config.rateLimitPerMinute, config.rateLimitBurst, clock),
 		signedTrust: () =>
 			(signedTrust ??= signer.sign(trustBytes(registry.document)).then((signature) => ({
-				format: 'timething-trust-signed-v1' as const,
+				format: 'timecassie-trust-signed-v1' as const,
 				document: registry.document,
 				digest: registry.digest,
 				public_key: signer.publicKeyHex,

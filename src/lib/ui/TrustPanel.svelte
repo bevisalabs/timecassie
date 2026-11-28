@@ -19,7 +19,7 @@
 	let error = $state(false);
 
 	const doc = $derived(signed?.document ?? null);
-	const origin = $derived(typeof location === 'undefined' ? 'https://timething.example' : location.origin);
+	const origin = $derived(typeof location === 'undefined' ? 'https://timecassie.example' : location.origin);
 	const ms = (v: number | null | undefined) => (v === null || v === undefined ? '–' : `${v} ms`);
 	const json = $derived(signed ? JSON.stringify(signed, null, 2) : '');
 
@@ -173,13 +173,13 @@
 
 	<h4>{t('trust.cfg.signed')}</h4>
 	<p class="row">
-		<button type="button" onclick={() => download('timething-trust.json', $state.snapshot(signed))}>{t('trust.doc.download')}</button>
+		<button type="button" onclick={() => download('timecassie-trust.json', $state.snapshot(signed))}>{t('trust.doc.download')}</button>
 	</p>
 	<details>
 		<summary class="hint">{t('trust.cfg.show_json')}</summary>
 		<pre class="json">{json}</pre>
 	</details>
-	<Code text={`curl -s ${origin}/api/v1/trust -o timething-trust.json\n# digest named in every receipt as service.trust_document:\njq -r .digest timething-trust.json`} />
+	<Code text={`curl -s ${origin}/api/v1/trust -o timecassie-trust.json\n# digest named in every receipt as service.trust_document:\njq -r .digest timecassie-trust.json`} />
 {:else}
 	<p class="hint">{t('auth.loading')}</p>
 {/if}

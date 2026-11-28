@@ -129,7 +129,7 @@ export async function verifyReceipt(input: unknown, options: VerifyOptions): Pro
 	if (salt !== undefined && !/^[0-9a-f]{64}$/.test(salt)) {
 		checks.push({ part: 'document', status: 'fail', code: 'blinding_salt_invalid' });
 	} else if (salt !== undefined) {
-		// Salt step (core/blind.ts): the receipt holds SHA-256("timething/v2/blind\0" || salt || file hash).
+		// Salt step (core/blind.ts): the receipt holds SHA-256("timecassie/v1/blind\0" || salt || file hash).
 		for (const file_hash of files) {
 			const blinded = await blindHash(salt, file_hash);
 			given.push(blinded);

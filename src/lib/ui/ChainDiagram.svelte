@@ -132,9 +132,9 @@
 		const values: [string, string][] = [];
 		if (k === 'file') values.push([t('chain.v.name'), fileName ?? (fileHash ? t('verify.hash_unnamed') : t('chain.not_given'))]);
 		if (k === 'fileHash') values.push(['SHA-256', fileHash ?? t('chain.not_given')]);
-		if (k === 'salt' && salt) values.push([t('chain.salt'), salt], [t('chain.v.formula'), 'SHA-256("timething/v2/blind\\0" ‖ salt ‖ SHA-256(file))']);
+		if (k === 'salt' && salt) values.push([t('chain.salt'), salt], [t('chain.v.formula'), 'SHA-256("timecassie/v1/blind\\0" ‖ salt ‖ SHA-256(file))']);
 		if (k === 'stamped') {
-			if (salted) values.push([t('chain.v.formula'), 'SHA-256("timething/v2/blind\\0" ‖ salt ‖ SHA-256(file))']);
+			if (salted) values.push([t('chain.v.formula'), 'SHA-256("timecassie/v1/blind\\0" ‖ salt ‖ SHA-256(file))']);
 			values.push([t('chain.v.stamped'), leaf.hash], [t('chain.v.nonce'), leaf.nonce]);
 		}
 		if (k === 'path') {

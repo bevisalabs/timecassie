@@ -56,7 +56,7 @@ try {
 	};
 
 	// Downloads land in a throw-away folder, so the test can see the saved receipt.
-	const downloads = mkdtempSync(join(tmpdir(), 'timething-e2e-'));
+	const downloads = mkdtempSync(join(tmpdir(), 'timecassie-e2e-'));
 	await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
 	await send('DOM.enable');
 	await send('Runtime.enable');
@@ -100,7 +100,7 @@ try {
 	check('the Verify tab says where the receipt was saved', await until(`/Receipt saved as receipt-[^ ]+\.json/.test(document.body.innerText)`, 10_000));
 	const saved = readdirSync(downloads).filter((f) => /^receipt-.+\.json$/.test(f));
 	const savedFile = saved.length ? JSON.parse(readFileSync(join(downloads, saved[0]), 'utf8')) : null;
-	check('the receipt file was downloaded, with its salt', savedFile?.timething === 1 && /^[0-9a-f]{64}$/.test(savedFile?.blinding?.salt ?? ''), saved.join(', '));
+	check('the receipt file was downloaded, with its salt', savedFile?.timecassie === 1 && /^[0-9a-f]{64}$/.test(savedFile?.blinding?.salt ?? ''), saved.join(', '));
 	const verdict = (await js(`document.querySelector('.verdict')?.innerText`)) ?? '';
 	check('the stamped hash went through the salt step', (await js(`document.querySelectorAll('dl.salt').length`)) === 1);
 	check('a result card above the diagram shows one timestamp inside the window', /Your hash was timestamped[\s\S]*UTC[\s\S]*± [0-9]+\.[0-9]{3} s/.test((await js(`document.querySelector('.stamped')?.innerText`)) ?? '') && (await js(`document.querySelector('.stamped').classList.contains('matched')`)) === true && !/Not before|Not after/.test(await js(`document.querySelector('.stamped').innerText`)));

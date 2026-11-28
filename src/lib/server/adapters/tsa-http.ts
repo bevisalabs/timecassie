@@ -23,7 +23,7 @@ export class HttpTimestampClient implements TimestampClient {
 		const response = await this.fetchFn(authority.url, {
 			method: 'POST',
 			body: request,
-			headers: { 'Content-Type': 'application/timestamp-query', Accept: 'application/timestamp-reply', 'User-Agent': 'timething/1' },
+			headers: { 'Content-Type': 'application/timestamp-query', Accept: 'application/timestamp-reply', 'User-Agent': 'timecassie/1' },
 			redirect: 'error',
 			signal: AbortSignal.timeout(this.timeoutMs)
 		});

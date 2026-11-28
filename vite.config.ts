@@ -14,7 +14,7 @@ function serverWorkers(): Plugin {
 	const pattern = /new URL\((['"])(\.{1,2}\/[^'"]+\.worker\.ts)\1, import\.meta\.url\)/g;
 	const refs = new Set<string>();
 	return {
-		name: 'timething-server-workers',
+		name: 'timecassie-server-workers',
 		apply: 'build',
 		enforce: 'pre',
 		// A file path relative to the importing chunk, not a URL path under the web base.
@@ -64,7 +64,7 @@ export default defineConfig({
 			}
 		})
 	],
-	// The program version, from git or TIMETHING_VERSION (tools/version.ts), fixed at build time.
+	// The program version, from git or TIMECASSIE_VERSION (tools/version.ts), fixed at build time.
 	define: { __APP_VERSION__: JSON.stringify(programVersion()) },
 	// Fonts and images are served as files, never inlined as data: URIs (the CSP allows only 'self').
 	build: { assetsInlineLimit: 0 },

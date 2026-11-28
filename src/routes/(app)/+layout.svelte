@@ -45,12 +45,12 @@
 </script>
 
 <svelte:head>
-	<title>timething</title>
-	<meta name="description" content="Proof that a file existed between two moments, confirmed by independent timestamp authorities." />
+	<title>TimeCassie</title>
+	<meta name="description" content="TimeCassie – Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses: proof that a file, a hash or a signature existed between two moments, confirmed by independent timestamp authorities." />
 </svelte:head>
 
 <header class="top">
-	<a class="brand" href="/">time<span>thing</span></a>
+	<a class="brand" href="/">Time<span>Cassie</span></a>
 	<div class="row tools">
 		<select aria-label="Language" value={locale()} onchange={(e) => setLocale(e.currentTarget.value)}>
 			{#each locales as l (l.code)}<option value={l.code}>{l.name}</option>{/each}
@@ -68,7 +68,7 @@
 	{@render children()}
 	<footer>
 		{#if app.service}
-			<small>{t('footer.version', { version: app.service.version })} · {t('footer.key')}: <span class="mono">{app.service.public_key}</span></small>
+			<small>TimeCassie – {t('app.tagline_long')} · {t('footer.version', { version: app.service.version })} · {t('footer.key')}: <span class="mono">{app.service.public_key}</span></small>
 		{/if}
 	</footer>
 </main>

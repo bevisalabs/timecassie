@@ -1,5 +1,5 @@
 {
-	"name": "timething",
+	"name": "timecassie",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -21,7 +21,7 @@
 		"verify": "node cli/verify.ts",
 		"version:print": "node tools/version.ts",
 		"test:e2e": "node tests/e2e/browser.ts",
-		"docker:up": "TIMETHING_VERSION=$(node tools/version.ts) docker compose up -d --build"
+		"docker:up": "TIMECASSIE_VERSION=$(node tools/version.ts) docker compose up -d --build"
 	},
 	"dependencies": {
 		"asn1js": "^4.1.0",
@@ -41,5 +41,6 @@
 		"typescript": "^6.0.3",
 		"vite": "^8.3.8",
 		"vitest": "^5.0.0"
-	}
+	},
+	"description": "TimeCassie: Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses"
 }

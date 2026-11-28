@@ -33,7 +33,7 @@ export function authorityInfo(c: Container, a: Authority): AuthorityInfo {
 
 export function serviceInfo(c: Container): ServiceInfo {
 	return {
-		name: 'timething',
+		name: 'timecassie',
 		version: VERSION,
 		receipt_version: RECEIPT_VERSION,
 		stamp_mode: c.config.stampMode,

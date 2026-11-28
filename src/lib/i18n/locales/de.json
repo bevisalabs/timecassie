@@ -455,7 +455,7 @@
 	"plain.hashes_label": "SHA-256-Hashes, einer pro Zeile",
 	"plain.hashes_hint": "Die Ausgabe von sha256sum kann unverändert eingefügt werden.",
 	"plain.quorum_hint": "Unabhängige Betreiber, die jede Grenze bestätigen müssen; höchstens so viele, wie die ausgewählten Dienste haben.",
-	"plain.no_blinding": "Keine Verblindung in dieser Version: sie bräuchte JavaScript, oder der Server sähe Ihren Hash. Zum selbst Verblinden SHA-256(\"timething/v2/blind\\0\" || Salz || Datei-Hash) stempeln und das Salz aufbewahren.",
+	"plain.no_blinding": "Keine Verblindung in dieser Version: sie bräuchte JavaScript, oder der Server sähe Ihren Hash. Zum selbst Verblinden SHA-256(\"timecassie/v1/blind\\0\" || Salz || Datei-Hash) stempeln und das Salz aufbewahren.",
 	"plain.batched": "Dieser Server sammelt Anfragen und stempelt sie bei {seconds} jeder Minute.",
 	"plain.authorities_hint": "Kreuzen Sie die Dienste an, die ein Stempel nutzen soll. Die gemeinschaftlich betriebenen sind vorausgewählt.",
 	"plain.clock_unsynced": "Die Uhr des Dienstes ist gerade nicht bestätigt; das Stempeln pausiert.",
@@ -513,7 +513,7 @@
 	"chain.x.upper": "Die Dienste haben die Bindung signiert: Ihr Hash existierte spätestens zu diesen Zeiten.",
 	"chain.path_single": "einziges Blatt: es ist die Wurzel",
 	"footer.version": "Version {version}",
-	"check.service_software": "Ausgestellt von timething {version}",
+	"check.service_software": "Ausgestellt von TimeCassie {version}",
 	"chain.salt": "Salz",
 	"chain.blinded": "verblindet",
 	"chain.v.formula": "Berechnet als",
@@ -577,5 +577,6 @@
 	"verify.stamped.pending": "der Zeitstempel erscheint, wenn alle Prüfungen fertig sind",
 	"verify.stamped.none": "Kein Zeitstempel möglich",
 	"verify.stamped.none_explain": "Mindestens eine Prüfung ist fehlgeschlagen; die Karten unten zeigen welche.",
-	"verify.ph.no_window": "kein Fenster: siehe die fehlgeschlagenen Prüfungen"
+	"verify.ph.no_window": "kein Fenster: siehe die fehlgeschlagenen Prüfungen",
+	"app.tagline_long": "Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses"
 }

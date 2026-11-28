@@ -1,7 +1,7 @@
 /**
  * The program version, from git: "<tag>-<commits since tag>-<short hash>[-dirty]",
  * for example 0.0.1-3-7b22bd4-dirty. Without a tag: 0.0.0-<commits>-<hash>[-dirty].
- * A leading "v" of the tag is dropped. TIMETHING_VERSION, when set, wins (container
+ * A leading "v" of the tag is dropped. TIMECASSIE_VERSION, when set, wins (container
  * builds have no .git); it must look like a version, or it is refused.
  *
  *   node tools/version.ts        prints it
@@ -19,9 +19,9 @@ function git(...args: string[]): string | null {
 }
 
 export function programVersion(env: NodeJS.ProcessEnv = process.env): string {
-	const given = env.TIMETHING_VERSION?.trim();
+	const given = env.TIMECASSIE_VERSION?.trim();
 	if (given) {
-		if (!VERSION_PATTERN.test(given)) throw new Error('TIMETHING_VERSION is not a version: ' + JSON.stringify(given));
+		if (!VERSION_PATTERN.test(given)) throw new Error('TIMECASSIE_VERSION is not a version: ' + JSON.stringify(given));
 		return given;
 	}
 	const described = git('describe', '--tags', '--long', '--dirty', '--abbrev=7', '--match', '*[0-9]*');

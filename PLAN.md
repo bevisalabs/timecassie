@@ -1,5 +1,16 @@
 # PLAN
 
+## Rename to TimeCassie (2026-11-27, done)
+
+TimeCassie – Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses.
+Everything renamed (user decision): names, logo, titles, Docker/npm names, and the
+protocol identifiers (receipt format `timecassie-receipt-v1`, domain tags
+`timecassie/v1/…`, trust formats `timecassie-trust-v1` / `timecassie-trust-signed-v1`,
+receipt file marker `timecassie: 1`, `service.software.name`). New pinned vectors,
+computed independently with Python hashlib. Tagline in README, page metadata, OpenAPI
+and footers. Earlier entries below keep the old name as they were written.
+
+
 ## Proposal (branch `proposal/authorities-on-stamp`): authority list on the Stamp page
 
 Status: **proposal, for review**.

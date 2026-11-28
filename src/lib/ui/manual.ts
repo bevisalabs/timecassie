@@ -11,7 +11,7 @@ export function manualCommands(receipt: Receipt, origin: string): { batch: strin
 			`K=0   # which of the receipt's hashes to check`,
 			`H=$(jq -r ".hashes[$K].hash" receipt.json); NONCE=$(jq -r ".hashes[$K].nonce" receipt.json)`,
 			`FN=$(jq ".hashes[$K].index" receipt.json); SN=$(( $(jq .tree.size receipt.json) - 1 ))`,
-			`R=$({ printf '\\000timething/v2/leaf\\000'; printf %s "$NONCE$H" | xxd -r -p; } | sha256sum | cut -c1-64)`,
+			`R=$({ printf '\\000timecassie/v1/leaf\\000'; printf %s "$NONCE$H" | xxd -r -p; } | sha256sum | cut -c1-64)`,
 			`for P in $(jq -r ".hashes[$K].path[]" receipt.json); do`,
 			`  if [ $((FN % 2)) -eq 1 ] || [ $FN -eq $SN ]; then`,
 			`    R=$({ printf '\\001'; printf %s "$P$R" | xxd -r -p; } | sha256sum | cut -c1-64)`,
@@ -25,9 +25,9 @@ export function manualCommands(receipt: Receipt, origin: string): { batch: strin
 			`[ $SN -eq 0 ] && [ "$R" = "$ROOT" ] && echo "hash $H leads to root $ROOT" || echo "path does NOT lead to the root"`
 		].join('\n'),
 		imprints: [
-			`PRE=$({ printf 'timething/v2/pre\\0'; jq -r .seed receipt.json | xxd -r -p; ${beacon}; } | sha256sum | cut -c1-64)`,
+			`PRE=$({ printf 'timecassie/v1/pre\\0'; jq -r .seed receipt.json | xxd -r -p; ${beacon}; } | sha256sum | cut -c1-64)`,
 			`N=$(jq '.pre | length' receipt.json)`,
-			`BIND=$({ printf 'timething/v2/bind\\0'; printf %s "$ROOT$PRE" | xxd -r -p; printf %04x "$N" | xxd -r -p;`,
+			`BIND=$({ printf 'timecassie/v1/bind\\0'; printf %s "$ROOT$PRE" | xxd -r -p; printf %04x "$N" | xxd -r -p;`,
 			`  for i in $(seq 0 $((N-1))); do jq -r ".pre[$i].token" receipt.json | base64 -d | sha256sum | cut -c1-64 | xxd -r -p; done; } | sha256sum | cut -c1-64)`,
 			`echo "lower edge imprint $PRE"; echo "upper edge imprint $BIND"`
 		].join('\n'),
@@ -38,7 +38,7 @@ export function manualCommands(receipt: Receipt, origin: string): { batch: strin
 			`openssl ts -verify -digest "$BIND" -in ${authority}.tsr -CAfile ${authority}.pem -partial_chain`
 		].join('\n'),
 		service: [
-			`{ printf 'timething/v2/receipt\\0'; jq -cSj 'del(.signature, .anchor)' receipt.json; } > signed.bin`,
+			`{ printf 'timecassie/v1/receipt\\0'; jq -cSj 'del(.signature, .anchor)' receipt.json; } > signed.bin`,
 			`{ printf 302a300506032b6570032100; jq -r .service.public_key receipt.json; } | xxd -r -p | openssl pkey -pubin -inform DER -out service.pem`,
 			`jq -r .signature receipt.json | xxd -r -p > signature.bin`,
 			`openssl pkeyutl -verify -pubin -inkey service.pem -rawin -in signed.bin -sigfile signature.bin`

@@ -1,4 +1,4 @@
-# timething: three build stages and a minimal runtime, so nothing used to build reaches
+# TimeCassie: three build stages and a minimal runtime, so nothing used to build reaches
 # the running image.
 #   build  – all dependencies, compiles the SvelteKit server
 #   deps   – production dependencies only (clean install, not pruned)
@@ -14,9 +14,9 @@ ARG ALPINE_IMAGE=alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d
 
 FROM ${NODE_IMAGE} AS build
 # The program version (tools/version.ts); the build context has no .git, so it is passed in:
-#   TIMETHING_VERSION=$(node tools/version.ts) docker compose build
-ARG TIMETHING_VERSION=
-ENV TIMETHING_VERSION=${TIMETHING_VERSION}
+#   TIMECASSIE_VERSION=$(node tools/version.ts) docker compose build
+ARG TIMECASSIE_VERSION=
+ENV TIMECASSIE_VERSION=${TIMECASSIE_VERSION}
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
@@ -46,7 +46,7 @@ COPY --from=deps /app/package.json ./
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/build ./build
 # The command-line verifier runs from source (Node strips the types):
-#   docker compose exec -T timething node cli/verify.ts /dev/stdin < receipt.json
+#   docker compose exec -T timecassie node cli/verify.ts /dev/stdin < receipt.json
 COPY --from=build /app/cli ./cli
 COPY --from=build /app/src/lib ./src/lib
 COPY config ./config

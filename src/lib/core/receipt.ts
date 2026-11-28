@@ -4,15 +4,15 @@
  * Every hashed or signed input starts with a versioned, NUL-terminated domain tag, so a
  * value produced for one purpose or format can never be mistaken for another.
  *
- * Format "timething-receipt-v2":
- *   leaf          = MTH leaf ( "timething/v2/leaf\0" || nonce(32) || hash(32) )      RFC 9162 2.1
+ * Format "timecassie-receipt-v1":
+ *   leaf          = MTH leaf ( "timecassie/v1/leaf\0" || nonce(32) || hash(32) )      RFC 9162 2.1
  *   tree.root     = MTH over all leaves of the batch
- *   pre image     = "timething/v2/pre\0"  || seed(32) || 0x00
- *                 | "timething/v2/pre\0"  || seed(32) || 0x01 || beacon randomness(32)
- *   bind image    = "timething/v2/bind\0" || tree.root(32) || SHA-256(pre image)(32)
+ *   pre image     = "timecassie/v1/pre\0"  || seed(32) || 0x00
+ *                 | "timecassie/v1/pre\0"  || seed(32) || 0x01 || beacon randomness(32)
+ *   bind image    = "timecassie/v1/bind\0" || tree.root(32) || SHA-256(pre image)(32)
  *                   || count(u16 BE) || SHA-256(pre token 1) || ... in receipt order
- *   signed data   = "timething/v2/receipt\0" || canonical JSON of the receipt body
- *   anchor leaf   = MTH leaf ( "timething/v2/anchor\0" || SHA-256(canonical JSON without "anchor") )
+ *   signed data   = "timecassie/v1/receipt\0" || canonical JSON of the receipt body
+ *   anchor leaf   = MTH leaf ( "timecassie/v1/anchor\0" || SHA-256(canonical JSON without "anchor") )
  *
  * The authorities stamp SHA-256(pre image) for the lower edge and SHA-256(bind image)
  * for the upper edge.
@@ -22,7 +22,7 @@ import { canonicalize } from './canonical.ts';
 import { leafHash } from './merkle.ts';
 import type { Receipt, ReceiptBody, TokenEntry } from './schemas.ts';
 
-const tag = (name: string) => utf8(`timething/v2/${name}\0`);
+const tag = (name: string) => utf8(`timecassie/v1/${name}\0`);
 
 export function preImage(seed: Uint8Array, beaconRandomness: Uint8Array | null): Bytes {
 	if (seed.length !== 32) throw new Error('seed must be 32 bytes');

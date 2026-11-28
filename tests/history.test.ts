@@ -62,7 +62,7 @@ describe('SQLite health history', () => {
 	});
 
 	it('survives closing and reopening the file', () => {
-		const path = join(mkdtempSync(join(tmpdir(), 'timething-history-')), 'health.sqlite');
+		const path = join(mkdtempSync(join(tmpdir(), 'timecassie-history-')), 'health.sqlite');
 		const first = new SqliteHealthHistory(path);
 		first.record(probe(42));
 		first.close();
@@ -72,7 +72,7 @@ describe('SQLite health history', () => {
 	});
 
 	it('refuses a database written by a newer schema', async () => {
-		const path = join(mkdtempSync(join(tmpdir(), 'timething-history-')), 'health.sqlite');
+		const path = join(mkdtempSync(join(tmpdir(), 'timecassie-history-')), 'health.sqlite');
 		const { DatabaseSync } = await import('node:sqlite');
 		const db = new DatabaseSync(path);
 		db.exec('PRAGMA user_version = 99');

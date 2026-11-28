@@ -101,7 +101,7 @@ assumption 2 below and is the main decision left open.
    whether they bind an anonymous user of a free endpoint; they make a verdict
    *conditioned*, not *prohibited*.
 5. **Silence is not permission.** *Not addressed* is a separate verdict.
-6. **This deployment is non-commercial.** timething is free and open source and charges
+6. **This deployment is non-commercial.** TimeCassie is free and open source and charges
    nobody; "non-commercial" conditions (Belgium, Certum, DFN) were read with that in mind,
    but none of them defines the term.
 7. **Volume.** Up to thousands of stamps per day for a public deployment, a few per day

@@ -455,7 +455,7 @@
 	"plain.hashes_label": "SHA-256 hashes, one per line",
 	"plain.hashes_hint": "The output of sha256sum can be pasted as it is.",
 	"plain.quorum_hint": "Independent operators that must confirm each edge; at most as many as the selected authorities have.",
-	"plain.no_blinding": "No blinding in this version: it would need JavaScript, or the server would see your hash. To blind yourself, stamp SHA-256(\"timething/v2/blind\\0\" || salt || file hash) and keep the salt.",
+	"plain.no_blinding": "No blinding in this version: it would need JavaScript, or the server would see your hash. To blind yourself, stamp SHA-256(\"timecassie/v1/blind\\0\" || salt || file hash) and keep the salt.",
 	"plain.batched": "This server collects requests and stamps them at {seconds} of every minute.",
 	"plain.authorities_hint": "Tick the authorities a stamp should use. The community-run ones are preselected.",
 	"plain.clock_unsynced": "The service clock is not confirmed right now; stamping is paused.",
@@ -513,7 +513,7 @@
 	"chain.x.upper": "The authorities signed the binding: your hash existed no later than these times.",
 	"chain.path_single": "the only leaf: it is the root",
 	"footer.version": "Version {version}",
-	"check.service_software": "Issued by timething {version}",
+	"check.service_software": "Issued by TimeCassie {version}",
 	"chain.salt": "Salt",
 	"chain.blinded": "blinded",
 	"chain.v.formula": "Computed as",
@@ -577,5 +577,6 @@
 	"verify.stamped.pending": "the timestamp appears when every check is done",
 	"verify.stamped.none": "No timestamp can be given",
 	"verify.stamped.none_explain": "At least one check failed; the cards below say which.",
-	"verify.ph.no_window": "no window: see the failed checks"
+	"verify.ph.no_window": "no window: see the failed checks",
+	"app.tagline_long": "Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses"
 }

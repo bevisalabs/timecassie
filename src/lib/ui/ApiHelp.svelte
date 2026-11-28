@@ -28,7 +28,7 @@
 	text={`FILE=file.pdf
 SALT=$(openssl rand -hex 32)
 HASH=$(sha256sum "$FILE" | cut -c1-64)
-BLIND=$({ printf 'timething/v2/blind\\0'; printf %s "$SALT$HASH" | xxd -r -p; } | sha256sum | cut -c1-64)
+BLIND=$({ printf 'timecassie/v1/blind\\0'; printf %s "$SALT$HASH" | xxd -r -p; } | sha256sum | cut -c1-64)
 
 ANSWER=$(curl -s -w '\\n%{http_code}' --data-binary "$BLIND" ${origin}/api/v1/stamps)
 CODE=$(tail -n1 <<<"$ANSWER"); BODY=$(sed '$d' <<<"$ANSWER")
@@ -42,7 +42,7 @@ fi
 
 # keep the salt with the receipt: the same file the page downloads
 jq -n --argjson receipt "$BODY" --arg salt "$SALT" --arg name "$FILE" --arg hash "$BLIND" \\
-  '{timething: 1, receipt: $receipt, blinding: {salt: $salt}, documents: [{name: $name, hash: $hash}]}' > "$FILE.receipt.json"`}
+  '{timecassie: 1, receipt: $receipt, blinding: {salt: $salt}, documents: [{name: $name, hash: $hash}]}' > "$FILE.receipt.json"`}
 />
 <p class="hint">{t('api.example.verify_note')}</p>
 <Code text={`node cli/verify.ts "file.pdf.receipt.json" --file file.pdf`} />

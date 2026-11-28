@@ -65,7 +65,7 @@ for (const check of report.checks) {
 	if (check.blinding) {
 		console.log(`               file sha256  ${check.blinding.file_hash}`);
 		console.log(`               salt         ${check.blinding.salt}`);
-		console.log(`               blinded      ${check.blinding.blinded}   = SHA-256("timething/v2/blind\\0" || salt || file sha256)`);
+		console.log(`               blinded      ${check.blinding.blinded}   = SHA-256("timecassie/v1/blind\\0" || salt || file sha256)`);
 	}
 }
 console.log();

@@ -51,5 +51,5 @@
 <p>{t('trust.doc.digest')}: <code>{data.digest}</code></p>
 <p>{t('trust.doc.key')}: <code>{data.publicKey}</code></p>
 <p>{t('trust.cfg.signature')}: <code>{data.signature}</code></p>
-<p><a href="/api/v1/trust" download="timething-trust.json">{t('trust.doc.download')}</a></p>
+<p><a href="/api/v1/trust" download="timecassie-trust.json">{t('trust.doc.download')}</a></p>
 <p>{t('trust.doc.receipts')}</p>

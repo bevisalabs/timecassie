@@ -3,7 +3,7 @@
  * time source this instance trusts or contacts. Isomorphic, so the server, the CLI and the
  * in-browser verifier read the same document.
  *
- *   digest    = SHA-256( "timething/v2/trust\0" || canonical JSON of the document )
+ *   digest    = SHA-256( "timecassie/v1/trust\0" || canonical JSON of the document )
  *   signature = Ed25519( service key, same bytes )
  *
  * Canonical JSON makes the digest independent of formatting. Receipts record the digest.
@@ -14,10 +14,10 @@ import type { DrandChain } from './external.ts';
 import { SignedTrustDocument, TrustDocument, type ClockStatement, type RegistryEntry } from './schemas.ts';
 import type { TrustList } from './verify.ts';
 
-export const TRUST_FORMAT = 'timething-trust-v1';
+export const TRUST_FORMAT = 'timecassie-trust-v1';
 
 export function trustBytes(doc: TrustDocument): Bytes {
-	return concat(utf8('timething/v2/trust\0'), utf8(canonicalize(doc)));
+	return concat(utf8('timecassie/v1/trust\0'), utf8(canonicalize(doc)));
 }
 
 export async function trustDigest(doc: TrustDocument): Promise<string> {

@@ -1,19 +1,22 @@
-# timething behind your own TLS proxy (see README, "Deployment behind a TLS proxy").
+# TimeCassie behind your own TLS proxy (see README, "Deployment behind a TLS proxy").
 #
 #   cp .env.example .env    # optional; adjust ORIGIN and the proxy headers
-#   npm run docker:up        (= TIMETHING_VERSION=$(node tools/version.ts) docker compose up -d --build)
+#   npm run docker:up        (= TIMECASSIE_VERSION=$(node tools/version.ts) docker compose up -d --build)
 #
 # Outbound access needed: HTTP/HTTPS to the timestamp authorities, drand, OpenTimestamps;
 # UDP 123 (NTP) and UDP 2002 (Roughtime) for the reference clock. Without the time
 # sources, stamping stays paused (fail closed).
+# Fixed project name: containers and volumes are called timecassie-…, whatever the folder.
+name: timecassie
+
 services:
-  timething:
+  timecassie:
     build:
       context: .
       args:
         # Set by `npm run docker:up`; plain `docker compose build` gives 0.0.0-unknown.
-        TIMETHING_VERSION: ${TIMETHING_VERSION:-}
-    image: timething:latest
+        TIMECASSIE_VERSION: ${TIMECASSIE_VERSION:-}
+    image: timecassie:latest
     restart: unless-stopped
     env_file:
       - path: .env
@@ -27,7 +30,7 @@ services:
       # Only the local proxy reaches the app; publish more widely only behind TLS.
       - "127.0.0.1:3000:3000"
     volumes:
-      - timething-data:/data
+      - timecassie-data:/data
       # The trust document; read-only, the service never writes it.
       - ./config:/app/config:ro
     read_only: true
@@ -40,4 +43,4 @@ services:
     stop_grace_period: 20s
 
 volumes:
-  timething-data:
+  timecassie-data:

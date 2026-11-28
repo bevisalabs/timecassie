@@ -6,7 +6,7 @@
 
 	let { receipt, lang }: { receipt: Receipt; lang: string } = $props();
 	const t = $derived(translator(lang));
-	const file = $derived(JSON.stringify({ timething: 1, receipt }, null, '\t') + '\n');
+	const file = $derived(JSON.stringify({ timecassie: 1, receipt }, null, '\t') + '\n');
 	// A data: link downloads without any script; the receipt is public data anyway.
 	const href = $derived(`data:application/json;base64,${toBase64(utf8(file))}`);
 	const name = $derived(`receipt-${receipt.hashes[0].hash.slice(0, 12)}.json`);

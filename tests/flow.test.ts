@@ -169,7 +169,7 @@ describe('tampered receipts', () => {
 
 	it('unknown fields and wrong versions are rejected before anything else', async () => {
 		expect(codes(await verifyReceipt({ ...good, extra: 1 }, { ...verifier() }))).toEqual(['format_invalid']);
-		expect(codes(await verifyReceipt({ ...good, version: 'timething-receipt-v0' }, { ...verifier() }))).toEqual(['format_invalid']);
+		expect(codes(await verifyReceipt({ ...good, version: 'timething-receipt-v2' }, { ...verifier() }))).toEqual(['format_invalid']);
 		expect(codes(await verifyReceipt('nonsense', { ...verifier() }))).toEqual(['format_invalid']);
 	});
 

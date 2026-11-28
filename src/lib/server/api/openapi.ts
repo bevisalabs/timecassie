@@ -90,9 +90,9 @@ export function buildOpenApi(serverUrl: string): Record<string, unknown> {
 	return {
 		openapi: '3.1.0',
 		info: {
-			title: 'timething',
+			title: 'TimeCassie',
 			version: '1.0.0',
-			description: 'Acknowledges a SHA-256 hash between two times, each confirmed by a quorum of independent timestamp authorities. Receipts are self-contained and can be verified offline.'
+			description: 'Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses. Acknowledges a SHA-256 hash between two times, each confirmed by a quorum of independent timestamp authorities. Receipts are self-contained and can be verified offline.'
 		},
 		servers: [{ url: serverUrl }],
 		tags: [

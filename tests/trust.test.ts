@@ -24,7 +24,7 @@ const policy = (accuracy_ms: number) => ({
 });
 
 describe('the trust document at start (fail closed)', () => {
-	const dir = () => mkdtempSync(join(tmpdir(), 'timething-trust-'));
+	const dir = () => mkdtempSync(join(tmpdir(), 'timecassie-trust-'));
 	const write = (doc: unknown) => {
 		const d = dir();
 		writeFileSync(join(d, 'services.json'), typeof doc === 'string' ? doc : JSON.stringify(doc));
@@ -36,7 +36,7 @@ describe('the trust document at start (fail closed)', () => {
 
 	it('the shipped document is valid and every anchor matches its fingerprint', () => {
 		const doc = loadTrustDocument('config');
-		expect(doc.format).toBe('timething-trust-v1');
+		expect(doc.format).toBe('timecassie-trust-v1');
 		expect(() => loadRegistry('config')).not.toThrow();
 		expect(new Set(doc.time.ntp.map((n) => n.operator)).size).toBeGreaterThanOrEqual(doc.time.min_agreeing);
 	});
@@ -111,7 +111,7 @@ describe('receipts and the published, signed trust document', () => {
 
 	it('receipts record the program version, covered by the service signature', async () => {
 		const receipt = JSON.parse(JSON.stringify(await w.container.stamps.create(StampRequest.parse({ hash: HASH }))));
-		expect(receipt.service.software).toEqual({ name: 'timething', version: expect.stringMatching(/^[0-9A-Za-z][0-9A-Za-z.+_-]*$/) });
+		expect(receipt.service.software).toEqual({ name: 'timecassie', version: expect.stringMatching(/^[0-9A-Za-z][0-9A-Za-z.+_-]*$/) });
 		const report = await verifyReceipt(receipt, { ...w.container.registry.verifier(), documentHash: HASH });
 		expect(report.checks.find((c) => c.code === 'service_software')?.params?.version).toBe(receipt.service.software.version);
 		receipt.service.software.version = '9.9.9-0-0000000';

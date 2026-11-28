@@ -117,7 +117,7 @@
 		}
 	}
 
-	const receiptFile = (): ReceiptFile => ({ timething: 1, receipt, ...(salt ? { blinding: { salt } } : {}), ...(documents.length ? { documents } : {}) });
+	const receiptFile = (): ReceiptFile => ({ timecassie: 1, receipt, ...(salt ? { blinding: { salt } } : {}), ...(documents.length ? { documents } : {}) });
 	const name = () => `receipt-${(files.length === 1 ? files[0].name : receipt!.hashes[0].hash.slice(0, 12)).replace(/[^\w.-]+/g, '_')}.json`;
 	const countdown = $derived(waiting ? Math.max(0, Math.ceil((waiting.readyMs - now) / 1000)) : 0);
 </script>

@@ -120,7 +120,7 @@ When the user requests a programming task, **do not start coding immediately.**
 
 ## What this is
 
-timething issues receipts proving a SHA-256 hash was bound between two times, each
+TimeCassie (Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses) issues receipts proving a SHA-256 hash was bound between two times, each
 confirmed by a quorum of independent RFC 3161 authorities. SvelteKit 3 / Svelte 5,
 TypeScript, Node >= 24, adapter-node. See `README.md` and `PLAN.md`.
 
@@ -153,7 +153,7 @@ node cli/verify.ts receipt.json
 - `src/lib/core/receipt.ts`, `src/lib/core/merkle.ts`: bytes that are hashed and signed,
   RFC 9162 tree hashing. Any change is a new format version and needs new pinned vectors
   in `tests/core.test.ts` (tree vectors are the Certificate Transparency reference set).
-  One format only (`timething-receipt-v2`); no backwards compatibility is kept.
+  One format only (`timecassie-receipt-v1`); no backwards compatibility is kept.
 - `src/lib/server/services/stamp.ts` is the only place receipts are issued; both modes go
   through `issue()` (instant = batch of one request).
 - `src/lib/core/policy.ts`: quorum counts operators, not authorities.

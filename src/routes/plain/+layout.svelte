@@ -15,11 +15,12 @@
 </script>
 
 <svelte:head>
-	<title>timething</title>
+	<title>TimeCassie</title>
+	<meta name="description" content="TimeCassie – Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses" />
 </svelte:head>
 
 <header>
-	<p><a href={plainHref(data.lang, '/')}><strong>timething</strong></a> · {t('plain.tagline')}</p>
+	<p><a href={plainHref(data.lang, '/')}><strong>TimeCassie</strong></a> · {t('plain.tagline')}</p>
 	<nav aria-label={t('nav.label')}>
 		{#each nav as [path, key], i (path)}{#if i > 0} | {/if}<a href={plainHref(data.lang, path)}>{t(key)}</a>{/each}
 		| <a href="/api/v1/openapi.json">{t('nav.api')}</a>
@@ -35,5 +36,5 @@
 
 <footer>
 	<hr />
-	<p><small>{t('footer.version', { version: data.version })} · {t('footer.key')}: <code>{data.serviceKey}</code> · {t('plain.note')}</small></p>
+	<p><small>TimeCassie – {t('app.tagline_long')} · {t('footer.version', { version: data.version })} · {t('footer.key')}: <code>{data.serviceKey}</code> · {t('plain.note')}</small></p>
 </footer>

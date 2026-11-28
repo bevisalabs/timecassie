@@ -1,4 +1,6 @@
-# timething
+# TimeCassie
+
+**Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses**
 
 Acknowledges a SHA-256 hash between two moments. Each edge of that window is confirmed
 by a quorum of independent RFC 3161 timestamp authorities, several of them listed as
@@ -15,7 +17,7 @@ receipt that anyone can verify offline.
 ```mermaid
 sequenceDiagram
   participant C as Clients
-  participant S as timething
+  participant S as TimeCassie
   participant T as Selected authorities
   C->>S: one or more hashes each, quorum, selection, evidence
   Note over S: instant: now; batched: at the next configured second of the minute
@@ -33,7 +35,7 @@ counted per independent operator. Only the 32-byte root reaches the authorities,
 many hashes the batch holds; a client recomputes the root from its own hash and path.
 The random nonce in each leaf keeps a path from revealing other people's hashes. The exact
 byte layout is in [`src/lib/core/receipt.ts`](src/lib/core/receipt.ts) (format
-`timething-receipt-v2`, the only format).
+`timecassie-receipt-v1`, the only format).
 
 ## Modes
 
@@ -76,7 +78,7 @@ file then carries the salt, in the same format the page downloads:
 FILE=file.pdf
 SALT=$(openssl rand -hex 32)
 HASH=$(sha256sum "$FILE" | cut -c1-64)
-BLIND=$({ printf 'timething/v2/blind\0'; printf %s "$SALT$HASH" | xxd -r -p; } | sha256sum | cut -c1-64)
+BLIND=$({ printf 'timecassie/v1/blind\0'; printf %s "$SALT$HASH" | xxd -r -p; } | sha256sum | cut -c1-64)
 ANSWER=$(curl -s -w '\n%{http_code}' --data-binary "$BLIND" 'http://127.0.0.1:3000/api/v1/stamps?groups=all')
 CODE=$(tail -n1 <<<"$ANSWER"); BODY=$(sed '$d' <<<"$ANSWER")
 if [ "$CODE" = 202 ]; then
@@ -87,7 +89,7 @@ if [ "$CODE" = 202 ]; then
 fi
 [ "$CODE" = 200 ] || [ "$CODE" = 201 ] || { echo "$BODY"; exit 1; }
 jq -n --argjson receipt "$BODY" --arg salt "$SALT" --arg name "$FILE" --arg hash "$BLIND" \
-  '{timething: 1, receipt: $receipt, blinding: {salt: $salt}, documents: [{name: $name, hash: $hash}]}' > "$FILE.receipt.json"
+  '{timecassie: 1, receipt: $receipt, blinding: {salt: $salt}, documents: [{name: $name, hash: $hash}]}' > "$FILE.receipt.json"
 node cli/verify.ts "$FILE.receipt.json" --file "$FILE"
 ```
 
@@ -188,7 +190,7 @@ npm run docker:up         # container build with the version passed in
 git tag 0.0.1             # start numbering from a release
 ```
 
-Container builds have no `.git`; the version is passed as `TIMETHING_VERSION`
+Container builds have no `.git`; the version is passed as `TIMECASSIE_VERSION`
 (`npm run docker:up` does that). A plain `docker compose build` gives `0.0.0-unknown`.
 
 ## Plain style (no JavaScript, no CSS)
@@ -215,7 +217,7 @@ The plain routes live in `src/routes/plain/` and are reached through the `rerout
 ```
 cp .env.example .env      # optional: ORIGIN, proxy headers, limits
 docker compose up -d --build
-docker compose exec -T timething node cli/verify.ts /dev/stdin < receipt.json
+docker compose exec -T timecassie node cli/verify.ts /dev/stdin < receipt.json
 ```
 
 The image is built in stages: compiling happens in a build stage, production
@@ -226,7 +228,7 @@ or apk. Both base images are pinned by digest; to update, pull `node:26-alpine` 
 `alpine:3.24` and replace the digests at the top of the `Dockerfile` (same Alpine release
 in both). The container runs as an unprivileged user on a read-only root filesystem with
 all capabilities dropped. `config/` is mounted read-only (the trust document); the signing
-key, health history and tickets live in the `timething-data` volume; back it up, the key
+key, health history and tickets live in the `timecassie-data` volume; back it up, the key
 cannot be recreated. The app listens on `127.0.0.1:3000` of the host only: put the TLS
 proxy below in front. Outbound UDP 123 and 2002 must be allowed for the reference clock.
 
@@ -288,18 +290,18 @@ systemd:
 
 ```
 [Unit]
-Description=timething
+Description=TimeCassie
 After=network-online.target
 
 [Service]
-User=timething
-WorkingDirectory=/opt/timething
-EnvironmentFile=/opt/timething/.env
+User=timecassie
+WorkingDirectory=/opt/timecassie
+EnvironmentFile=/opt/timecassie/.env
 ExecStart=/usr/bin/node build
 Restart=on-failure
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/opt/timething/data
+ReadWritePaths=/opt/timecassie/data
 PrivateTmp=true
 
 [Install]
@@ -328,7 +330,7 @@ by path, section and URL. The browser security policy (CSP `connect-src`) is gen
 from the document, so a host is never allowed in one place and missing in another.
 
 The document is published signed with the service key (`GET /api/v1/trust`, Trust tab):
-`digest = SHA-256("timething/v2/trust\0" || canonical JSON)`, and the Ed25519 signature
+`digest = SHA-256("timecassie/v1/trust\0" || canonical JSON)`, and the Ed25519 signature
 covers the same bytes. Every receipt names the digest in `service.trust_document`.
 
 ### Clock accuracy, only as stated
@@ -486,5 +488,5 @@ tests/             unit and integration tests
 
 ## Old formats
 
-Only `timething-receipt-v2` is issued and verified. The first prototype (`timething.py`,
+Only `timecassie-receipt-v1` is issued and verified. The first prototype (`timething.py`,
 format v0) is gone.

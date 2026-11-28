@@ -46,7 +46,7 @@ const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').re
 
 async function fetchLimited(url: string): Promise<{ body: Buffer; type: string }> {
 	const response = await fetch(url, {
-		headers: { 'User-Agent': 'Mozilla/5.0 (compatible; timething-terms-archive/2)', Accept: '*/*' },
+		headers: { 'User-Agent': 'Mozilla/5.0 (compatible; timecassie-terms-archive/2)', Accept: '*/*' },
 		signal: AbortSignal.timeout(60_000)
 	});
 	if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
