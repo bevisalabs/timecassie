@@ -1,5 +1,20 @@
 # PLAN
 
+## The Strix workflow (branch fix/strix-workflow, 2026-11-30)
+
+Status: workflow added; waiting for the secret `LLM_API_KEY` (`STRIX_LLM` is set), the merge
+into `dev` (a manual run needs the file on the default branch) and a run.
+
+The Strix AI penetration test as in tpm2-trust/assh, the same file (Strix's official GitHub
+Actions setup, made explicit).
+
+- [x] 1. `.github/workflows/strix-security-scan.yml`, aSSH's file unchanged: manual runs
+      (standard by default) always; PRs only from a branch ending in `pentest`, scoped to
+      their diff against the base; manual runs the whole tree; exit 0/1/2 decide the job;
+      the console uploaded; provider refusals counted.
+- [ ] 2. The owner sets `LLM_API_KEY`.
+- [ ] 3. PR into `dev`, merged with a merge commit; a manual run.
+
 ## Authentication (branch feat/authentication, done 2026-11-28)
 
 Goal: an environment setting turns on authentication for the whole instance. First
