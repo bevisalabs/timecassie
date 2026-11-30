@@ -83,7 +83,7 @@ describe('config/authorities.json', () => {
 			expect(r.authorities.size).toBeGreaterThan(0);
 			for (const a of r.listed.values()) {
 				if (a.terms.status === 'reviewed') expect(a.terms.sources.length, a.id).toBeGreaterThan(0);
-				if (a.anchor_source === 'first-use') expect(a.quality, a.id).toBe('unknown');
+				if (a.trust_anchors.some((t) => t.source === 'first-use')) expect(a.quality, a.id).toBe('unknown');
 			}
 		}
 	});
@@ -116,15 +116,25 @@ describe('health probes respect published rate limits', () => {
 });
 
 describe('time shift (MAX_TIME_SHIFT_SECONDS, default 3)', () => {
-	it('counts only proven shift, never latency or the rounding to whole seconds', async () => {
+	it('counts only proven shift, never latency, resolution or stated accuracy', async () => {
 		const { timeShifted } = await import('../src/lib/core/policy.ts');
+		const tok = (time_ms: number, resolution_ms = 1000, accuracy_ms: number | null = null) => ({ time_ms, resolution_ms, accuracy_ms });
 		const sent = 1_000_000;
-		expect(timeShifted(sent, sent, sent + 2_000, 3_000)).toBe(false); // slow answer, correct clock
-		expect(timeShifted(sent - 1_000, sent, sent + 100, 3_000)).toBe(false); // rounded down one second
-		expect(timeShifted(sent + 3_000, sent, sent + 100, 3_000)).toBe(false); // exactly at the limit
-		expect(timeShifted(sent + 3_200, sent, sent + 100, 3_000)).toBe(true); // ahead
-		expect(timeShifted(sent - 4_100, sent, sent + 100, 3_000)).toBe(true); // behind
-		expect(timeShifted(sent - 3_500, sent, sent + 100, 3_000)).toBe(false); // could be rounding plus 2.5 s
+		expect(timeShifted(tok(sent), sent, sent + 2_000, 3_000)).toBe(false); // slow answer, correct clock
+		expect(timeShifted(tok(sent - 1_000), sent, sent + 100, 3_000)).toBe(false); // rounded down one second
+		expect(timeShifted(tok(sent + 3_000), sent, sent + 100, 3_000)).toBe(false); // at the limit
+		expect(timeShifted(tok(sent + 3_200), sent, sent + 100, 3_000)).toBe(true); // ahead
+		expect(timeShifted(tok(sent - 4_100), sent, sent + 100, 3_000)).toBe(true); // behind
+		expect(timeShifted(tok(sent - 3_500), sent, sent + 100, 3_000)).toBe(false); // could be rounding plus 2.5 s
+		expect(timeShifted(tok(sent + 3_200, 1000, 500), sent, sent + 100, 3_000)).toBe(false); // within its stated accuracy
+		expect(timeShifted(tok(sent - 3_002, 1, null), sent, sent + 1, 3_000)).toBe(true); // millisecond token, 3.002 s behind
+	});
+
+	it('bounds a token by its resolution and stated accuracy', async () => {
+		const { tokenBounds } = await import('../src/lib/core/policy.ts');
+		expect(tokenBounds({ time_ms: 831_000, resolution_ms: 1000, accuracy_ms: null })).toEqual({ earliest_ms: 831_000, latest_ms: 831_999 });
+		expect(tokenBounds({ time_ms: 831_000, resolution_ms: 1000, accuracy_ms: 1000 })).toEqual({ earliest_ms: 830_000, latest_ms: 832_999 });
+		expect(tokenBounds({ time_ms: 831_625, resolution_ms: 1, accuracy_ms: 0 })).toEqual({ earliest_ms: 831_625, latest_ms: 831_625 });
 	});
 
 	it('makes a shifted authority unavailable for stamps until a probe is back in range', async () => {

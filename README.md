@@ -1,4 +1,6 @@
-# timething
+# TimeCassie
+
+**Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses**
 
 Acknowledges a SHA-256 hash between two moments. Each edge of that window is confirmed
 by a quorum of independent RFC 3161 timestamp authorities, several of them listed as
@@ -15,7 +17,7 @@ receipt that anyone can verify offline.
 ```mermaid
 sequenceDiagram
   participant C as Clients
-  participant S as timething
+  participant S as TimeCassie
   participant T as Selected authorities
   C->>S: one or more hashes each, quorum, selection, evidence
   Note over S: instant: now; batched: at the next configured second of the minute
@@ -33,7 +35,7 @@ counted per independent operator. Only the 32-byte root reaches the authorities,
 many hashes the batch holds; a client recomputes the root from its own hash and path.
 The random nonce in each leaf keeps a path from revealing other people's hashes. The exact
 byte layout is in [`src/lib/core/receipt.ts`](src/lib/core/receipt.ts) (format
-`timething-receipt-v2`, the only format).
+`timecassie-receipt-v1`, the only format).
 
 ## Modes
 
@@ -76,7 +78,7 @@ file then carries the salt, in the same format the page downloads:
 FILE=file.pdf
 SALT=$(openssl rand -hex 32)
 HASH=$(sha256sum "$FILE" | cut -c1-64)
-BLIND=$({ printf 'timething/v2/blind\0'; printf %s "$SALT$HASH" | xxd -r -p; } | sha256sum | cut -c1-64)
+BLIND=$({ printf 'timecassie/v1/blind\0'; printf %s "$SALT$HASH" | xxd -r -p; } | sha256sum | cut -c1-64)
 ANSWER=$(curl -s -w '\n%{http_code}' --data-binary "$BLIND" 'http://127.0.0.1:3000/api/v1/stamps?groups=all')
 CODE=$(tail -n1 <<<"$ANSWER"); BODY=$(sed '$d' <<<"$ANSWER")
 if [ "$CODE" = 202 ]; then
@@ -87,7 +89,7 @@ if [ "$CODE" = 202 ]; then
 fi
 [ "$CODE" = 200 ] || [ "$CODE" = 201 ] || { echo "$BODY"; exit 1; }
 jq -n --argjson receipt "$BODY" --arg salt "$SALT" --arg name "$FILE" --arg hash "$BLIND" \
-  '{timething: 1, receipt: $receipt, blinding: {salt: $salt}, documents: [{name: $name, hash: $hash}]}' > "$FILE.receipt.json"
+  '{timecassie: 1, receipt: $receipt, blinding: {salt: $salt}, documents: [{name: $name, hash: $hash}]}' > "$FILE.receipt.json"
 node cli/verify.ts "$FILE.receipt.json" --file "$FILE"
 ```
 
@@ -148,7 +150,7 @@ Environment variables, see [`.env.example`](.env.example). Invalid values stop t
 
 | Variable | Default | |
 |---|---|---|
-| `HEALTH_INTERVAL_MINUTES` | 15 | Probe interval for all authorities |
+| `HEALTH_INTERVAL_MINUTES` | 15 | Default probe interval; an authority's `probe.interval_minutes` in the trust document overrides it |
 | `HEALTH_RETENTION_DAYS` | 90 | Days of probe history kept in `DATA_DIR/health.sqlite` |
 | `DEFAULT_QUORUM` | 2 | |
 | `RATE_LIMIT_PER_MINUTE` / `RATE_LIMIT_BURST` | 12 / 6 | Per client address |
@@ -163,6 +165,10 @@ Environment variables, see [`.env.example`](.env.example). Invalid values stop t
 | `MAX_HASHES_PER_REQUEST` | 100 | |
 | `TICKET_RETENTION_HOURS` | 24 | |
 | `CONFIG_DIR` / `DATA_DIR` | `./config` / `./data` | |
+| `AUTH_MODE` | `off` | `off` or `password`: every page and API request needs a user |
+| `AUTH_USERS_FILE` | `/run/timecassie/users` | htpasswd file, bcrypt lines only |
+| `AUTH_SESSION_HOURS` | 12 | Lifetime of a browser session |
+| `SOURCE_URL` | this repository | Source link in the footer and `/api/v1/service` (AGPL-3.0 section 13); point it to your fork if you run changed code |
 
 The receipt-signing key is `DATA_DIR/service_key.pem` (Ed25519, PKCS#8, mode 0600),
 created on first start. Back it up; never commit it.
@@ -172,6 +178,109 @@ Every health probe is stored in `DATA_DIR/health.sqlite` (SQLite through Node's 
 range, time-shift flag, observed algorithm and a short error code. After a restart the
 last state is restored from it. Copy it with `sqlite3 health.sqlite ".backup copy.sqlite"`
 or while the server is stopped. Losing it only loses statistics.
+
+## Authentication
+
+With `AUTH_MODE=password`, every page and every API request needs a user. Only the
+login page, `GET /healthz` (answers `ok`) and the build files (`/_app/`) are open.
+
+```mermaid
+flowchart LR
+  R[request] --> G{gate}
+  G -- session cookie --> P[page / API]
+  G -- Authorization: Basic --> P
+  G -- browser --> L[/login/] --> S[(sessions.sqlite)]
+  G -- API client --> U[401 WWW-Authenticate: Basic]
+```
+
+- **Users file:** Apache htpasswd format with bcrypt lines only (`htpasswd -B` works too).
+  Other schemes (`$apr1$`, `{SHA}`, crypt, plain) and a bcrypt cost below 10 stop the start;
+  so do a missing or empty file. A file changed into an unusable one refuses every login
+  until it is fixed. Removing a user ends their sessions at once.
+  ```
+  mkdir -p secrets
+  node tools/auth-user.ts add secrets/users NAME     # asks for the password (15+ characters)
+  node tools/auth-user.ts list secrets/users
+  node tools/auth-user.ts remove secrets/users NAME
+  ```
+  `docker-compose.yml` mounts `./secrets` read-only at `/run/timecassie`; the container
+  user (uid 1000) must be able to read the file.
+- **Browsers:** login page (both styles), then a session cookie: 256 random bits, only
+  their SHA-256 stored in `DATA_DIR/sessions.sqlite`, `HttpOnly`, `SameSite=Lax`, behind
+  HTTPS `__Host-` and `Secure`. "Sign out" ends the session on the server.
+- **API and scripts:** HTTP Basic (RFC 7617) on every request, e.g. `curl -u NAME`.
+  Put passwords for scripts in `~/.netrc` (`curl --netrc`), not on the command line.
+- **Brute force:** at most 10 attempts per minute per client address and 5 per user name
+  (bursts 20 / 10), then 429; an unknown name costs the same bcrypt time; every failure
+  has the same text.
+- Other methods (OAuth / OIDC, users in a database) plug in behind the `PasswordProvider`
+  and `SessionStore` ports (`services/auth.ts`); the gate does not change.
+
+## License
+
+TimeCassie is free software under the [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0-only). Source: https://github.com/bevisalabs/timecassie. If you run a modified
+version as a network service, section 13 requires offering its source to its users: set
+`SOURCE_URL` to where your version is published.
+
+## Version
+
+The program version comes from git at build time (`tools/version.ts`):
+`<tag>-<commits since the tag>-<short hash>[-dirty]`, for example `0.0.1-3-7b22bd4-dirty`;
+a leading `v` of the tag is dropped, and without any tag it is `0.0.0-<commits>-<hash>`.
+It is shown in the page footers (full and plain), logged at start, returned by
+`GET /api/v1/service` (`version`) and recorded in every receipt as
+`service.software` (covered by the service signature).
+
+```
+npm run version:print     # the version of the working tree
+npm run docker:up         # container build with the version passed in
+git tag 0.0.1             # start numbering from a release
+```
+
+Container builds have no `.git`; the version is passed as `TIMECASSIE_VERSION`
+(`npm run docker:up` does that). A plain `docker compose build` gives `0.0.0-unknown`.
+
+## Plain style (no JavaScript, no CSS)
+
+Add `?style=plain` to any page address (`/?style=plain`, `/verify?style=plain`,
+`/trust?style=plain`, `/request?style=plain`; `&lang=de` for German). The same service
+is then served as plain server-rendered HTML: no script, no stylesheet, no style
+attribute. Stamping and verifying work through ordinary forms:
+
+- **Stamp:** enter SHA-256 hashes (sha256sum output is accepted), tick authorities,
+  set quorum and evidence. The receipt comes back with a download link; in batched mode
+  a ticket page reloads itself (`<meta http-equiv="refresh">`) until it is ready.
+  Without JavaScript the browser cannot hash or blind a file, so only hashes are
+  entered and no blinding is offered (the server would otherwise see the hash).
+- **Verify:** upload the receipt file and optionally the plain file hashes. The check
+  runs on the server with the same verifier; the page says so. For a check that never
+  leaves the device, use the full page or `cli/verify.ts`.
+
+The plain routes live in `src/routes/plain/` and are reached through the `reroute` hook
+(`src/hooks.ts`); the address keeps its form. Rate limits and all rules are the API's.
+
+## Docker
+
+```
+cp .env.example .env      # optional: ORIGIN, proxy headers, limits
+docker compose up -d --build
+docker compose exec -T timecassie node cli/verify.ts /dev/stdin < receipt.json
+```
+
+The image is built in stages: compiling happens in a build stage, production
+dependencies are installed cleanly in a second one, and the runtime is plain Alpine with
+only the Node binary, its three runtime libraries, the build output and the production
+dependencies (about 165 MB, 64 MB compressed). It contains no npm, npx, corepack, yarn
+or apk. Both base images are pinned by digest; to update, pull `node:26-alpine` and
+`alpine:3.24` and replace the digests at the top of the `Dockerfile` (same Alpine release
+in both). The container runs as an unprivileged user on a read-only root filesystem with
+all capabilities dropped. `config/` is mounted read-only (the trust document); the signing
+key, health history and tickets live in the `timecassie-data` volume; back it up, the key
+cannot be recreated. The app listens on `127.0.0.1:3000` of the host only: put the TLS
+proxy below in front. Outbound UDP 123 and 2002 must be allowed for the reference clock.
+
+The container does not set the host clock; the service keeps its own time either way.
 
 ## Deployment behind a TLS proxy
 
@@ -229,33 +338,91 @@ systemd:
 
 ```
 [Unit]
-Description=timething
+Description=TimeCassie
 After=network-online.target
 
 [Service]
-User=timething
-WorkingDirectory=/opt/timething
-EnvironmentFile=/opt/timething/.env
+User=timecassie
+WorkingDirectory=/opt/timecassie
+EnvironmentFile=/opt/timecassie/.env
 ExecStart=/usr/bin/node build
 Restart=on-failure
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/opt/timething/data
+ReadWritePaths=/opt/timecassie/data
 PrivateTmp=true
 
 [Install]
 WantedBy=multi-user.target
 ```
 
-The server needs outbound HTTP and HTTPS to the authorities in
-`config/authorities.json`, and, if the optional evidence is used, to the OpenTimestamps
-calendars and drand.
+The server needs outbound HTTP and HTTPS to the authorities in `config/services.json`,
+outbound UDP to its time sources (NTP port 123, Roughtime port 2002), and, if the
+optional evidence is used, HTTPS to the OpenTimestamps calendars and drand.
+
+## Trust document
+
+`config/services.json` is the one definition of everything this instance trusts or
+contacts. It must exist and be valid at start, otherwise the server does not start; there
+is no API, page or admin function that changes it.
+
+| Part | Holds |
+|---|---|
+| `authorities` | every timestamp authority: URL, operator, quality, algorithm, terms verdicts, its pinned certificates (`trust_anchors`, base64 DER with SHA-256, checked at load) and what it states about its clock (`clock.statements`) |
+| `beacon.drand` | chain, genesis, period, endpoints |
+| `anchoring.opentimestamps` | calendars, domains a pending proof may name, block explorers |
+| `time` | NTP servers, Roughtime servers with their Ed25519 keys, agreement rules |
+
+The archived terms documents stay files under `docs/terms/<id>/`; statements quote them
+by path, section and URL. The browser security policy (CSP `connect-src`) is generated
+from the document, so a host is never allowed in one place and missing in another.
+
+The document is published signed with the service key (`GET /api/v1/trust`, Trust tab):
+`digest = SHA-256("timecassie/v1/trust\0" || canonical JSON)`, and the Ed25519 signature
+covers the same bytes. Every receipt names the digest in `service.trust_document`.
+
+### Clock accuracy, only as stated
+
+Each authority's `clock.statements` records only what was found: the accuracy stated in
+its own policy (`policy`), in a regulation it operates under (`regulation`), or observed
+in its signed tokens (`token`), with document, section and quote. Nothing is assumed.
+
+Every token in a receipt counts with the larger of what the token itself states and what
+the documents state (`accuracy_ms`, `accuracy_source`): a token proves
+`[genTime - accuracy, genTime + step - 1 ms + accuracy]`. A token whose authority states
+nothing counts as exact within its time step. That is a risk, named on the page: if such
+a clock drifts, the real moment can lie outside the window, and nothing the authority
+stated bounds the drift. A quorum of two or more operators limits it: one drifting
+authority alone cannot move an edge. Select by stated accuracy with the groups
+`accuracy:500ms`, `accuracy:1s`, `accuracy:not-stated`.
+
+A verifier applies the accuracy of its own trust document and reports a difference
+(`token_accuracy_differs`); a receipt may never claim less than the token states.
+
+### Reference clock
+
+The service does not trust the host clock. A worker thread asks the NTP servers of the
+trust document (RFC 4330 client, offset and delay as in RFC 5905 section 8), keeps the
+range that at least `min_agreeing` independent operators agree on, and confirms it with
+signed Roughtime answers (draft-ietf-ntp-roughtime-19; `min_roughtime_agreeing`
+operators, more confirming than contradicting). The time base is the monotonic clock, so
+a jump of the host clock does not move the service's time. Receipt times, batch closing
+and every time-shift measurement use it; the clock's uncertainty widens the time-shift
+check, so it never counts against an authority.
+
+Stamping pauses (503) until the clock is confirmed, immediately when sources disagree,
+and when the uncertainty, which grows by 100 ppm between rounds, exceeds
+`max_uncertainty_ms`. Status and every source: `GET /api/v1/service` (`clock`) and the
+Trust tab.
+
+Plain NTP is unauthenticated; several independent operators plus the Roughtime
+signatures limit what an attacker on the path can do. The authorities' signed times are a
+third, independent check at every stamp.
 
 ## Authority registry
 
-`config/authorities.json` lists the authorities; `config/trust/<id>.pem` holds the
-certificate each one is pinned to. A token only counts for the authority whose pinned
-certificate it chains to. The quorum counts `operator`, not `id`.
+A token only counts for the authority whose pinned certificate it chains to. The quorum
+counts `operator`, not `id`.
 
 Each authority also carries the result of a review of its terms of use (`terms`), with a
 verdict for a public deployment and one for a dedicated own-use instance. The full
@@ -283,6 +450,23 @@ currently time-shifted are left out.
 
 Health probes are spaced so that they use at most a quarter of any published rate limit.
 
+**Probe schedule and request budgets.** Every authority has its own schedule:
+
+- **Interval:** `probe.interval_minutes` in the trust document (Belgium and Georgia: 6 h,
+  as they state volume limits without a number), else `HEALTH_INTERVAL_MINUTES`, never
+  below the published-limit rule. Each due time gets ±10 % jitter; after a start, first
+  and overdue probes are spread over two minutes, never fired in one second.
+- **Backoff:** an authority that refuses (HTTP 429 or a "not granted" status) is
+  `rate_limited`: it is left out of stamps, and the next probe waits twice as long each
+  time (at least as long as `Retry-After` asks), up to one day. The first success resets it.
+- **Budget:** probes and stamps together count against one budget per authority: the
+  trust document's `requests` (Belgium 48 and Georgia 96 per day; our own conservative
+  numbers, not the operators'), else a published rate limit. Nothing is sent beyond it;
+  an authority without room for a stamp's two requests is left out of that stamp.
+  Per-second pacing rules allow one stamp's two edges back to back.
+
+The authority details show when each one is checked next.
+
 **With the current review, a public deployment has one authority in `default`.** Stamps
 without an explicit selection therefore cannot reach the default quorum of 2.
 
@@ -297,20 +481,18 @@ Quality levels:
 
 Anchors are pinned from the EU trusted list (`tools/tl_check.py --pin`), the system store
 or the token's own chain (`tools/pin_anchor.py`), or the operator's publication; the
-source is recorded per authority (`anchor_source`).
+source is recorded per anchor (`trust_anchors[].source`). Both tools write into
+`config/services.json`; the entry must exist.
 
 Archive the terms documents again (versioned, nothing overwritten):
 
 ```
-python3 tools/terms_archive.py [authority ...]
+node tools/terms-archive.ts [authority ...]
 ```
 
-Check endpoints against the EU trusted lists and pin anchors from them:
-
-```
-python3 tools/tl_check.py URL [URL ...]
-python3 tools/tl_check.py --pin ID=URL
-```
+Importing a new authority (anchor pinning, trusted-list check, terms, clock statements)
+is described step by step in [`tools/README.md`](tools/README.md). The two import tools
+are Python; nothing else is.
 
 The tool does not validate the XML signatures of the trusted lists. `terms_reviewed`
 is `false` for every authority: nobody has read their terms of use yet. The government
@@ -371,5 +553,5 @@ tests/             unit and integration tests
 
 ## Old formats
 
-Only `timething-receipt-v2` is issued and verified. `timething.py` is the first prototype
-(format v0); it stays only because `tools/tl_check.py` uses its HTTP helpers.
+Only `timecassie-receipt-v1` is issued and verified. The first prototype (`timething.py`,
+format v0) is gone.

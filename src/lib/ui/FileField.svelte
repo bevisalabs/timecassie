@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import { shortName } from './format.ts';
 
 	/**
 	 * One file picker for the whole page: a styled button, a drop target, and the chosen
@@ -50,7 +51,7 @@
 >
 	<input {id} type="file" {accept} {multiple} class="native" onchange={(e) => take(e.currentTarget.files)} />
 	<label for={id} class="button pick" id="{id}-label">{label}</label>
-	<span class="name" class:empty={!(name || current)} title={name || current}>{busy ? t('stamp.hashing') : name || current || t('file.none')}</span>
+	<span class="name" class:empty={!(name || current)} title={name || current}>{busy ? t('stamp.hashing') : shortName(name || current, 40) || t('file.none')}</span>
 </div>
 
 <style>
@@ -93,7 +94,7 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		font-family: var(--mono);
-		font-size: 13.5px;
+		font-size: var(--fs-s);
 	}
 	.name.empty {
 		font-family: var(--text);

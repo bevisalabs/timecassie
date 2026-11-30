@@ -1,5 +1,294 @@
 # PLAN
 
+## Authentication (branch feat/authentication, done 2026-11-28)
+
+Goal: an environment setting turns on authentication for the whole instance. First
+method: username/password from a file mounted into the container. Built so OAuth/OIDC
+or a database of users can be added without changing the rest.
+
+### Design
+
+```mermaid
+flowchart LR
+  R[request] --> G{AuthGate<br/>hooks.server.ts}
+  G -- exempt: login, built assets, /healthz --> P[route]
+  G -- session cookie valid --> P
+  G -- Authorization: Basic valid --> P
+  G -- browser page --> L[/login?next=…/]
+  G -- API / curl --> U[401 + WWW-Authenticate: Basic]
+  L --> PP[PasswordProvider<br/>file now, database later]
+  L -.later.-> RP[RedirectProvider<br/>OAuth / OIDC]
+  PP --> S[(sessions.sqlite<br/>DATA_DIR)]
+```
+
+- **Configuration:** `AUTH_MODE=off|password` (default off; later `oidc`),
+  `AUTH_USERS_FILE` (default `/run/timecassie/users`), `AUTH_SESSION_HOURS` (12).
+  Unknown mode, or `password` with a missing, unreadable, empty or malformed file: the
+  server does not start (fail closed).
+- **Users file:** Apache htpasswd format, bcrypt lines only (`name:$2y$…`, as written by
+  `htpasswd -B`); `#` comments. Other htpasswd schemes (MD5 `$apr1$`, `{SHA}`, crypt,
+  plain) are refused at start, as is a cost below 10. Library `bcryptjs` (pure JS, no
+  dependencies). Passwords over 72 bytes are refused (bcrypt ignores the rest). A tool
+  manages the file without Apache tools: `node tools/auth-user.ts add|remove|list FILE NAME`
+  (password read without echo, cost 12). Read at start; reloaded when the file changes.
+- **Ports:** `PasswordProvider { verify(name, password): Promise<Principal | null> }`
+  (file adapter now; a database adapter later), `RedirectProvider` for OAuth/OIDC later;
+  `AuthGate` only knows these interfaces. `SessionStore` port, SQLite adapter.
+- **Everything protected:** every page, every API route, the plain style. Exempt only:
+  the login page and its form post, the app's built static files (code and fonts, the
+  same for everyone and published as open source), and `GET /healthz` (answers `ok`,
+  nothing else) for the container health check.
+- **Health:** `GET /healthz` open, answers only `ok` (confirmed).
+- **Browser:** own login page (confirmed) (full and plain style), then a session cookie: random
+  256-bit id, stored hashed in `DATA_DIR/sessions.sqlite`, `HttpOnly`, `SameSite=Lax`,
+  `Secure` behind HTTPS, expiry `AUTH_SESSION_HOURS`. Header shows the user and
+  "Sign out" (session deleted server-side).
+- **API and curl:** `Authorization: Basic` on every request (`curl -u name:password`);
+  without it `401` with `WWW-Authenticate: Basic realm="TimeCassie", charset="UTF-8"`.
+  OpenAPI lists the scheme. API help shows `-u`.
+- **Brute force:** failed logins rate limited per address and per name; unknown names
+  cost the same scrypt time; one error text for every failure; constant-time compare.
+- **Docker:** `secrets/users` (gitignored) mounted read-only at `/run/timecassie/users`;
+  health check moves to `/healthz`.
+
+### Steps
+
+- [x] 1. Config (`AUTH_MODE`, `AUTH_USERS_FILE`, `AUTH_SESSION_HOURS`), fail-closed checks.
+- [x] 2. Ports and adapters: htpasswd provider (bcryptjs), session store (SQLite).
+- [x] 3. Gate in hooks.server.ts: exemptions, cookie, Basic header, 401 / redirect.
+- [x] 4. Login and logout (full and plain style), user and "Sign out" in the header.
+- [x] 5. `tools/auth-user.ts`; Docker mount and `/healthz`; `.env.example`, README.
+- [x] 6. OpenAPI security scheme; API help with `-u`.
+- [x] 7. Tests: file parsing and fail-closed start, bcrypt verify, unknown user = wrong
+      password, every route protected, Basic for API, login/logout/expiry, rate limit on
+      failures, exemptions, cross-site posts.
+- [x] 8. e2e `tests/e2e/auth.ts` against a container with authentication on. It found
+      that our own form posts carry `Origin: null` (Referrer-Policy no-referrer); the
+      origin check now uses Fetch Metadata (Sec-Fetch-Site) first.
+- [x] 9. Tests clean up their temporary folders (they filled the /tmp quota).
+- [x] 10. Found on the way: SvelteKit's CSRF check was off and the replacement covered
+      only /api; now every changing request from another origin gets 403.
+
+Decisions: bcryptjs 3.0.3 (no dependencies); `/healthz` open; own login page.
+
+## License (2026-11-28)
+
+- [x] `LICENSE`: AGPL-3.0 text from gnu.org (sha256 0d96a4ff…abcb0).
+- [x] `package.json` `AGPL-3.0-only`, repository URL; README section.
+- [x] Section 13 (source for network users): `SOURCE_URL` (default the GitHub repository)
+      in the footer of both styles, on the login page and in `/api/v1/service`.
+
+## Request budgets and backoff per authority (done 2026-11-28)
+
+Observed 2026-11-28: Belgium (behind Cloudflare, no published number, "volume limits")
+answered HTTP 429 to most health probes: blocked 7.5 h, 10 probes accepted, blocked again
+for 9+ h; no Retry-After. WoTrus shows the same pattern with "not granted". Probes kept
+going every 15 min while blocked, which most likely kept the blocks alive. Many test
+restarts with fresh data folders probed all authorities in the same second.
+
+- [x] 1. Backoff per authority: after HTTP 429, a "not granted" status or Retry-After, the
+         next probe waits twice as long (Retry-After when given), up to 24 h; reset on success.
+- [x] 2. Probe interval per authority in the trust document (`probe.interval_minutes`),
+         default HEALTH_INTERVAL_MINUTES, never below the published-limit rule
+         (core/policy.ts probeIntervalMs). Proposed: 6 h for "volume limits" without a number
+         (Belgium, Izenpe, Georgia, ...), 15 min otherwise.
+- [x] 3. Spread probes with random jitter across the interval; no burst at start.
+- [x] 4. Health state `rate_limited`, distinct from `down`; such an authority is left out
+         of stamp selections until a probe succeeds again.
+- [x] 5. One request budget per authority for probes and stamps together (token bucket from
+         the trust document), closing the known gap in AGENTS.md.
+      Done as proposed; Belgium and Georgia (volume limits, no number) got probe 6 h and
+      own budgets 48 / 96 per day in config/services.json. Per-second pacing rules leave
+      room for one stamp's two edges. Izenpe has no volume condition and keeps 15 min.
+- [x] 6. Tests: backoff doubling and reset, Retry-After, jitter bounds, rate-limited state.
+
+## Future ideas (not planned yet)
+
+- **Separate outgoing address for health checks.** Probes leave through another IP
+  (a second interface, a proxy or a small egress container), so monitoring and real stamps
+  do not share one per-IP quota at the authorities, and a block caused by probes never
+  stops stamping. Needs: an outgoing-proxy setting per request type (probe / stamp) in the
+  HTTP client adapter, and a note in the terms review, since some operators may see
+  several addresses from one service as circumvention of their limits.
+
+
+## Rename to TimeCassie (2026-11-27, done)
+
+TimeCassie – Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses.
+Everything renamed (user decision): names, logo, titles, Docker/npm names, and the
+protocol identifiers (receipt format `timecassie-receipt-v1`, domain tags
+`timecassie/v1/…`, trust formats `timecassie-trust-v1` / `timecassie-trust-signed-v1`,
+receipt file marker `timecassie: 1`, `service.software.name`). New pinned vectors,
+computed independently with Python hashlib. Tagline in README, page metadata, OpenAPI
+and footers. Earlier entries below keep the old name as they were written.
+
+
+## Proposal (branch `proposal/authorities-on-stamp`): authority list on the Stamp page
+
+Status: **proposal, for review**.
+
+- The Authorities tab is gone; its list is part of the Stamp page (`#authorities`).
+  `/authorities` redirects there (308).
+- One selection mechanism: quick picks (Community, EU qualified, Public CAs, EU, All,
+  None, accuracy up to ±500 ms / ±1 s) only tick boxes in the list; group checkboxes
+  and single boxes do the same. No separate "custom selection", nothing stored.
+- Every visit starts with the community authorities; that group is listed first.
+- Unusable authorities are collapsed at the end of the list, with their reasons.
+- A sticky bar keeps "n authorities · m operators · quorum q" and the Stamp button in reach.
+- Algorithm chips dropped: grouping by algorithm, with its group checkbox, covers them.
+- Tabs: Stamp, Verify, Manual request, Trust, Statistics, How it works, API.
+- Authority groups share one fixed column grid.
+- Verify: card 1 is "Hash"; without the stamped file the verdict is orange ("receipt
+  valid, file not matched yet").
+- `?style=plain`: server-rendered pages without JavaScript or CSS (stamp, verify,
+  trust, manual request), reached through the `reroute` hook.
+
+
+## Iteration 9: no Python outside the import tools, no old configuration, salt step, Docker, Georgia archive
+
+Status: **done 2026-11-27**.
+
+Decisions (user, 2026-11-27):
+- Python may remain only for importing new authorities (`tools/tl_check.py`,
+  `tools/pin_anchor.py`, helper `tools/trustdoc.py`), with documentation of the import
+  process. Everything else in TypeScript.
+- docker-compose: the app only; TLS proxy outside, as documented.
+
+### Steps
+
+- [x] 1. Port `tools/terms_archive.py` to `tools/terms-archive.ts`; it reads the document list from the trust document.
+- [x] 2. Schema: `terms.sources` becomes `[{url, title, version, lang}]`; migrate from `docs/terms/sources.json`; delete that file and the Python archive tool.
+- [x] 3. Check that every value of the old `config/authorities.json` and `config/trust/*.pem` is in `config/services.json`; delete the backup.
+- [x] 4. Salt step: the verifier reports the blinding; VerifyPanel and CLI show file hash, salt, formula, blinded hash, matched leaf.
+- [x] 5. `Dockerfile` (multi-stage, non-root, read-only root filesystem) and `docker-compose.yml` (config read-only, data volume, healthcheck).
+- [x] 6. Georgia archive refresh; quote checked against the archived copy; `clock.statements` points to the file.
+- [x] 7. `tools/README.md`: importing a new authority, step by step. README, AGENTS, HISTORY; tests; e2e.
+
+## Iteration 8: one trust document, stated accuracy only, own reference clock
+
+Status: **done 2026-11-27**.
+
+Decisions (user, 2026-11-27):
+- Reference clock without `min_agreeing` sources: refuse to stamp (fail closed).
+- SNTP from at least 3 high-quality sources first, then a Roughtime cross-check; all of it
+  in a separate worker thread that only keeps the time. Regular re-checks.
+- Receipts record the SHA-256 of the trust document; the document is published signed
+  with the service key, on a page and through the API.
+- Results and service lists show where an accuracy comes from (token, policy, not stated).
+- Later (not this iteration): reflect the reference time onto the host clock, for the
+  Docker production deployment (needs CAP_SYS_TIME or a sidecar; decide then).
+
+### Goal
+
+1. **One trust document, required at start.** Everything this instance trusts and contacts
+   is defined in `config/services.json`: authorities (with their trust anchors inline,
+   base64 DER), beacon, anchoring calendars and block explorers, and the clock sources.
+   No API, UI or admin path can change it; a missing or invalid file stops the start.
+   The archived terms documents stay in `docs/terms/<id>/`; the trust document references
+   them by path and SHA-256.
+2. **Accuracy only from statements.** Per authority, record what it states about its own
+   clock: signed in its tokens, or written in its policy or practice statement (document,
+   section, quote). Nothing is assumed. Where nothing is stated, the accuracy is "not
+   stated" and the page says what that risks.
+3. **Select by accuracy.** The authority lists show the stated accuracy; quick selections
+   and API groups for "up to 500 ms", "up to 1 s", "not stated".
+4. **Own reference clock.** An SNTP client (RFC 4330, over Node's built-in UDP) asks several
+   independent time servers, keeps an in-memory estimate of the system clock's offset
+   with its uncertainty, and every timestamp the service produces uses it: receipt times,
+   batch schedule, health measurements, time-shift detection.
+
+### Design
+
+**Trust document** (`config/services.json`, validated with zod, fail closed):
+
+```json
+{
+  "version": 2,
+  "authorities": [{
+    "id": "sigstore", "name": "...", "operator": "...", "url": "...", "country": "...",
+    "quality": "community", "algorithm": {"signature": "ECDSA", "key": "P-384", "digest": "SHA-256"},
+    "trust_anchors": [{"der_base64": "MIIB...", "sha256": "ab12...", "source": "operator"}],
+    "clock": {
+      "statements": [
+        {"source": "token", "accuracy_ms": 1000, "observed": "2026-11-27"},
+        {"source": "policy", "accuracy_ms": 1000, "document": "docs/terms/sigstore/2026-11-26_...md",
+         "document_sha256": "...", "section": "...", "quote": "..."}
+      ]
+    },
+    "terms": {"...": "as today", "documents": [{"path": "docs/terms/sigstore/...", "sha256": "...", "url": "...", "title": "..."}]},
+    "default": true, "enabled": true
+  }],
+  "beacons": [{"id": "drand-quicknet", "chain": "...", "genesis_s": 1692803367, "period_s": 3, "endpoints": ["..."]}],
+  "anchors": {"opentimestamps": {"calendars": ["..."], "allowed_calendar_domains": ["..."], "block_explorers": ["..."]}},
+  "clock": {"ntp_servers": ["ptbtime1.ptb.de", "ptbtime2.ptb.de", "time.cloudflare.com", "time.nist.gov"], "min_agreeing": 3}
+}
+```
+
+- **Effective stated accuracy** of an authority: the largest value among its statements
+  (the signed token is checked per token at run time; a token stating more than the
+  document wins for that token). No statements: "not stated".
+- **Window for tokens without a stated accuracy:** time step only, as today, but each such
+  token is flagged in the receipt (`accuracy_ms: null`) and the page explains the risk.
+  Optional request field `max_accuracy_ms` (and groups `accuracy:500`, `accuracy:1000`,
+  `accuracy:unknown`) let a requester use only authorities with a stated accuracy within a bound.
+- **Reference clock:** query each server every few minutes; per answer offset
+  θ = ((t1 − t0) + (t2 − t3)) / 2 and delay δ (RFC 5905 section 8); intersection of the
+  ranges [θ − δ/2, θ + δ/2] over the servers (Marzullo); require `min_agreeing` sources,
+  otherwise mark the clock unsynchronised. Time is `monotonic base + offset`, so a jump of
+  the system clock does not move the service's time. Receipts record the clock's
+  uncertainty and how many sources agreed.
+- **CSP** for the browser generated from the same document at build time.
+- `tools/tl_check.py` and `tools/pin_anchor.py` write trust-anchor entries in the new
+  format; `tl_check.py` no longer imports the removed `timething.py`.
+
+### Steps
+
+- [x] 1. Trust document schema and loader; convert `config/authorities.json` and `config/trust/*.pem`; move drand, calendars, explorers out of the code; CSP from the document; remove the old files.
+- [x] 2. Clock statements: research pass over the archived policy documents for the usable authorities (quotes, sections); token statements from a probe; document drift report in the health check.
+- [x] 3. Accuracy in window, receipt (`accuracy_source`), verifier; request field `max_accuracy_ms`; accuracy groups.
+- [x] 4. UI: stated accuracy and its source in the lists, accuracy quick selections, the risk note for "not stated".
+- [x] 5. SNTP client, reference clock service, clock status in `GET /api/v1/service` and on the page; all service timestamps from it.
+- [x] 6. Tools updated; README, HISTORY, AGENTS.
+- [x] 7. Tests: document validation (missing file, bad anchor, duplicate ids), accuracy rules, groups, SNTP parsing and intersection with fake servers, clock fallback, unsynchronised state.
+
+### Follow-ups
+
+- [ ] Reflect the reference time onto the host clock in the Docker deployment (CAP_SYS_TIME or a sidecar).
+- [x] Refresh the Georgia terms archive (done in iteration 9).
+- [ ] Research clock statements of the blocked authorities if any becomes usable.
+
+### Open questions (answered)
+
+1. Behaviour when the reference clock cannot reach `min_agreeing` servers: refuse to stamp
+   (fail closed, recommended for public instances), or continue with the system clock and
+   mark receipts?
+2. Plain SNTP is unauthenticated. Accept that with several independent sources (recommended
+   now), or also add authenticated Roughtime (Cloudflare and others publish it) as a check?
+3. Should receipts record which trust document the instance used (its SHA-256)?
+
+
+## Iteration 7 (2026-11-27): honest window bounds
+
+Status: **done 2026-11-27** (user: include the stated accuracy).
+
+Problem: authorities sign whole seconds (truncated), so two edges inside one second showed
+`831.000 .. 831.000`, claiming millisecond precision the tokens do not have.
+
+Each token proves a range: `[genTime − accuracy, genTime + resolution − 1 ms + accuracy]`,
+with resolution from the digits of its GeneralizedTime (whole seconds: 1000 ms; 3 digits:
+1 ms) and accuracy from its TSTInfo `accuracy` field (RFC 3161 section 2.4.2; missing
+parts count as zero; absent field: 0, recorded as absent). The lower edge uses each token's
+earliest moment, the upper edge its latest; quorum logic unchanged. Time-shift detection
+uses the same ranges. Each token entry in the receipt records `resolution_ms` and
+`accuracy_ms`; the verifier recomputes them from the token and rejects a mismatch.
+
+- [x] 1. Token parser: resolution from the raw GeneralizedTime, accuracy including micros.
+- [x] 2. Policy: token bounds; window and time shift from bounds.
+- [x] 3. Receipt schema (token entry fields), issuer, verifier.
+- [x] 4. UI: bounds with milliseconds and Unix time, per-token "± accuracy" and resolution.
+- [x] 5. Tests: whole-second and millisecond tokens (openssl `clock_precision_digits`), with and without accuracy; window width; verifier rejects edited fields.
+
+
 ## Iteration 6 (2026-11-27): one receipt format for one or many hashes, batched attestation
 
 Status: **done 2026-11-27**. Changed during implementation: no v1 compatibility (user decision); blinding on by default; curl workflow with tickets and client-side salt documented and tested.

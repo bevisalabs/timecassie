@@ -1,5 +1,5 @@
 /*
- * timething – visual system
+ * TimeCassie – visual system
  * Blue-ink and blueprint grid, one signal colour (cyan). Amber means warning, red error,
  * green success. Chakra Petch for headings and the clock, IBM Plex Sans for text,
  * IBM Plex Mono for data (hashes, times, commands) only. Fonts are self-hosted.
@@ -33,6 +33,13 @@
 	--code-ink: #d5e8f3;
 	--radius: 10px;
 	--radius-small: 6px;
+	/* Type scale: every text uses one of these (display digits of the header clock aside). */
+	--fs-xs: 12px;
+	--fs-s: 13.5px;
+	--fs-m: 15px;
+	--fs-body: 16px;
+	--fs-l: 20px;
+	--fs-xl: 26px;
 	--display: 'Chakra Petch', 'Bahnschrift', 'DIN Alternate', system-ui, sans-serif;
 	--text: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -109,7 +116,7 @@ body {
 	margin: 0;
 	min-height: 100vh;
 	color: var(--ink);
-	font: 16px/1.6 var(--text);
+	font: 1em/1.6 var(--text);
 	-webkit-font-smoothing: antialiased;
 	overflow-x: hidden;
 	/* Blueprint grid, with one soft signal glow at the top. */
@@ -159,11 +166,11 @@ h3 {
 	text-wrap: balance;
 }
 h2 {
-	font-size: 27px;
+	font-size: var(--fs-xl);
 	letter-spacing: 0.01em;
 }
 h3 {
-	font-size: 18px;
+	font-size: var(--fs-l);
 	margin-top: 22px;
 }
 p {
@@ -176,7 +183,59 @@ p {
 small,
 .hint {
 	color: var(--muted);
-	font-size: 13.5px;
+	font-size: var(--fs-s);
+}
+h4 {
+	font: 600 var(--fs-m) var(--display);
+	margin: 18px 0 8px;
+}
+/* The one card title: every card on the Verify page (and panels elsewhere) uses it. */
+.card-title {
+	font: 600 var(--fs-body)/1.35 var(--display);
+}
+/* Every full hash looks the same and sits centred in its column; all hashes have the
+   same width, so stacked hashes line up. A placeholder takes exactly a hash's width. */
+.hash,
+.ph {
+	display: block;
+	font: 400 var(--fs-s)/1.5 var(--mono);
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+.hash {
+	color: var(--ink);
+}
+.ph {
+	width: min(64ch, 100%);
+	margin: 0 auto;
+	border: 1px dashed var(--line-strong);
+	border-radius: 4px;
+	color: var(--muted);
+	font-style: italic;
+}
+/* The one label/value list: label left (muted), value right. Values are often hashes. */
+.kv {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 3px 14px;
+	margin: 0;
+	font-size: var(--fs-s);
+}
+.kv > dt {
+	color: var(--muted);
+	font-weight: 600;
+}
+.kv > dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+/* A hash (or its placeholder) never shares a line with its label: it gets its own line
+   across the full width, so every hash on a page is centred on the same axis. */
+.kv > dd.hash,
+.kv > dd:has(> .hash),
+.kv > dd:has(> .ph) {
+	grid-column: 1 / -1;
+	margin-bottom: 4px;
 }
 a {
 	color: var(--signal);
@@ -203,6 +262,7 @@ label.inline {
 	margin: 0;
 }
 input[type='text'],
+input[type='password'],
 input[type='number'],
 select {
 	width: 100%;
@@ -214,6 +274,7 @@ select {
 	font: inherit;
 }
 input[type='text']:focus,
+input[type='password']:focus,
 input[type='number']:focus,
 select:focus {
 	border-color: var(--signal);
@@ -222,7 +283,7 @@ select:focus {
 }
 input[type='text'].mono {
 	font-family: var(--mono);
-	font-size: 13.5px;
+	font-size: var(--fs-s);
 }
 input[type='number'] {
 	width: 5.5em;
@@ -252,7 +313,7 @@ button,
 	border-radius: var(--radius-small);
 	background: var(--raised);
 	color: var(--ink);
-	font: 600 15px/1.2 var(--text);
+	font: 600 var(--fs-m)/1.2 var(--text);
 	text-decoration: none;
 	cursor: pointer;
 }
@@ -270,7 +331,7 @@ button.primary {
 	background: var(--signal);
 	color: var(--on-signal);
 	font-family: var(--display);
-	font-size: 16px;
+	font-size: inherit;
 	letter-spacing: 0.02em;
 	padding: 11px 24px;
 }
@@ -281,7 +342,7 @@ button.primary:hover:not(:disabled) {
 button.chip {
 	padding: 5px 12px;
 	border-color: var(--line);
-	font-size: 13.5px;
+	font-size: var(--fs-s);
 	font-weight: 500;
 }
 button.chip[aria-pressed='true'] {
@@ -341,7 +402,7 @@ button.chip[aria-pressed='true'] {
 	display: inline-block;
 	padding: 1px 8px;
 	border-radius: 4px;
-	font-size: 12.5px;
+	font-size: var(--fs-s);
 	font-weight: 600;
 	white-space: nowrap;
 	border: 1px solid var(--line);
@@ -407,7 +468,7 @@ pre {
 	border: 1px solid var(--line);
 	background: var(--code-bg);
 	color: var(--code-ink);
-	font: 12.5px/1.65 var(--mono);
+	font: var(--fs-s)/1.65 var(--mono);
 	overflow-x: auto;
 	white-space: pre;
 }
@@ -417,11 +478,11 @@ pre {
 table {
 	width: 100%;
 	border-collapse: collapse;
-	font-size: 14.5px;
+	font-size: var(--fs-s);
 }
 th {
 	text-align: left;
-	font-size: 13px;
+	font-size: var(--fs-s);
 	font-weight: 600;
 	color: var(--muted);
 	padding: 8px 12px;

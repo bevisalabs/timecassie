@@ -33,28 +33,28 @@ describe('canonical JSON (RFC 8785 subset)', () => {
 	});
 });
 
-describe('receipt format v2, pinned vectors', () => {
+describe('receipt format timecassie-receipt-v1, pinned vectors (computed independently with Python hashlib)', () => {
 	const seed = fromHex('11'.repeat(32));
 	const root = fromHex('33'.repeat(32));
 	it('pre image without and with beacon', async () => {
-		expect(toHex(await sha256(preImage(seed, null)))).toBe('cbf60e7a6541b3e2fa39bf7e166ee7f416d997283cdd0f7cfd52645246351b54');
-		expect(toHex(await sha256(preImage(seed, fromHex('22'.repeat(32)))))).toBe('b70e5fe70c2c5ccf8b20ac34bd3e72a1e86676d9f8e353b624b72ee25036a886');
+		expect(toHex(await sha256(preImage(seed, null)))).toBe('0dc7c1a666f7a4659262fb757aa803027d87fec46356b33bce87f2243f793546');
+		expect(toHex(await sha256(preImage(seed, fromHex('22'.repeat(32)))))).toBe('43cc2799c3b85c945f1f12ea9a84871fa302cb131c991786780b9ccd6c57f44e');
 	});
 	it('bind image depends on the root, the pre imprint and every pre token in order', async () => {
 		const tokens = [
-			{ authority: 'a', time_ms: 1, token: toBase64(utf8('token-one')) },
-			{ authority: 'b', time_ms: 2, token: toBase64(utf8('token-two')) }
+			{ authority: 'a', time_ms: 1, resolution_ms: 1000, accuracy_ms: null, accuracy_source: 'none' as const, token: toBase64(utf8('token-one')) },
+			{ authority: 'b', time_ms: 2, resolution_ms: 1000, accuracy_ms: null, accuracy_source: 'none' as const, token: toBase64(utf8('token-two')) }
 		];
 		const pre = await sha256(preImage(seed, null));
-		const vector = '86705902678599943374574c333c5075a7de6245b440e261c386c88ed3e87e4e';
+		const vector = 'c545fed0c9b4d8e83524ab3b9d7c7432c75343c384cceea7827aa27f34fbfa72';
 		expect(toHex(await sha256(await bindImage(root, pre, tokens)))).toBe(vector);
 		expect(toHex(await sha256(await bindImage(root, pre, [tokens[1], tokens[0]])))).not.toBe(vector);
 		expect(toHex(await sha256(await bindImage(root, pre, [tokens[0]])))).not.toBe(vector);
 	});
 	it('leaves: document and anchored receipt', async () => {
-		// SHA-256(0x00 || "timething/v2/leaf\0" || nonce || hash), cross-checked with Python hashlib
-		expect(toHex(await documentLeaf(fromHex('44'.repeat(32)), fromHex('55'.repeat(32))))).toBe('0e444b6c2cfd1c5a3d5bfae682d88bd8c2c9586596fae07f2ceaeaddd0ee7473');
-		expect(toHex(await anchorLeaf(fromHex('66'.repeat(32))))).toBe('5b9d7f1acabcf9f74249367e752e0b4b91b51cb2d0e45eb3bf723f73979c5fb9');
+		// SHA-256(0x00 || "timecassie/v1/leaf\0" || nonce || hash), cross-checked with Python hashlib
+		expect(toHex(await documentLeaf(fromHex('44'.repeat(32)), fromHex('55'.repeat(32))))).toBe('b64a2dbdc1e4fdb2b0a7627cab670c9bdb6be2b87d0f7a8ff4e42f4eb2b98c45');
+		expect(toHex(await anchorLeaf(fromHex('66'.repeat(32))))).toBe('9a0f59d0ea06994752446d51f7061c55a2870cc411cf679df4b53287d234dfe2');
 	});
 	it('rejects wrong input lengths', () => {
 		expect(() => preImage(fromHex('11'), null)).toThrow();
@@ -113,7 +113,7 @@ describe('RFC 3161 request (section 2.4.1)', () => {
 		const request = buildRequest(fromHex('33'.repeat(32)), fromHex('8000000000000000'));
 		expect(toHex(request)).toBe('30430201013031300d0609608648016503040201050004203333333333333333333333333333333333333333333333333333333333333333020801000000000000000101ff');
 		expect(toHex(requestNonce(request))).toBe('0100000000000000');
-		const file = join(mkdtempSync(join(tmpdir(), 'timething-req-')), 'q.tsq');
+		const file = join(mkdtempSync(join(tmpdir(), 'timecassie-req-')), 'q.tsq');
 		writeFileSync(file, request);
 		const text = execFileSync('openssl', ['ts', '-query', '-in', file, '-text'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 		expect(text).toContain('Hash Algorithm: sha256');

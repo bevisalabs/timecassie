@@ -1,6 +1,7 @@
 /**
- * The authorities this service knows, loaded from config/authorities.json and the pinned
- * anchors in config/trust/. Any inconsistency stops the start (fail closed).
+ * The authorities this service knows, from the trust document config/services.json (see
+ * core/trust.ts). The document must exist and be valid; any inconsistency stops the start
+ * (fail closed). Nothing at run time can change what is trusted.
  *
  * Every enabled authority is listed, but only the usable ones (see core/policy.ts
  * availabilityOf) can be selected, are probed, or are ever contacted. Blocked authorities
@@ -9,10 +10,11 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pemToDer } from '#lib/core/bytes.ts';
+import { fromBase64 } from '#lib/core/bytes.ts';
 import { availabilityOf, inDefault, verdictFor } from '#lib/core/policy.ts';
 import { parseCertificate } from '#lib/core/rfc3161.ts';
-import { RegistryFile, type Availability, type DeploymentMode, type GroupInfo } from '#lib/core/schemas.ts';
+import { TrustDocument, type Availability, type DeploymentMode, type GroupInfo } from '#lib/core/schemas.ts';
+import { statedAccuracy, trustBytes, trustListOf, verifierSourcesOf, type VerifierSources } from '#lib/core/trust.ts';
 import type { TrustList } from '#lib/core/verify.ts';
 import type { Authority } from '../ports.ts';
 
@@ -27,9 +29,23 @@ export class Registry {
 	/** Only the authorities that may be contacted. */
 	readonly authorities: ReadonlyMap<string, Authority>;
 	readonly groups: ReadonlyMap<string, GroupInfo>;
+	/** The trust document this registry was built from, and its digest (core/trust.ts). */
+	readonly document: TrustDocument;
+	readonly digest: string;
 
-	constructor(entries: Authority[], mode: DeploymentMode) {
+	constructor(document: TrustDocument, mode: DeploymentMode) {
 		this.mode = mode;
+		this.document = document;
+		this.digest = createHash('sha256').update(trustBytes(document)).digest('hex');
+		const entries: Authority[] = document.authorities.map((entry) => {
+			const anchors = entry.trust_anchors.map((t) => fromBase64(t.der));
+			const anchorSha256 = anchors.map((d) => createHash('sha256').update(d).digest('hex'));
+			anchorSha256.forEach((h, i) => {
+				if (h !== entry.trust_anchors[i].sha256) throw new Error(`registry: ${entry.id}: anchor sha256 does not match its certificate`);
+			});
+			for (const der of anchors) parseCertificate(der);
+			return { ...entry, anchors, anchorSha256 };
+		});
 		const enabled = entries.filter((a) => a.enabled);
 		this.listed = new Map(enabled.map((a) => [a.id, a]));
 		if (this.listed.size !== enabled.length) throw new Error('registry: duplicate authority id');
@@ -57,6 +73,13 @@ export class Registry {
 			add(`alg:${a.algorithm.signature.toLowerCase()}`, 'algorithm', a.id);
 			add(`digest:${a.algorithm.digest.toLowerCase().replace('-', '')}`, 'digest', a.id);
 			add(`terms:${verdictFor(a.terms, mode) ?? a.terms.status}`.replace('_', '-'), 'terms', a.id);
+			// Stated clock accuracy (only what the authority or its tokens state; core/trust.ts).
+			const accuracy = statedAccuracy(a.clock.statements);
+			if (accuracy === null) add('accuracy:not-stated', 'accuracy', a.id);
+			else {
+				if (accuracy.accuracy_ms <= 500) add('accuracy:500ms', 'accuracy', a.id);
+				if (accuracy.accuracy_ms <= 1000) add('accuracy:1s', 'accuracy', a.id);
+			}
 		}
 		// The default group always exists, even if no authority qualifies for it in this mode.
 		if (!groups.has('default')) groups.set('default', { id: 'default', kind: 'explicit', selectable: true, members: [], operators: 0 });
@@ -85,23 +108,32 @@ export class Registry {
 
 	/** What a verifier needs: who counts, as which operator, under which anchor. Includes blocked authorities. */
 	trustList(): TrustList {
-		return new Map([...this.listed].map(([id, a]) => [id, { operator: a.operator, anchors: a.anchors, name: a.name, quality: a.quality, country: a.country }]));
+		return trustListOf(this.document);
+	}
+
+	/** Trust list and external sources together: what verifyReceipt needs from this registry. */
+	verifier(): { trust: TrustList; sources: VerifierSources } {
+		return { trust: this.trustList(), sources: verifierSourcesOf(this.document) };
 	}
 }
 
-export function loadRegistry(configDir: string, mode: DeploymentMode = 'public'): Registry {
-	const file = RegistryFile.safeParse(JSON.parse(readFileSync(join(configDir, 'authorities.json'), 'utf8')));
-	if (!file.success) {
-		const issue = file.error.issues[0];
-		throw new Error(`registry: ${issue.path.join('.')}: ${issue.message}`);
+/** Read and validate config/services.json. A missing or invalid document stops the start. */
+export function loadTrustDocument(configDir: string): TrustDocument {
+	const path = join(configDir, 'services.json');
+	let raw: unknown;
+	try {
+		raw = JSON.parse(readFileSync(path, 'utf8'));
+	} catch (e) {
+		throw new Error(`trust document ${path} is missing or not JSON: ${(e as Error).message}`);
 	}
-	return new Registry(
-		file.data.authorities.map((entry) => {
-			const anchors = pemToDer(readFileSync(join(configDir, 'trust', entry.trust_anchor), 'utf8'));
-			if (anchors.length === 0) throw new Error(`registry: ${entry.trust_anchor} contains no certificate`);
-			for (const der of anchors) parseCertificate(der);
-			return { ...entry, anchors, anchorSha256: anchors.map((d) => createHash('sha256').update(d).digest('hex')) };
-		}),
-		mode
-	);
+	const parsed = TrustDocument.safeParse(raw);
+	if (!parsed.success) {
+		const issue = parsed.error.issues[0];
+		throw new Error(`trust document: ${issue.path.join('.')}: ${issue.message}`);
+	}
+	return parsed.data;
+}
+
+export function loadRegistry(configDir: string, mode: DeploymentMode = 'public'): Registry {
+	return new Registry(loadTrustDocument(configDir), mode);
 }

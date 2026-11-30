@@ -120,7 +120,7 @@ When the user requests a programming task, **do not start coding immediately.**
 
 ## What this is
 
-timething issues receipts proving a SHA-256 hash was bound between two times, each
+TimeCassie (Cryptographic Attestation of Stamps Signed by Independent Eyewitnesses) issues receipts proving a SHA-256 hash was bound between two times, each
 confirmed by a quorum of independent RFC 3161 authorities. SvelteKit 3 / Svelte 5,
 TypeScript, Node >= 24, adapter-node. See `README.md` and `PLAN.md`.
 
@@ -153,19 +153,29 @@ node cli/verify.ts receipt.json
 - `src/lib/core/receipt.ts`, `src/lib/core/merkle.ts`: bytes that are hashed and signed,
   RFC 9162 tree hashing. Any change is a new format version and needs new pinned vectors
   in `tests/core.test.ts` (tree vectors are the Certificate Transparency reference set).
-  One format only (`timething-receipt-v2`); no backwards compatibility is kept.
+  One format only (`timecassie-receipt-v1`); no backwards compatibility is kept.
 - `src/lib/server/services/stamp.ts` is the only place receipts are issued; both modes go
   through `issue()` (instant = batch of one request).
 - `src/lib/core/policy.ts`: quorum counts operators, not authorities.
-- `config/authorities.json`, `config/trust/`: the trust list. A token only counts for the
-  authority whose pinned certificate it chains to. Quality `qualified` needs evidence
-  from `tools/tl_check.py`.
+- `config/services.json`: the trust document (`core/trust.ts`), required at start, never
+  changed at run time. Everything trusted or contacted is defined there: authorities with
+  inline anchors (SHA-256 checked at load), beacon, calendars, explorers, time sources.
+  A token only counts for the authority whose pinned certificate it chains to. Quality
+  `qualified` needs evidence from `tools/tl_check.py`. Import process: `tools/README.md`.
+- Python is allowed only for the import tools (`tools/tl_check.py`, `tools/pin_anchor.py`,
+  `tools/trustdoc.py`); everything else is TypeScript.
+- Clock accuracy: record only statements found (`clock.statements`, with quote and
+  section); never assume one. A token uses the larger of its own and the documented value
+  (`core/policy.ts effectiveAccuracy`).
+- Reference clock (`server/time/`, `adapters/clock-reference.ts`): fail closed. No stamp
+  without `status().synced`; disagreement revokes at once. Never use `Date.now()` for
+  anything signed or for time-shift measurement; durations use the monotonic clock.
 - Secrets: the signing key lives in `DATA_DIR` (gitignored). Never log request bodies.
 
-- Terms: `config/authorities.json` `terms` decides availability (core/policy.ts
+- Terms: `config/services.json` `terms` decides availability (core/policy.ts
   `availabilityOf`). A `prohibited` verdict in the active `DEPLOYMENT_MODE` means the
   authority is never contacted; keep that fail-closed. Every change to a verdict needs
-  the source in `terms.sources` and the archive refreshed (`tools/terms_archive.py`);
+  the source in `terms.sources` and the archive refreshed (`node tools/terms-archive.ts`);
   the reasoning belongs in `docs/terms/README.md`.
 - Archived terms documents are third-party material: gitignored, never committed.
 
@@ -177,8 +187,11 @@ node cli/verify.ts receipt.json
 
 ## Known gaps
 
-- Stamps do not enforce published rate limits of conditioned authorities; only health
-  probes do. In a public deployment, selecting them at volume can breach their terms.
+- Request budgets (services/budget.ts) cover probes and stamps; per-second pacing rules
+  allow one stamp's two edges back to back. Limits that are neither published nor in the
+  trust document are not enforced. Refusals (429, "not granted") pause an authority with
+  backoff; never retry faster than core/policy.ts nextProbeDelayMs.
 - With the 2026-11-26 review, the public `default` group holds one authority.
 - The trusted-list check is a Python tool and does not validate XML signatures.
-- `timething.py` (format v0) is kept until the user decides to drop it.
+- Plain NTP is unauthenticated (limited by several operators and the Roughtime check).
+- The reference time is not yet written to the host clock (planned for the Docker deployment).

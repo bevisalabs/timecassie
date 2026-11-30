@@ -44,6 +44,11 @@ export function initLocale(): void {
 }
 
 export function t(key: string, params: Record<string, string | number> = {}): string {
-	const message = catalogs[state.locale]?.[key] ?? (en as Catalog)[key] ?? key;
+	return translate(state.locale, key, params);
+}
+
+/** Translation for an explicit locale: for server-rendered pages, where `state` is shared by all requests. */
+export function translate(locale: string, key: string, params: Record<string, string | number> = {}): string {
+	const message = catalogs[locale]?.[key] ?? (en as Catalog)[key] ?? key;
 	return message.replace(/\{(\w+)\}/g, (whole, name) => (name in params ? String(params[name]) : whole));
 }

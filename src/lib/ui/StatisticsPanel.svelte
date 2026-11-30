@@ -36,7 +36,7 @@
 	let histories = $state<Record<string, History | 'error'>>({});
 	let ready = $state(false);
 
-	const probed = $derived(app.authorities.filter((a) => a.availability === 'usable' || a.availability === 'time_shift'));
+	const probed = $derived(app.authorities.filter((a) => a.availability === 'usable' || a.availability === 'time_shift' || a.availability === 'rate_limited'));
 	const neverProbed = $derived(app.authorities.filter((a) => a.availability === 'terms' || a.availability === 'weak_algorithm'));
 	const selected = $derived(probed.map((a) => a.id).filter((id) => !hidden.includes(id)));
 	const toggle = (id: string, on: boolean) => (hidden = on ? hidden.filter((x) => x !== id) : [...hidden, id]);
@@ -225,8 +225,8 @@
 		border-radius: var(--radius-small);
 		border: 1px solid var(--line);
 		background: var(--raised);
-		font-weight: 500;
-		font-size: 13px;
+		font-weight: 400;
+		font-size: var(--fs-s);
 		color: var(--muted);
 		cursor: pointer;
 	}
@@ -243,7 +243,7 @@
 		height: 15px;
 	}
 	.overview {
-		font-size: 13.5px;
+		font-size: var(--fs-s);
 	}
 	.overview td,
 	.overview th {

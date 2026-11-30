@@ -12,6 +12,18 @@
 			"size": 480519,
 			"content_type": "text/html",
 			"file": "2026-11-26_order-no-315-of-the-minister-of-justice-of-georgia-consolidated.html"
+		},
+		{
+			"url": "https://matsne.gov.ge/ka/document/view/4240656",
+			"title": "Order No. 315 of the Minister of Justice of Georgia (consolidated)",
+			"version": "2025-10-02",
+			"lang": "ka",
+			"retrieved": "2026-11-27",
+			"last_seen": "2026-11-27",
+			"sha256": "b7cc8954b3807fe73660205dc5bdd9e1c0a964a1f2211f3b0d54aac2a99c9432",
+			"size": 480519,
+			"content_type": "text/html",
+			"file": "2026-11-27_order-no-315-of-the-minister-of-justice-of-georgia-consolidated.html"
 		}
 	],
 	"failures": []

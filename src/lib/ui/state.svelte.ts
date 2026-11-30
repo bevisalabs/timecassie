@@ -10,11 +10,18 @@ export const app = $state({
 	loadError: false,
 	/** Authority ids a stamp will use. */
 	selected: [] as string[],
-	/** The selection last made by hand on the Authorities tab, kept in this browser. */
-	custom: null as string[] | null,
-	/** A receipt handed from the stamp panel to the verify panel. */
-	handover: null as ReceiptFile | null
+	/**
+	 * A receipt handed from the stamp panel to the verify panel, with the plain SHA-256 of
+	 * the stamped files (so the salt step and the match are checked at once) and the name
+	 * it was downloaded under.
+	 */
+	handover: null as { file: ReceiptFile; documents: { name: string; hash: string }[]; savedAs: string } | null
 });
+
+/** What a stamp uses until the visitor chooses: the community-run authorities. */
+export function preselection(): string[] {
+	return app.authorities.filter((a) => a.availability === 'usable' && a.quality === 'community').map((a) => a.id);
+}
 
 export function operatorsIn(ids: string[]): number {
 	return new Set(app.authorities.filter((a) => ids.includes(a.id)).map((a) => a.operator)).size;
@@ -25,30 +32,8 @@ export function select(ids: string[]): void {
 	app.selected = [...new Set(ids)].filter((id) => allowed.has(id)).sort();
 }
 
-const CUSTOM_KEY = 'customSelection';
-
-/** A selection made by hand on the Authorities tab: becomes the custom selection. */
-export function setCustom(ids: string[]): void {
-	select(ids);
-	app.custom = [...app.selected];
-	try {
-		localStorage.setItem(CUSTOM_KEY, JSON.stringify(app.custom));
-	} catch {
-		// kept for this visit only
-	}
-}
-
-function storedCustom(): string[] | null {
-	try {
-		const value: unknown = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? 'null');
-		return Array.isArray(value) && value.every((v) => typeof v === 'string') ? value : null;
-	} catch {
-		return null;
-	}
-}
-
 export function toggle(id: string, on: boolean): void {
-	setCustom(on ? [...app.selected, id] : app.selected.filter((x) => x !== id));
+	select(on ? [...app.selected, id] : app.selected.filter((x) => x !== id));
 }
 
 /** Load the authority list (and once, the service description). Called on mount and periodically. */
@@ -56,7 +41,8 @@ export async function refresh(): Promise<void> {
 	try {
 		const [list, service] = await Promise.all([
 			fetch('/api/v1/authorities').then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
-			app.service ?? fetch('/api/v1/service').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+			// Re-read every time: the clock status decides whether stamping is possible.
+			fetch('/api/v1/service').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
 		]);
 		const first = !app.loaded;
 		app.authorities = list.authorities;
@@ -64,10 +50,7 @@ export async function refresh(): Promise<void> {
 		app.service = service;
 		app.loaded = true;
 		app.loadError = false;
-		if (first) {
-			app.custom = storedCustom();
-			select(app.custom ?? app.authorities.filter((a) => a.in_default).map((a) => a.id));
-		}
+		if (first) select(preselection());
 	} catch {
 		app.loadError = true;
 	}

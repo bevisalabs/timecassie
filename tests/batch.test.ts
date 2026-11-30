@@ -52,12 +52,12 @@ describe('one tree for several requests', () => {
 		expect(rb.anchor).toMatchObject({ index: 0, size: 1 });
 
 		for (const r of [ra, rb, rc]) {
-			const report = await verifyReceipt(JSON.parse(JSON.stringify(r)), { trust: w.container.registry.trustList(), documentHashes: r.hashes.map((h) => h.hash) });
+			const report = await verifyReceipt(JSON.parse(JSON.stringify(r)), { ...w.container.registry.verifier(), documentHashes: r.hashes.map((h) => h.hash) });
 			expect(report.checks.filter((x) => x.status === 'fail')).toEqual([]);
 			expect(report.valid).toBe(true);
 		}
 		// a hash from another request is not covered by this receipt
-		const foreign = await verifyReceipt(ra, { trust: w.container.registry.trustList(), documentHash: HASH });
+		const foreign = await verifyReceipt(ra, { ...w.container.registry.verifier(), documentHash: HASH });
 		expect(foreign.checks.map((x) => x.code)).toContain('document_mismatch');
 	});
 
@@ -85,11 +85,11 @@ describe('one tree for several requests', () => {
 		w.calendar.confirmed = true;
 		const upgraded = await s.upgrade(receipts[2]);
 		expect(upgraded).toMatchObject({ changed: true, anchored: true });
-		const online = await verifyReceipt(JSON.parse(JSON.stringify(upgraded.receipt)), { trust: w.container.registry.trustList(), online: { fetch: w.onlineFetch } });
+		const online = await verifyReceipt(JSON.parse(JSON.stringify(upgraded.receipt)), { ...w.container.registry.verifier(), online: { fetch: w.onlineFetch } });
 		expect(online.anchor.state).toBe('confirmed');
 		const moved = JSON.parse(JSON.stringify(receipts[1]));
 		moved.anchor.index = 0;
-		expect((await verifyReceipt(moved, { trust: w.container.registry.trustList() })).checks.map((c) => c.code)).toContain('anchor_commit_bad');
+		expect((await verifyReceipt(moved, { ...w.container.registry.verifier() })).checks.map((c) => c.code)).toContain('anchor_commit_bad');
 	});
 });
 
@@ -129,7 +129,7 @@ describe('batched mode through the API', () => {
 			const receipt = Receipt.parse(done.json);
 			expect(receipt.tree).toMatchObject({ size: 3, closed_ms: first.json.ready_at_ms });
 			expect(receipt.hashes.map((h) => h.hash)).toEqual([HASH]);
-			expect((await verifyReceipt(receipt, { trust: w.container.registry.trustList(), documentHash: HASH })).valid).toBe(true);
+			expect((await verifyReceipt(receipt, { ...w.container.registry.verifier(), documentHash: HASH })).valid).toBe(true);
 
 			expect((await call(getStamp as Handler, '/api/v1/stamps/' + 'f'.repeat(32), {}, { ticket: 'f'.repeat(32) })).status).toBe(404);
 			expect((await call(getStamp as Handler, '/api/v1/stamps/x', {}, { ticket: 'x' })).status).toBe(404);

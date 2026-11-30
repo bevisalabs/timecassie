@@ -6,6 +6,8 @@ build/
 !.env.example
 data/
 service_key.pem
+# Users file for AUTH_MODE=password (password hashes): never committed.
+secrets/
 *.pem.key
 __pycache__/
 *.pyc

@@ -89,8 +89,31 @@ export interface VerifiedToken {
 	signer: string;
 	chain: string[];
 	algorithm: string;
+	/** Stated accuracy (RFC 3161 section 2.4.2), rounded up to whole ms; null when the token states none. */
 	accuracy_ms: number | null;
+	/** Granularity of genTime: 1000 for whole seconds, 100, 10 or 1 for fractional digits. */
+	resolution_ms: number;
 	qualified_statement: boolean;
+}
+
+/**
+ * Resolution of a GeneralizedTime as encoded (RFC 3161 section 2.4.2: "YYYYMMDDhhmmss[.s...]Z",
+ * fraction digits without trailing zeros). The time is truncated to it, never rounded up.
+ */
+export function resolutionOf(generalizedTime: string): number {
+	const m = /^\d{14}(?:\.(\d+))?Z$/.exec(generalizedTime);
+	if (!m) throw new TokenError('malformed', 'genTime is not a valid GeneralizedTime');
+	const digits = m[1]?.length ?? 0;
+	return digits >= 3 ? 1 : 10 ** (3 - digits);
+}
+
+function rawGenTime(tstBytes: Uint8Array): string {
+	const seq = parse(tstBytes);
+	const fields = seq instanceof asn1js.Sequence ? seq.valueBlock.value : [];
+	const gen = fields.find((f) => f instanceof asn1js.GeneralizedTime) as asn1js.GeneralizedTime | undefined;
+	if (!gen) throw new TokenError('malformed', 'token has no genTime');
+	// After parsing, the encoded characters are in valueHexView (valueBlock.value stays empty).
+	return new TextDecoder('ascii').decode(gen.valueBlock.valueHexView);
 }
 
 /**
@@ -328,6 +351,7 @@ export async function verifyToken(input: VerifyTokenInput): Promise<VerifiedToke
 	const path = await buildPath(signer, pool, anchors, time);
 
 	const accuracy = tst.accuracy;
+	const resolution = resolutionOf(rawGenTime(tstBytes));
 	const signatureName = SIGNATURE_NAMES[signerInfo.signatureAlgorithm.algorithmId] ?? signerInfo.signatureAlgorithm.algorithmId;
 	const digestName = DIGEST_NAMES[signerInfo.digestAlgorithm.algorithmId] ?? signerInfo.digestAlgorithm.algorithmId;
 	return {
@@ -337,7 +361,9 @@ export async function verifyToken(input: VerifyTokenInput): Promise<VerifiedToke
 		signer: distinguishedName(signer.subject),
 		chain: path.map((c) => distinguishedName(c.subject)),
 		algorithm: `${signatureName} / ${digestName}`,
-		accuracy_ms: accuracy ? (accuracy.seconds ?? 0) * 1000 + (accuracy.millis ?? 0) : null,
+		// Missing parts of a present accuracy count as zero (RFC 3161 section 2.4.2).
+		accuracy_ms: accuracy ? (accuracy.seconds ?? 0) * 1000 + (accuracy.millis ?? 0) + Math.ceil((accuracy.micros ?? 0) / 1000) : null,
+		resolution_ms: resolution,
 		qualified_statement: indexOf(tstBytes, QUALIFIED_STATEMENT) !== -1
 	};
 }

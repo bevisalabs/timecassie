@@ -1,0 +1,1937 @@
+{
+	"format": "timecassie-trust-v1",
+	"updated": "2026-11-27",
+	"authorities": [
+		{
+			"id": "digicert",
+			"name": "DigiCert Timestamp Responder",
+			"operator": "DigiCert",
+			"url": "http://timestamp.digicert.com",
+			"country": "US",
+			"region": "americas",
+			"quality": "public-ca",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFkDCCA3igAwIBAgIQBZsbV56OITLiOQe9p3d1XDANBgkqhkiG9w0BAQwFADBiMQswCQYDVQQGEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3d3cuZGlnaWNlcnQuY29tMSEwHwYDVQQDExhEaWdpQ2VydCBUcnVzdGVkIFJvb3QgRzQwHhcNMTMwODAxMTIwMDAwWhcNMzgwMTE1MTIwMDAwWjBiMQswCQYDVQQGEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3d3cuZGlnaWNlcnQuY29tMSEwHwYDVQQDExhEaWdpQ2VydCBUcnVzdGVkIFJvb3QgRzQwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQC/5pBzaN675F1KPDAiMGkz7MKnJS7JIT3yithZwuEppz1Yq3aaza57G4QNxDAf8xukOBbrVsaXbR2rsnnyyhHS5F/WBTxSD1Ifxp4VpX6+n6lXFllVcq9ok3DCsrp1mWpzMpTREEQQLt+C8weE5nQ7bXHiLQwb7iDVySAdYyktzuxeTsiT+CFhmzTrBcZe7FsavOvJz82sNEBfsXpm7nfISKhmV1efVFiODCu3T6cw2Vbuyntd463JT17lNecxy9qTXtyOj4DatpGYQJB5w3jHtrHEtWoYOAMQjdjUN6QuBX2I9YI+EJFwq1WCQTLX2wRzKm6RAXwhTNS8rhsDdV14Ztk6MUSaM0C/CNdaSaTC5qmgZ92kJ7yhTzm1EVgX9yRcRo9k98FpiHaYdj1ZXUJ2h4mXaXpI8OCiEhtmmnTK3kse5w5jrubU75KSOp493ADkRSWJtppEGSt+wJS00mFt6zPZxd9LBADMfRyVw4/3IbKyEbe7f/LVjHAsQWCqsWMYRJUadmJ+9oCw++hkpjPRiQfhvbfmQ6QYuKZ3AeEPlAwhHbJUKSWJbOUOUlFHdL4mrLZBdd56rF+NP8m800ERElvlEFDrMcXKchYiCd98THU/Y+whX8QgUWtvsauGi0/C1kVfnSD8oR7FwI+isX4KJpn15GkvmB0t9dmpsh3lGwIDAQABo0IwQDAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBhjAdBgNVHQ4EFgQU7NfjgtJxXWRM3y5nP+e6mK4cD08wDQYJKoZIhvcNAQEMBQADggIBALth2X2pbL4XxJEbw6GiAI3jZGgPVs93rnD5/ZpKmbnJeFwMDF/k5hQpVgs2SV1EY+CtnJYYZhsjDT156W1r1lT40jzBQ0CuHVD1UvyQO7uYmWlrx8GnqGikJ9yd+SeuMIW59mdNOj6PWTkiU0TryF0Dyu1Qen1iIQqAyHNm0aAFYF/opbSnr6j3bTWcfFqK1qI4mfN4i/RN0iAL3gTujJtHgXINwBQy7zBZLq7gcfJW5GqXb5JQbZaNaHqasjYUegbyJLkJEVDXCLG4iXqEI2FCKeWjzaIgQdfRnGTZ6iahixTXTBmyUEFxPT9NcCOGDErcgdLMMpSEDQgJlxxPwO5rIHQw0uA5NBCFIRUBCOhVMt5xSdkoF1BN5r5N0XWs0Mr7QbhDparTwwVETyw2m+L64kW4I1NsBm9nVX9GtUw/bihaeSbSpKhil9Ie4u1Ki7wb/UdKDd9nZn6yW0HQO+T0O/QEY+nvwlQAUaCKKsnOeMzV6ocEGLPOr0mIr/OSmbaz5mEP0oUA51Aa5BuVnRmhuZyxm7EAHu/QD09CbMkKvO5D+jpxpchNJqU1/YldvIViHTLSoCtU7ZpXwdv6EM8Zt4tKG48BtieVU+i2iW1bvGjUI+iLUaJW+fCmgKDWHrO8Dw9TdSmq6hN35N6MgSGtBxBHEa2HPQfRdbzP82Z+",
+					"sha256": "552f7bdcf1a7af9e6ce672017f4f12abf77240c78e761ac203d1d9d20ac89988",
+					"source": "system-store",
+					"subject": "CN=DigiCert Trusted Root G4,OU=www.digicert.com,O=DigiCert Inc,C=US"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "not_addressed",
+				"conditions": [
+					{
+						"code": "reasonable_use"
+					},
+					{
+						"code": "purpose_code_signing"
+					}
+				],
+				"summary": "No timestamp-specific terms. The CP/CPS recommends the service for signed code. The Master Services Agreement, if it binds anonymous users, forbids making the services available to third parties or using them as a service bureau; the acceptable use policy forbids overburdening.",
+				"contact": "policy@digicert.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://knowledge.digicert.com/general-information/rfc3161-compliant-time-stamp-authority-server",
+						"title": "DigiCert RFC3161 TSA server knowledge base",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/Master-Services-Agreement.pdf",
+						"title": "DigiCert Master Services Agreement",
+						"version": "2025-09-01",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-online-services-acceptable-use-policy.pdf",
+						"title": "DigiCert Online Services Acceptable Use Policy",
+						"version": "2019-03",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-public-trust-cp-cps-v7-10.pdf",
+						"title": "DigiCert Public Trust CP/CPS",
+						"version": "7.10",
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "digicert"
+			},
+			"technical_block": null,
+			"default": true,
+			"enabled": true
+		},
+		{
+			"id": "quovadis",
+			"name": "DigiCert Europe (QuoVadis) EU TSA",
+			"operator": "DigiCert",
+			"url": "http://ts.quovadisglobal.com/eu",
+			"country": "NL",
+			"region": "eu",
+			"quality": "qualified",
+			"quality_evidence": {
+				"list_country": "NL",
+				"provider": "DigiCert Europe Netherlands B.V.",
+				"service": "DigiCert QV G3 TS Europe RSA4096 SHA256 2025 CA1",
+				"matched": "issuer",
+				"checked": "2026-11-26"
+			},
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFYDCCA0igAwIBAgIUeFhfLq0sGUvjNwc1NBMotZbUZZMwDQYJKoZIhvcNAQELBQAwSDELMAkGA1UEBhMCQk0xGTAXBgNVBAoTEFF1b1ZhZGlzIExpbWl0ZWQxHjAcBgNVBAMTFVF1b1ZhZGlzIFJvb3QgQ0EgMSBHMzAeFw0xMjAxMTIxNzI3NDRaFw00MjAxMTIxNzI3NDRaMEgxCzAJBgNVBAYTAkJNMRkwFwYDVQQKExBRdW9WYWRpcyBMaW1pdGVkMR4wHAYDVQQDExVRdW9WYWRpcyBSb290IENBIDEgRzMwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCgvlAQjunybEC0BJyFuTHK3C3kEakEPBtVwedYMB0ktMPvhd6MLOHBPd+C5k+tR4ds7FtJwUrVu4/sh6x/gpqG7D0DmVIB0jWerNrwU8lmPNSsAgHaJNM7qAJGr6Qc4/hzWHa39g6QDbXwz8z6+cZM5cOGMAqNF34168Xfuw6cwI2H44g4hWf6Pser4BOcBRiYz5P1sZK0/CPTz9XEJ0ngnjybCKOLXSoh4Pw5qlPafX7PGglTvF0FBM+hSo+LdoINofjSxxR3W5A2B4GbPgb6Ul5jxaYA/qXpUhtStZI5cgMJYr2wYBZupt0lwgNm3fME0UDiTouG9G/lg6AnhF4EwfWQvTA9xO+oabw4m6SkltFi2mnAAZauy8RRNOoMqv8hjlmPSlzkYZqn0ukqeI1RPToV7qJZjqlc3sX5kCLliEVx3ZGZbHqfPT2YfF72vhZooF6uCyP8Wg+qInYtyaEQHeTTRCOQiJ/GKubX9ZqzWB4vMIkIG1SitZgj7Ah3HJVdYdHLiZxfokqRmu8hqkkWCKi9YSgxyXSthfbZxbGL0eUQMk1fiyA6PEkfM4VZDdvLCXVDaXP7a3F98N/ETH3Goy7IlXnLc6KOTk0k+17kBL5yG6YnLUlamXrXXAkgt3+UuU/xDRxeiEIbEbfnkduebPRq34wGmAOtzCjvpUfzUwIDAQABo0IwQDAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAdBgNVHQ4EFgQUo5fW816iEOGrRZ88F2Q87gFwnMwwDQYJKoZIhvcNAQELBQADggIBABj6W3X8PnrHX3fHyt/PX8MSxEBd1DKquGrX1RUVRpgjpeaQWxiZTOOtQqOCMTaIzen7xASWSIsBx40Bz1szBpZGZnQdT+3Btrm0DWHMY37XLneMlhwqI2hrhVd2cDMT/uFPpiN3GPoajOi9ZcnPP/TJF9zrx7zABC4tRi9pZsMbj/7sPtPKlL92CiUNqXsCHKnQO18LwIE6PWThv6ctTr1NxNgpxiIY0MWscgKCP6o6ojoilzHdCGPDdRS5YCgtW2jgFqlmgiNR9etT2DGbe+m3nUvriBbP+V04ikkwj+3x6xn0dxoxGE1nVGwvb2X52z3sIexe9PSLymBlVNFxZPT5pqOBMzYzcfCkeF9OrYMh3jRJjehZrJ3ydlo28hP0r+AJx2EqbPfgna67hkooby7utHnNkDPDs3b69fBsnQGQ+p6Q9pxyz0fawx/kNSBT8lTR32GDpgLiJTjehTItXnOQUl1CxM49S+H5GYQd1aJQzEH7QRTDvdbJWqNjZgKAvQU6O0ec7AAmTPWIUb+oI38YB7AL7YsmoWTTYUrrXJ/es69nA7Mf3W1daWhpq1467HxpvMc7hU6eFbm0FU/DlXpY18ls6Wy58yljXrQs8C097Vpl4KlbQMJImYFtnh8GKjwStIsPm6Ik8KaN1nrgS7ZklmOVhMJKzRwuJIczYOXD",
+					"sha256": "8a866fd1b276b57e578e921c65828a2bed58e9f2f288054134b7f1f4bfc9cc74",
+					"source": "system-store",
+					"subject": "CN=QuoVadis Root CA 1 G3,O=QuoVadis Limited,C=BM"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "contract_required"
+					}
+				],
+				"summary": "Time-Stamp Policy and Practice Statement section 5.3: the user community includes only contracted Subscribers and their Relying Parties; DigiCert Europe does not provide public time-stamp services.",
+				"contact": "policy@digicert.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-europe-tspp-3-01.pdf",
+						"title": "DigiCert Europe Time-Stamp Policy and Practice Statement",
+						"version": "3.1 (effective 2026-10-14)",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicerteurope-tspps.pdf",
+						"title": "DigiCert Europe Time-Stamp Policy and Practice Statement (archived)",
+						"version": "3.0 (2025-11-07)",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.digicert.com/legal-repository/europe",
+						"title": "DigiCert Europe legal repository",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "quovadis"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "quovadis-ch",
+			"name": "DigiCert Switzerland (QuoVadis) TSA",
+			"operator": "DigiCert",
+			"url": "http://tsa.quovadisglobal.com/TSS/HttpTspServer",
+			"country": "CH",
+			"region": "europe",
+			"quality": "public-ca",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "3072",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFYDCCA0igAwIBAgIUeFhfLq0sGUvjNwc1NBMotZbUZZMwDQYJKoZIhvcNAQELBQAwSDELMAkGA1UEBhMCQk0xGTAXBgNVBAoTEFF1b1ZhZGlzIExpbWl0ZWQxHjAcBgNVBAMTFVF1b1ZhZGlzIFJvb3QgQ0EgMSBHMzAeFw0xMjAxMTIxNzI3NDRaFw00MjAxMTIxNzI3NDRaMEgxCzAJBgNVBAYTAkJNMRkwFwYDVQQKExBRdW9WYWRpcyBMaW1pdGVkMR4wHAYDVQQDExVRdW9WYWRpcyBSb290IENBIDEgRzMwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCgvlAQjunybEC0BJyFuTHK3C3kEakEPBtVwedYMB0ktMPvhd6MLOHBPd+C5k+tR4ds7FtJwUrVu4/sh6x/gpqG7D0DmVIB0jWerNrwU8lmPNSsAgHaJNM7qAJGr6Qc4/hzWHa39g6QDbXwz8z6+cZM5cOGMAqNF34168Xfuw6cwI2H44g4hWf6Pser4BOcBRiYz5P1sZK0/CPTz9XEJ0ngnjybCKOLXSoh4Pw5qlPafX7PGglTvF0FBM+hSo+LdoINofjSxxR3W5A2B4GbPgb6Ul5jxaYA/qXpUhtStZI5cgMJYr2wYBZupt0lwgNm3fME0UDiTouG9G/lg6AnhF4EwfWQvTA9xO+oabw4m6SkltFi2mnAAZauy8RRNOoMqv8hjlmPSlzkYZqn0ukqeI1RPToV7qJZjqlc3sX5kCLliEVx3ZGZbHqfPT2YfF72vhZooF6uCyP8Wg+qInYtyaEQHeTTRCOQiJ/GKubX9ZqzWB4vMIkIG1SitZgj7Ah3HJVdYdHLiZxfokqRmu8hqkkWCKi9YSgxyXSthfbZxbGL0eUQMk1fiyA6PEkfM4VZDdvLCXVDaXP7a3F98N/ETH3Goy7IlXnLc6KOTk0k+17kBL5yG6YnLUlamXrXXAkgt3+UuU/xDRxeiEIbEbfnkduebPRq34wGmAOtzCjvpUfzUwIDAQABo0IwQDAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAdBgNVHQ4EFgQUo5fW816iEOGrRZ88F2Q87gFwnMwwDQYJKoZIhvcNAQELBQADggIBABj6W3X8PnrHX3fHyt/PX8MSxEBd1DKquGrX1RUVRpgjpeaQWxiZTOOtQqOCMTaIzen7xASWSIsBx40Bz1szBpZGZnQdT+3Btrm0DWHMY37XLneMlhwqI2hrhVd2cDMT/uFPpiN3GPoajOi9ZcnPP/TJF9zrx7zABC4tRi9pZsMbj/7sPtPKlL92CiUNqXsCHKnQO18LwIE6PWThv6ctTr1NxNgpxiIY0MWscgKCP6o6ojoilzHdCGPDdRS5YCgtW2jgFqlmgiNR9etT2DGbe+m3nUvriBbP+V04ikkwj+3x6xn0dxoxGE1nVGwvb2X52z3sIexe9PSLymBlVNFxZPT5pqOBMzYzcfCkeF9OrYMh3jRJjehZrJ3ydlo28hP0r+AJx2EqbPfgna67hkooby7utHnNkDPDs3b69fBsnQGQ+p6Q9pxyz0fawx/kNSBT8lTR32GDpgLiJTjehTItXnOQUl1CxM49S+H5GYQd1aJQzEH7QRTDvdbJWqNjZgKAvQU6O0ec7AAmTPWIUb+oI38YB7AL7YsmoWTTYUrrXJ/es69nA7Mf3W1daWhpq1467HxpvMc7hU6eFbm0FU/DlXpY18ls6Wy58yljXrQs8C097Vpl4KlbQMJImYFtnh8GKjwStIsPm6Ik8KaN1nrgS7ZklmOVhMJKzRwuJIczYOXD",
+					"sha256": "8a866fd1b276b57e578e921c65828a2bed58e9f2f288054134b7f1f4bfc9cc74",
+					"source": "system-store",
+					"subject": "CN=QuoVadis Root CA 1 G3,O=QuoVadis Limited,C=BM"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "contract_required"
+					}
+				],
+				"summary": "Covered by the same DigiCert Europe Time-Stamp Policy and Practice Statement (ZertES time-stamp units listed in section 4.3): only contracted Subscribers, no public time-stamp services.",
+				"contact": "policy@digicert.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.digicert.com/content/dam/digicert/pdfs/legal/digicert-europe-tspp-3-01.pdf",
+						"title": "DigiCert Europe Time-Stamp Policy and Practice Statement",
+						"version": "3.1 (effective 2026-10-14)",
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "quovadis"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "sectigo",
+			"name": "Sectigo Public Time Stamping",
+			"operator": "Sectigo",
+			"url": "http://timestamp.sectigo.com",
+			"country": "GB",
+			"region": "europe",
+			"quality": "public-ca",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-384"
+			},
+			"trust_anchors": [
+				{
+					"der": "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",
+					"sha256": "e793c9b02fd8aa13e21c31228accb08119643b749c898964b1746d46c3d4cbd2",
+					"source": "system-store",
+					"subject": "CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [
+				"http://timestamp.comodoca.com",
+				"http://timestamp.entrust.net/TSS/RFC3161sha2TS"
+			],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "purpose_code_signing"
+					},
+					{
+						"code": "subscribers_only"
+					},
+					{
+						"code": "delay_between_requests",
+						"params": {
+							"seconds": 15
+						}
+					}
+				],
+				"summary": "Code Signing CP/CPS 6.8: the Sectigo TSAs are intended only for signing software in conjunction with a Sectigo code-signing certificate. The web page asks for 15 seconds or more between scripted requests. The legacy Comodo and Entrust URLs return tokens from the same signer.",
+				"contact": "legalnotices@sectigo.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.sectigo.com/uploads/legal/Code-Signing-Certification-Practice-Statement-1.0.9.pdf",
+						"title": "Sectigo Code Signing CP/CPS",
+						"version": "1.0.9",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.sectigo.com/uploads/legal/Document-Signing-Combined-CP-CPS-v1.1.1.pdf",
+						"title": "Sectigo Document Signing CP/CPS",
+						"version": "1.1.1",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.sectigo.com/uploads/backgrounds/United-Terms-and-Conditions-Online-Version-v1.1.pdf",
+						"title": "Sectigo United Terms and Conditions",
+						"version": "1.1",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.sectigo.com/terms-of-use",
+						"title": "Sectigo website terms of use",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.sectigo.com/uploads/backgrounds/Sectigo-Relying-Party-Agreement-v2.6.pdf",
+						"title": "Sectigo Relying Party Agreement",
+						"version": "2.6",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://help.sectigostore.com/support/solutions/articles/22000266029",
+						"title": "Sectigo help: Comodo time stamping service expiration",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.sectigo.com/uploads/legal/EntrustPolicyArchive/Entrust_CPS_3.28.pdf",
+						"title": "Entrust CPS (Sectigo archive)",
+						"version": "3.28",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://sectigo.com/resource-library/time-stamping-server",
+						"title": "Sectigo time-stamping server page",
+						"version": null,
+						"lang": "en",
+						"archive": false
+					}
+				],
+				"archive": "sectigo"
+			},
+			"technical_block": null,
+			"default": true,
+			"enabled": true
+		},
+		{
+			"id": "sectigo-qualified",
+			"name": "Sectigo Qualified Time Stamping",
+			"operator": "Sectigo",
+			"url": "http://timestamp.sectigo.com/qualified",
+			"country": "ES",
+			"region": "eu",
+			"quality": "qualified",
+			"quality_evidence": {
+				"list_country": "ES",
+				"provider": "Sectigo (Europe) SL",
+				"service": "Sectigo Qualified Time Stamping CA",
+				"matched": "issuer",
+				"checked": "2026-11-26"
+			},
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-384"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIGKDCCBBCgAwIBAgIQDNqDAdPzKA5xzbAoo1LGWzANBgkqhkiG9w0BAQwFADBeMQswCQYDVQQGEwJFUzEcMBoGA1UEChMTU2VjdGlnbyAoRXVyb3BlKSBTTDExMC8GA1UEAxMoU2VjdGlnbyBRdWFsaWZpZWQgVGltZSBTdGFtcGluZyBSb290IFI0NTAeFw0yMDEwMDUwMDAwMDBaFw0zNTEwMDQyMzU5NTlaMFwxCzAJBgNVBAYTAkVTMRwwGgYDVQQKExNTZWN0aWdvIChFdXJvcGUpIFNMMS8wLQYDVQQDEyZTZWN0aWdvIFF1YWxpZmllZCBUaW1lIFN0YW1waW5nIENBIFIzNTCCAaIwDQYJKoZIhvcNAQEBBQADggGPADCCAYoCggGBAIGXjuY4bMcH4zfMnKyiI8bc1YG1r8kMzKHGFUv/OUub4wrzLQPQtIwYsiWHPpg2m5MCzKSeukDGqas4qgUlF/6hubH6oTgF2QQikREw2nQrV8PFTZIVE8lObaZCurwwn4lppJmUL1WoqLxHZClrvTSEUYlsF1ZVqDXe5jyKS4PBc83dLroEn6nuITBhE+z5DGCv97HV3UhMcIJMuKTZmQrtiUjH0ozg3lnzVPI2T8y3A17APyWJbLmsf3waY54vIGq0rAdLLbbwPRUGWYHZU4W7nkgJfIiLQIfa+d0T/1FG4yPJXTWK1wnLZC6lDXUbfZSOxoP2eQC20g7Mz6jRlGPdYQJqVaIGajPrEUYuiNJ+AuYQnMDMItwMqrv8BjygtElg/wm9lg1GBK4J2gbsZY4PYmZVkFTecockAsF0Tdf7nsdMbTw5Ta7fFyNDohdSq0jgB3L19X8SjTQYC99beCY1RPU3B9ZG02Zrl6yiPVORLbbULioWavwK56L0TLdDywIDAQABo4IBYjCCAV4wHwYDVR0jBBgwFoAUWYGow4Vk5+NEpGlSJpRT9jsN7t4wHQYDVR0OBBYEFGEAP3fZ/+o50pGlHL6dNcd4XqRnMA4GA1UdDwEB/wQEAwIBhjASBgNVHRMBAf8ECDAGAQH/AgEAMBMGA1UdJQQMMAoGCCsGAQUFBwMIMBEGA1UdIAQKMAgwBgYEVR0gADBPBgNVHR8ESDBGMESgQqBAhj5odHRwOi8vY3JsLnNlY3RpZ28uY29tL1NlY3RpZ29RdWFsaWZpZWRUaW1lU3RhbXBpbmdSb290UjQ1LmNybDB/BggrBgEFBQcBAQRzMHEwSgYIKwYBBQUHMAKGPmh0dHA6Ly9jcnQuc2VjdGlnby5jb20vU2VjdGlnb1F1YWxpZmllZFRpbWVTdGFtcGluZ1Jvb3RSNDUuY3J0MCMGCCsGAQUFBzABhhdodHRwOi8vb2NzcC5zZWN0aWdvLmNvbTANBgkqhkiG9w0BAQwFAAOCAgEAGKD7dlJ2eo2soxTBIqBkTHErw6HmVmrdjKjivyVzyKeU1V9GUzLKG5YwIx1zuSiU8Mg2vwb4MZmSI7278CBZAEnGyJ745e8zdFmLb4N/I9HvYGh/4YHCWEGBOkJF2Viuctf4JszgyGgEixEKDqEN79sLy5HlUyEQbkXEShYePAPH0IdioWor4wdWw4JvcWgt7N88KD7bjNf2dfQCEEcLTtbcVtg06xdL7Bq942zCEOeAS3tVfef1fvLMjrIMOu2yjCXqK7QjaYqYiZFJ5FAKPioZdHKWYe22XQrtkvB6kBkIktdT7WG/toLkNQszK4w8mVFSFx0V7h97nh1Q9VtOt0s/2AJshPOt0KBE0Z6FD88eN6pZ11J/1owa0x41+BPBhcQSG7jVt9VCml3saGiO787VADMzJldVr5wb9mGmO8mByW6VIRE+VAgyY7AYDLJxftzvjptVQPM63Hkilqxib7WfTAHqLb8gEEZmJc2Hcit10i2q8xlgLD8ADWckMkhQVKjJuI1RzTQshOFHDTC+ZvuAthQ+7EnTfnBsVXQOtSqo7j6NWa6SAoDHoXxjPBi92xxmgMeO9cmf1kTKPgdNYLyCcOcXaryDLpRQbJkorzbEJULq6i53cQsdTbeu5gPYoH+xUiuOGzTMPtZh2IJJMGOPkAcLEwgZGkdIzf4i97U=",
+					"sha256": "cd0a3e00a1bdae3a159fa9e3d70f8e664f560fdce16357cbe440ed0b0d88244f",
+					"source": "trusted-list",
+					"subject": "CN=Sectigo Qualified Time Stamping CA R35,O=Sectigo (Europe) SL,C=ES"
+				}
+			],
+			"clock": {
+				"statements": [
+					{
+						"source": "policy",
+						"accuracy_ms": 1000,
+						"document": "docs/terms/sectigo-qualified/2026-11-26_sectigo-eidas-tsa-disclosure-statement.pdf",
+						"url": "https://www.sectigo.com/uploads/legal/eIDAS/Sectigo-eIDAS-TSA-Disclosure-Statement-1.0.6.pdf",
+						"section": "Limits of use",
+						"quote": "The Sectigo TSA assures time with ±1 second of a trusted UTC time source. If a trusted UTC time source cannot be acquired the time stamp will not be issued.",
+						"translation": null,
+						"found": "2026-11-27"
+					},
+					{
+						"source": "token",
+						"accuracy_ms": 1000,
+						"resolution_ms": 1000,
+						"observed": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "not_addressed",
+				"conditions": [
+					{
+						"code": "delay_between_requests",
+						"params": {
+							"seconds": 15
+						}
+					},
+					{
+						"code": "fees_above_quota"
+					},
+					{
+						"code": "inform_relying_parties"
+					}
+				],
+				"summary": "eIDAS TSA documents allow any application needing proof of existence and say Sectigo may charge fees. Nothing found on anonymous use of the public URL. The web page asks for 15 seconds or more between scripted requests. Customer terms (no overloading, no resale, no similar service) may apply.",
+				"contact": "legalnotices@sectigo.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.sectigo.com/uploads/legal/eIDAS/Sectigo-eIDAS-TSA-Disclosure-Statement-1.0.6.pdf",
+						"title": "Sectigo eIDAS TSA Disclosure Statement",
+						"version": "1.0.6 (effective 2026-03-18)",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.sectigo.com/uploads/legal/eIDAS/Sectigo_eIDAS_TSPPS_v1.1.1.pdf",
+						"title": "Sectigo eIDAS TSA Policy and Practice Statement",
+						"version": "1.1.1 (effective 2024-10-25)",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.sectigo.com/uploads/backgrounds/ET-Terms-of-Use-v1.1.pdf",
+						"title": "Sectigo ET Terms of Use",
+						"version": "1.1",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://sectigo.com/resource-library/time-stamping-server",
+						"title": "Sectigo time-stamping server page",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "sectigo-qualified"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "globalsign",
+			"name": "GlobalSign TSA",
+			"operator": "GlobalSign",
+			"url": "http://timestamp.globalsign.com/tsa/r6advanced1",
+			"country": "BE",
+			"region": "eu",
+			"quality": "public-ca",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "3072",
+				"digest": "SHA-384"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFgzCCA2ugAwIBAgIORea7A4Mzw4VlSOb/RVEwDQYJKoZIhvcNAQEMBQAwTDEgMB4GA1UECxMXR2xvYmFsU2lnbiBSb290IENBIC0gUjYxEzARBgNVBAoTCkdsb2JhbFNpZ24xEzARBgNVBAMTCkdsb2JhbFNpZ24wHhcNMTQxMjEwMDAwMDAwWhcNMzQxMjEwMDAwMDAwWjBMMSAwHgYDVQQLExdHbG9iYWxTaWduIFJvb3QgQ0EgLSBSNjETMBEGA1UEChMKR2xvYmFsU2lnbjETMBEGA1UEAxMKR2xvYmFsU2lnbjCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAJUH6HPKZvnsFMp7PPcNCPG0RQssgrRIxutbPK6DuEGSMxSkb3/pKszGsIhrxbaJ0cay/xTOURQh7ErdG1rG1ofuTToVBu1kZguSgMpE3nOUTvOniX9PeGMIyBJQbUJmL025eShNUhqKGoC3GYEOfsSKvGRMIRxDaNc9PIrFsmbVkJq3MQbFvuJtMgamHvm566qjuL++gmNQ0PAYid/kD3n16qIfKtJwLnvnvJO7bVPiSHyMEAc4/2ayd2F+4OqMPKq0pPbzlUoSB239jLKJz9CgYXfIWHSw1CM69106yqLbnQneXUQtkPGBzVeS+n68UARjNN9rkxi+azayOeSsJDa38O+2HBNXk7besvjihbdzorg1qkXy4J02oW9UivFyVm4uiMVRQkQVlO6jxTiWm05OWgtH8wY2SXcwvHE35absIQh1/OZhFj931dmRl4QKbNQCTXTAFO39OfuD8l4UoQSwC+n+7o/hbguyCLNhZglqsQY6ZZZZwPA1/cnaKI0aEYdwgQqomnUdnjqGBQCe24DWJfncBZ4nWUx2OVvq+aWh2IMP0f/fMBH5hc8zSPXKbWQULHpYT9NLCEnFlWQaYw55PfWzjMpYrZxCRXluDocZXFSxZba/jJvcE+kNb7gu3GduyYsRtYQUigAZcIN5kZeR1BonvzceMgfYFGM8KEyvAgMBAAGjYzBhMA4GA1UdDwEB/wQEAwIBBjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBSubAWjkxPioufi1xzWx/B/yGdToDAfBgNVHSMEGDAWgBSubAWjkxPioufi1xzWx/B/yGdToDANBgkqhkiG9w0BAQwFAAOCAgEAgyXt6NH9lVLNnsAEoJFp5lzQhN7craJP6Ed41mWYqVuoPId8AorRbrcWc+ZfwFSY1XS+wc3iEZGtIxg93eFyRJa0lV7Ae46ZeBZDE1ZXs6KzO7V33EByrKPrmzU+sQghoefEQzd5Mr6155wsTLxDKZmOMNOsIeDjHfrYBzN2VAAiKrlNIC5waNrlU/yDXNOd8v9EDERm8tLjvUYAGm0CuiVdjaExUd1URhxN25mW7xocBFymFe944Hn+Xds+qkxV/ZoVqW/hpvvfcDDpw+5CRu3CkwWJ+n1jez/QcYF8AOiYrg54NMMl+68KnyBr3TsTjxKM4kEaSHpzoHdpx7Zcf4LIHv5YGygrqGytXm3ABdJ7t+uA/iU3/gKbaKxCXcPu9czc8FB10jZpnOZ7BN9uBmm23goJSFmH63sUYHpkqmlD75HHTOwY3WzvUy2MmeFe8nI+z1TIvWfspA9MRf/TuTAjB0yPEL+GltmZWrSZVxykzLsViVO6LAUP5MSeGbEYNNVMnbrt9x+vJJUEeKgDu+6B5dpffItKoZB0JaezPkvILFa9x8jvOOJckvB595yEunQtYQEgfn7R8k8HWV+LLUNS60YMlOH1Zkd5d9VUWx+tJDfLRVpOoERIyNiwmcUVhAn21klJwGW45hpxbqCo8YLoRT5s1gLXCmeDBVrJpBA=",
+					"sha256": "2cabeafe37d06ca22aba7391c0033d25982952c453647349763a3ab5ad6ccf69",
+					"source": "system-store",
+					"subject": "CN=GlobalSign,O=GlobalSign,OU=GlobalSign Root CA - R6"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [
+				"http://rfc3161timestamp.globalsign.com/advanced"
+			],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "purpose_code_signing"
+					},
+					{
+						"code": "subscribers_only"
+					},
+					{
+						"code": "reasonable_use"
+					}
+				],
+				"summary": "Subscriber Agreement 3.5: timestamping is a non-chargeable service for code signed with a GlobalSign code-signing certificate, provided it is used reasonably; GlobalSign may withdraw it or charge where volume is excessive.",
+				"contact": "legal@globalsign.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.globalsign.com/en/repository/GlobalSign-TPS-v1.1.pdf",
+						"title": "GlobalSign Timestamping Practice Statement",
+						"version": "1.1",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.globalsign.com/en/repository/GlobalSign_Subscriber_Agreement.pdf",
+						"title": "GlobalSign Subscriber Agreement",
+						"version": "5.8",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.globalsign.com/en/repository/GlobalSign-Generic-CPCPS-v1.1.pdf",
+						"title": "GlobalSign Generic CP/CPS",
+						"version": "1.1",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.globalsign.com/en/timestamp-service",
+						"title": "GlobalSign timestamp service page",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "globalsign"
+			},
+			"technical_block": null,
+			"default": true,
+			"enabled": true
+		},
+		{
+			"id": "certum",
+			"name": "Certum Timestamp",
+			"operator": "Certum",
+			"url": "http://time.certum.pl",
+			"country": "PL",
+			"region": "eu",
+			"quality": "public-ca",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-384"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIDuzCCAqOgAwIBAgIDBETAMA0GCSqGSIb3DQEBBQUAMH4xCzAJBgNVBAYTAlBMMSIwIAYDVQQKExlVbml6ZXRvIFRlY2hub2xvZ2llcyBTLkEuMScwJQYDVQQLEx5DZXJ0dW0gQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkxIjAgBgNVBAMTGUNlcnR1bSBUcnVzdGVkIE5ldHdvcmsgQ0EwHhcNMDgxMDIyMTIwNzM3WhcNMjkxMjMxMTIwNzM3WjB+MQswCQYDVQQGEwJQTDEiMCAGA1UEChMZVW5pemV0byBUZWNobm9sb2dpZXMgUy5BLjEnMCUGA1UECxMeQ2VydHVtIENlcnRpZmljYXRpb24gQXV0aG9yaXR5MSIwIAYDVQQDExlDZXJ0dW0gVHJ1c3RlZCBOZXR3b3JrIENBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4/t9o3K6wvDJFIf1awFO4W5AB7ptJ11/91sts1rHUV+rpDKmYYe2bg+G0jACl/jXaVehGDldamR5xgFZrDwxSjh80gTSSyjoIF87B6LMTXPb865Px1bVWqeWifrzq2jUI4ZZJ88JJ7ysbnKDHDBy3+Ci6dLhdHUZvSqeexVUBBvXQzmtVSjF4hq79MDkrjhJM8x2hZ85RdKknvISjFH4fOQtf/WsX+sWn7Et0brMkUJ3TCXJkDhv2/DM+44el1k+1WBO5gUo7Ul5E0u6SNsv+XLTOcr+H9g0cvW0QM8xAcPs3hEtF10fuFDRXhmnad4HMyjKUJX5p1TLVIZQRan5SQIDAQABo0IwQDAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBQIds3LB/8k9sXN7buQvOKEN0Z19zAOBgNVHQ8BAf8EBAMCAQYwDQYJKoZIhvcNAQEFBQADggEBAKaorSLOAT2mo/9i0Eidi15ysHhE49wcrwn9I0j6vSrEuVUEtRCjjSfeC4Jj0O7eDDd5QVsisrCaQVymcODU0HfLI9MA4GxWL+FpDQ3Zqr8hgVDZBqWo/5U30Kr+4rP1mS1FhIrlQgnXdAIv94nYmem8J9RHjboNRhx3zxSkHLmkMcScKHQDNP8zGSal6Q10tz6XxnboJ5ajZt3hrvJBW8qYVoNzcOSGGtIxQbovvi0TWnZvTuhOgQ4/WwMioBK+ZlgRSssDxLQqKi2WF+A5VLxI03YnnZotBqbJ7DnSq9ufmgsnAjUpsUCV5/nonFWIGUbWtzT1fs45mtk48VH3Tyw=",
+					"sha256": "5c58468d55f58e497e743982d2b50010b6d165374acf83a7d4a32db768c4408e",
+					"source": "system-store",
+					"subject": "CN=Certum Trusted Network CA,OU=Certum Certification Authority,O=Unizeto Technologies S.A.,C=PL"
+				}
+			],
+			"clock": {
+				"statements": [
+					{
+						"source": "policy",
+						"accuracy_ms": 200,
+						"document": "docs/terms/certum/2026-11-26_certum-polityka-urzedu-znacznika-czasu.pdf",
+						"url": "https://certum.pl/pl/wp-content/uploads/2025/01/Polityka-Urzedu-Znacznika-Czasu_v1.7.pdf",
+						"section": "§6.1.2 Zobowiązania wobec subskrybentów",
+						"quote": "Czas UTC, który zostaje umieszczony w żetonie znacznika czasu, podawany jest z dokładnością 100 ms. … W przypadku dużego obciążenia serwisu (ponad 2000 jednocześnie podłączonych klientów) dokładność ta może się zmienić do 200 ms.",
+						"translation": "The UTC time placed in the time-stamp token is given with an accuracy of 100 ms. … Under heavy load (over 2000 simultaneously connected clients) this accuracy may change to up to 200 ms.",
+						"found": "2026-11-27"
+					},
+					{
+						"source": "token",
+						"accuracy_ms": 1000,
+						"resolution_ms": 1000,
+						"observed": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "non_commercial"
+					},
+					{
+						"code": "contract_required"
+					}
+				],
+				"summary": "TSA policy 4.4: tokens are issued to all interested parties; private persons and non-profit organisations are generally not charged, others pay per price list. A footnote announces damages claims against subscribers without an agreement, except for Authenticode use.",
+				"contact": "info@certum.pl",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://certum.pl/pl/wp-content/uploads/2025/01/Polityka-Urzedu-Znacznika-Czasu_v1.7.pdf",
+						"title": "Certum Polityka Urzedu Znacznika Czasu",
+						"version": "1.7",
+						"lang": "pl",
+						"archive": true
+					},
+					{
+						"url": "https://www.certum.eu/en/wp-content/uploads/2026/03/Certification-Practice-Statement-of-Certum-Certification-Services_v8.3.pdf",
+						"title": "Certum Certification Practice Statement",
+						"version": "8.3",
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "certum"
+			},
+			"technical_block": null,
+			"default": true,
+			"enabled": true
+		},
+		{
+			"id": "sslcom",
+			"name": "SSL.com Timestamping Unit",
+			"operator": "SSL.com",
+			"url": "http://ts.ssl.com",
+			"country": "US",
+			"region": "americas",
+			"quality": "public-ca",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "ECDSA",
+				"key": "P-256",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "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",
+					"sha256": "85666a562ee0be5ce925c1d8890a6f76a87ec16d4d7d5f29ea7419cf20123b69",
+					"source": "system-store",
+					"subject": "CN=SSL.com Root Certification Authority RSA,O=SSL Corporation,L=Houston,ST=Texas,C=US"
+				}
+			],
+			"clock": {
+				"statements": [
+					{
+						"source": "token",
+						"accuracy_ms": 1000,
+						"resolution_ms": 1000,
+						"observed": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "not_addressed",
+				"dedicated": "not_addressed",
+				"conditions": [
+					{
+						"code": "purpose_code_signing"
+					}
+				],
+				"summary": "The CP/CPS recommends the TSA to subscribers for timestamping signed code. No terms, quota or eligibility statement for ts.ssl.com were found.",
+				"contact": "https://www.ssl.com/contact_us/",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://legal.ssl.com/documents/SSLcom-CP-CPS.pdf",
+						"title": "SSL.com CP/CPS",
+						"version": "1.35",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.ssl.com/terms-of-use/",
+						"title": "SSL.com terms of use",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.ssl.com/timestamping/",
+						"title": "SSL.com timestamping page",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "sslcom"
+			},
+			"technical_block": null,
+			"default": true,
+			"enabled": true
+		},
+		{
+			"id": "identrust",
+			"name": "IdenTrust TrustID Timestamp Authority",
+			"operator": "IdenTrust",
+			"url": "http://timestamp.identrust.com",
+			"country": "US",
+			"region": "americas",
+			"quality": "public-ca",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFZjCCA06gAwIBAgIQCgFCgAAAAUUjz0Z8AAAAAjANBgkqhkiG9w0BAQsFADBNMQswCQYDVQQGEwJVUzESMBAGA1UEChMJSWRlblRydXN0MSowKAYDVQQDEyFJZGVuVHJ1c3QgUHVibGljIFNlY3RvciBSb290IENBIDEwHhcNMTQwMTE2MTc1MzMyWhcNMzQwMTE2MTc1MzMyWjBNMQswCQYDVQQGEwJVUzESMBAGA1UEChMJSWRlblRydXN0MSowKAYDVQQDEyFJZGVuVHJ1c3QgUHVibGljIFNlY3RvciBSb290IENBIDEwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQC2IpT8pEiv6EdrCvsnduTyP4o7ekosMSqMjbCpwzFrqHd2hCa2rIFCDQjrVVi7evi8ZX3yoG2LqEfpYnYeEe4IFNGyRBb06tD6Hi9e28tzQa68ALBKK0CyrOE7S8ItneShm+waOh7wCLPQ5CQ1B5+ctMlSbdsHyo+1W/CD80/HLaXIrcuVIKQxKFdYWuSNG5qrng0M8gozOSI5Cpcu81N3uURF/YTLNiCBWS2ab21ISGHKTN9T0a9SvESfqy9rg3LvdYDaBjMbXcjaY8ZNzaxmMc3R3j6HEDbhuaR672BQssvKplbgN6+rNBM5Jeg5ZuSYeqoSmJxZZoY+rfGwyj4GD3vwEUs3oERte8uojHH01bWRNszwFcYr3lEXsZdMUD2xlVl8BX0tIdUAvwFnol57plzy9yLxkA2T26pEUWbMfXYD62qoKjgZl3YNa4ph+bz27nb9cCvdKTz4Ch5bQhyLVi9VGxyhLrXHFub4qjySjmm2AcG1hp2JDws4lFTo6tyePSW8Uybt1as5qsVATFSrsrTZ2fjXctscvG29ZV/viDUqZi/u9rNl8DONfJhBaUYPQxxp+pu10GFqzcpL2UyQRqsVWaFHVCkugyhfHMKiq3IXAAaOReyL4jM9f9oZRORicsPfIsbyVtTdX5Vy7W1f90gDW/3FKqD2cyOEEBsB5wIDAQABo0IwQDAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQU43HgntinQtnbcZFrlJPrw6PRFKMwDQYJKoZIhvcNAQELBQADggIBAEf63QqwEZE4rU1d9+UOl1QZgkiHVIyqZJnYWv6IAcVYpZmxI1Qjt2odIFflAWJBF9MJ23XLblSQdf4an4EKwt3X9wnQW3IV5B4Jaj0z8yGa5hV+rVHVDRDtfULAj+7AmgjVQdZcDiFpboBhDhXAuM/FSRJSzL46zNQuOAXeNf0fb7iAaJg9TaDKQGXSc3z1i9kKlT/YPyNtGtEqJBnZhbMX73huqVjRI9PHE+1yJX9dsXNw0H8GlwmEKYBhHfpe/3OsoOOJuBxxFcbeMX8S3OFtm6/n6J91eEyrRjuazr8FGF1NFTwWmhlQBJqymm9li1JfPFgEKCXAZmExfrngdbkaqIHWchezxQMxNRF4eKLg6TCMf4DfWN88uieW4oA0beOY02QnrEh+KHdcxiVhJfiFDGX6xDIvpZgF5PgLZxYWxoK4Mhn5+bl53B/N66+rDt0b20XkeucC4pVd/GnwU2lhlXV5C15V5jgclKlZM57IcXR5f1GJtshquDDIajjDbp7hNxbqBWJMWxJH7ae0s1hWx0nzfxJoCTFx8G34Tkf71oXuxVhAGaQdp/lLQzfcaFpPz+vCZHTetBXZ9FRUGi8c15dxVJCO2SCdUyt/q4/i6jC8UDfv8Ue1fXwsBOxonbRJRBD0ckscZOf85muQ3Wl9af0AVqW3rLatt8o+Ae+c",
+					"sha256": "30d0895a9a448a262091635522d1f52010b5867acae12c78ef958fd4f4389f2f",
+					"source": "system-store",
+					"subject": "CN=IdenTrust Public Sector Root CA 1,O=IdenTrust,C=US"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "prohibited",
+				"conditions": [
+					{
+						"code": "subscribers_only"
+					},
+					{
+						"code": "purpose_code_signing"
+					}
+				],
+				"summary": "Timestamping Authority Server Agreement: requests must be signed with a TrustID code-signing certificate (3.2.1); no service bureau or third-party access (3.2.4); timestamps only for internal business purposes and not made available to any other entity (3.4.1). Request data may be made public (3.5).",
+				"contact": "helpdesk@IdenTrust.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.identrust.com/sites/default/files/resources/forms_packet_identrust_timestamping_authority_server_170914.09.b_0.pdf",
+						"title": "IdenTrust Timestamping Authority Server Agreement",
+						"version": "170914.09.b",
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://identrust.com/timestamping-authority-server",
+						"title": "IdenTrust timestamping authority server page",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "identrust"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "microsoft",
+			"name": "Microsoft Public RSA Time Stamping Authority",
+			"operator": "Microsoft",
+			"url": "http://timestamp.acs.microsoft.com",
+			"country": "US",
+			"region": "americas",
+			"quality": "public-ca",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFzDCCA7SgAwIBAgIQVJjS0dRbGZVIE3nIEcCHmTANBgkqhkiG9w0BAQwFADB3MQswCQYDVQQGEwJVUzEeMBwGA1UEChMVTWljcm9zb2Z0IENvcnBvcmF0aW9uMUgwRgYDVQQDEz9NaWNyb3NvZnQgSWRlbnRpdHkgVmVyaWZpY2F0aW9uIFJvb3QgQ2VydGlmaWNhdGUgQXV0aG9yaXR5IDIwMjAwHhcNMjAwNDE2MTgzNjE2WhcNNDUwNDE2MTg0NDQwWjB3MQswCQYDVQQGEwJVUzEeMBwGA1UEChMVTWljcm9zb2Z0IENvcnBvcmF0aW9uMUgwRgYDVQQDEz9NaWNyb3NvZnQgSWRlbnRpdHkgVmVyaWZpY2F0aW9uIFJvb3QgQ2VydGlmaWNhdGUgQXV0aG9yaXR5IDIwMjAwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQCzkSoHgwZn/Z6d4MfAt6TmQgR/D6bbX/vVWtdFoPt3C/CA86ZtWk15U9ighoRXRSDHolT7x6K/isduNfOiFcQvTuNKhZZJDf++mdgU9rwnB+5Cmyv1C5IG5P1pE2WokXLymITrgz0O5NdxEkghyw3t9kdJt5v5yccXtoRP/7ismtdzZ0mF44a9N0DQJYbU3rXCbWJq1al4vC1vSfnlbBQU/RTH02UWN97LbrxeKY39YpsVLNYF5rmJMjOjYsfX1lJnCMQu9FYrnguHzOyntKaq6wXNGVelOgsEJxyRZ54tYi0vHr7awCDLBBnKM/uJvpjicqByNb554ZyDb+RtF2+Q8z0AhnU4jtDgSZq729P4MMrVV4hoTXLTv21/cdj9vQ2ukmRIt1tveSa1zZuVIYTR7w8yPXtXjPNFB0x84F4YDjV2i22eyzZ0qwX44HNdMlaUZ5clCsY1PZSX58FEi4D9wfj0dBnlMPYG+yFXPgYci2sVhidJe4KTylnodUfoPzj0x1N5oLa04lxR771fOMET5ngMlVouxUBZKMwPJMDsugl3I5k4prYc2se6ILbXN9h/N68I4ztx225zG32ZcrDkhjNZdLUWAHtQbcaGE9r9xDmCPSQAmmDaupTABVEsNKxQmROHu7MFgLJNMAJcuCaDXbRjc++uI5VPYCi+N9VbpQIDAQABo1QwUjAOBgNVHQ8BAf8EBAMCAYYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUyH7SaoUqG8oZmAQHJ89QEE9oqKIwEAYJKwYBBAGCNxUBBAMCAQAwDQYJKoZIhvcNAQEMBQADggIBAK9q3eYZ5y2UQxlOy+lQlWSlA5ECi+I2gDsVolLCFhm2alpddEMw9Jv/YHQJsSEekBZtxSSPXGaIY/RPzH3yEkxAEIsBn9qpyK7ylRvPnQXrST50oGhb5VYsZRyCflPaVtlGF3mSRcQQNghSKRfLL6byftRpJIoej7BzDcwcSquyqu2nkWMBZCKoMrh+MiizZ3MtkbTcMQEL90cKpvHXSu1WYMQsCKN7QLC8dCdSh9a+iN03ioluZ4gd9cldoP62qzqA1xqXPBc2IkEerE3Vg+Y8OL1PMOlUqdO2BMMydmG7sBjFKxizwIDVt5WwXlFNIvzsWKro2JS0pS7tkt7nGHwhV91VY/e/bc0f0qZ3KHDH4ls6WwjSW07IAJaz4YM2r4YKZVx09ursemp0oPBL7u+Uo6xQ8oft1zowg8n7fVe+5eP4QcrlZK6zo+xY7IWazO+56vNWGLlcc5qvxXcXg1nbNxoYclSlQdK2I3WjQ5rld3yWebdBjb/s3ICgn9F3dVhfNRPgJRpnC33OJfoHCuRhIdjUHOUHxjaZ9JbQxhX+Ts3Xroud2xb9BMaSvdSI5qmjqrv3ZDg7X8wM0DW+dBkDpsWqTKJhNoI+HfMrvJdd20t4Oy31O+9gI+j17AsjNpWvmGa/U9N7uGlKKpZmacSUxvRfbqyYeIiABlyisu2i",
+					"sha256": "5367f20c7ade0e2bca790915056d086b720c33c1fa2a2661acf787e3292e1270",
+					"source": "operator",
+					"subject": "CN=Microsoft Identity Verification Root Certificate Authority 2020,O=Microsoft Corporation,C=US"
+				}
+			],
+			"clock": {
+				"statements": [
+					{
+						"source": "token",
+						"accuracy_ms": 500,
+						"resolution_ms": 1,
+						"observed": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "subscribers_only"
+					},
+					{
+						"code": "purpose_code_signing"
+					}
+				],
+				"summary": "Documented only for Artifact Signing (code signing) customers; the CPS says the TSA is available for customers of its code-signing certificates. The PKI Relying Party Agreement, accepted by any query, forbids monitoring the PKI and non-repudiation use of certificates.",
+				"contact": "Azure support",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://learn.microsoft.com/en-us/azure/artifact-signing/how-to-signing-integrations",
+						"title": "Artifact Signing: set up signing integrations",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://learn.microsoft.com/en-us/azure/artifact-signing/faq",
+						"title": "Artifact Signing FAQ",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.microsoft.com/pkiops/docs/repository.htm",
+						"title": "Microsoft PKI repository",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "microsoft"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "sigstore",
+			"name": "Sigstore public timestamp authority",
+			"operator": "Sigstore",
+			"url": "https://timestamp.sigstore.dev/api/v1/timestamp",
+			"country": "US",
+			"region": "americas",
+			"quality": "community",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "ECDSA",
+				"key": "P-384",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIICEDCCAZagAwIBAgIUOhNULwyQYe68wUMvy4qOiyojiwwwCgYIKoZIzj0EAwMwOTEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MSAwHgYDVQQDExdzaWdzdG9yZS10c2Etc2VsZnNpZ25lZDAeFw0yNTA0MDgwNjU5NDNaFw0zNTA0MDYwNjU5NDNaMC4xFTATBgNVBAoTDHNpZ3N0b3JlLmRldjEVMBMGA1UEAxMMc2lnc3RvcmUtdHNhMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAE4ra2Z8hKNig2T9kFjCAToGG30jky+WQv3BzL+mKvh1SKNR/UwuwsfNCg4sryoYAd8E6isovVA3M4aoNdm9QDi50Z8nTEyvqgfDPtTIwXItfiW/AFf1V7uwkbkAoj0xxco2owaDAOBgNVHQ8BAf8EBAMCB4AwHQYDVR0OBBYEFIn9eUOHz9BlRsMCRscsc1t9tOsDMB8GA1UdIwQYMBaAFJjsAe9/u1H/1JUeb4qImFMHic6/MBYGA1UdJQEB/wQMMAoGCCsGAQUFBwMIMAoGCCqGSM49BAMDA2gAMGUCMDtpsV/6KaO0qyF/UMsX2aSUXKQFdoGTptQGc0ftq1csulHPGG6dsmyMNd3JB+G3EQIxAOajvBcjpJmKb4Nv+2Taoj8Uc5+b6ih6FXCCKraSqupe07zqswMcXJTe1cExvHvvlw==",
+					"sha256": "85f927bc07ab62cac3b44356c10efc81b2c6883fda7ab9e6d870d9d13acd05b7",
+					"source": "operator",
+					"subject": "CN=sigstore-tsa,O=sigstore.dev"
+				},
+				{
+					"der": "MIIB9zCCAXygAwIBAgIUV7f0GLDOoEzIh8LXSW80OJiUp14wCgYIKoZIzj0EAwMwOTEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MSAwHgYDVQQDExdzaWdzdG9yZS10c2Etc2VsZnNpZ25lZDAeFw0yNTA0MDgwNjU5NDNaFw0zNTA0MDYwNjU5NDNaMDkxFTATBgNVBAoTDHNpZ3N0b3JlLmRldjEgMB4GA1UEAxMXc2lnc3RvcmUtdHNhLXNlbGZzaWduZWQwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQUQNtfRT/ou3YATa6wB/kKTe70cfJwyRIBovMnt8RcJph/COE82uyS6FmppLLL1VBPGcPfpQPYJNXzWwi8icwhKQ6W/Qe2h3oebBb2FHpwNJDqo+TMaC/tdfkv/ElJB72jRTBDMA4GA1UdDwEB/wQEAwIBBjASBgNVHRMBAf8ECDAGAQH/AgEAMB0GA1UdDgQWBBSY7AHvf7tR/9SVHm+KiJhTB4nOvzAKBggqhkjOPQQDAwNpADBmAjEAwGEGrfGZR1cen1R8/DTVMI943LssZmJRtDp/i7SfGHmGRP6gRbuj9vOK3b67Z0QQAjEAuT2H673LQEaHTcyQSZrkp4mX7WwkmF+sVbkYY5mXN+RMH13KUEHHOqASaemYWK/E",
+					"sha256": "2aca8fea5d3ce48b01cc77076293c280e6c23ffe44034757ee7833ca9f45d633",
+					"source": "operator",
+					"subject": "CN=sigstore-tsa-selfsigned,O=sigstore.dev"
+				}
+			],
+			"clock": {
+				"statements": [
+					{
+						"source": "policy",
+						"accuracy_ms": 1000,
+						"document": "docs/terms/sigstore/2026-11-26_sigstore-timestamp-authority-policy.txt",
+						"url": "https://raw.githubusercontent.com/sigstore/timestamp-authority/main/docs/tsa-policy.md",
+						"section": "Abstract; §5.1 Overview",
+						"quote": "requirements for a baseline time-stamp policy for Time-Stamping Authorities (TSAs) issuing time-stamp tokens, supported by public key certificates, with an accuracy of one second or better.",
+						"translation": null,
+						"found": "2026-11-27"
+					},
+					{
+						"source": "token",
+						"accuracy_ms": 1000,
+						"resolution_ms": 1000,
+						"observed": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "permitted",
+				"conditions": [
+					{
+						"code": "reasonable_use"
+					}
+				],
+				"summary": "LF Projects Hosted Project Tools Terms of Use: royalty-free licence; use must not exceed a reasonable degree of use; no service level; access may be suspended. No restriction to software signing found.",
+				"contact": "manager@lfprojects.org",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://lfprojects.org/policies/hosted-project-tools-terms-of-use/",
+						"title": "LF Projects Hosted Project Tools Terms of Use",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://raw.githubusercontent.com/sigstore/timestamp-authority/main/docs/tsa-policy.md",
+						"title": "Sigstore timestamp-authority policy",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://github.com/sigstore/timestamp-authority/blob/main/docs/tsa-policy.md",
+						"title": "Sigstore timestamp authority policy (GitHub page)",
+						"version": null,
+						"lang": "en",
+						"archive": false
+					}
+				],
+				"archive": "sigstore"
+			},
+			"technical_block": null,
+			"default": true,
+			"enabled": true
+		},
+		{
+			"id": "freetsa",
+			"name": "FreeTSA",
+			"operator": "FreeTSA",
+			"url": "https://freetsa.org/tsr",
+			"country": "DE",
+			"region": "eu",
+			"quality": "community",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "ECDSA",
+				"key": "P-384",
+				"digest": "SHA-512"
+			},
+			"trust_anchors": [
+				{
+					"der": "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",
+					"sha256": "a6379e7cecc05faa3cbf076013d745e327bbbaa38c0b9af22469d4701d18aabc",
+					"source": "operator",
+					"subject": "C=DE,ST=Bayern,L=Wuerzburg,emailAddress=busilezas@gmail.com,CN=www.freetsa.org,OU=Root CA,O=Free TSA"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "permitted",
+				"conditions": [
+					{
+						"code": "rate_limit",
+						"params": {
+							"count": 1,
+							"period": "1 s"
+						}
+					}
+				],
+				"summary": "At most one request per second per IP address; commercial use of the timestamps is allowed; best effort, no availability guarantee. A public service sending two requests per stamp from one address can exceed the limit.",
+				"contact": "https://freetsa.org/index_en.php",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://freetsa.org/freetsa.html",
+						"title": "FreeTSA service information and usage policy",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://freetsa.org/index_en.php",
+						"title": "FreeTSA index",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "freetsa"
+			},
+			"technical_block": null,
+			"default": true,
+			"enabled": true
+		},
+		{
+			"id": "accv",
+			"name": "ACCV TSA",
+			"operator": "ACCV",
+			"url": "http://tss.accv.es:8318/tsa",
+			"country": "ES",
+			"region": "eu",
+			"quality": "qualified",
+			"quality_evidence": {
+				"list_country": "ES",
+				"provider": "Infraestructuras y Servicios de Telecomunicaciones y Certificación SA",
+				"service": "Qualified timestamps issued by 'TSA1 ACCV 2016'",
+				"matched": "signer",
+				"checked": "2026-11-26"
+			},
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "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",
+					"sha256": "9a6ec012e1a7da9dbe34194d478ad7c0db1822fb071df12981496ed104384113",
+					"source": "system-store",
+					"subject": "C=ES,O=ACCV,OU=PKIACCV,CN=ACCVRAIZ1"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "personal_use_only"
+					},
+					{
+						"code": "contract_required"
+					}
+				],
+				"summary": "Service page: free for personal use by citizens; professional use (companies, administrations) must be contracted first; consumption is monitored and uncontracted professional use is cut off. The policy itself calls access free (conflict).",
+				"contact": "gestioncerts@accv.es",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.accv.es/fileadmin/Archivos/Politicas_pdf/PoliticaSelladoTiempov3.0.1-ES-2024_pub.pdf",
+						"title": "ACCV Politica de Sellado de Tiempo",
+						"version": "3.0.1 (2024-07-02)",
+						"lang": "es",
+						"archive": true
+					},
+					{
+						"url": "https://www.accv.es/servicios/sellado-de-tiempo/",
+						"title": "ACCV Sellado de tiempo service page",
+						"version": null,
+						"lang": "es",
+						"archive": true
+					}
+				],
+				"archive": "accv"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "izenpe",
+			"name": "Izenpe TSA",
+			"operator": "Izenpe",
+			"url": "http://tsa.izenpe.com",
+			"country": "ES",
+			"region": "eu",
+			"quality": "qualified",
+			"quality_evidence": {
+				"list_country": "ES",
+				"provider": "Izenpe, S.A.",
+				"service": "Qualified TimeStamp issued by \"tsa.izenpe.com 2025\"",
+				"matched": "signer",
+				"checked": "2026-11-26"
+			},
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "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",
+					"sha256": "fdee568a28bfef94bd19ac3f891db83e726b0bab1884bf90b0fc919c8418626c",
+					"source": "trusted-list",
+					"subject": "CN=tsa.izenpe.com,organizationIdentifier=VATES-A01337260,O=ZIURTAPEN ETA ZERBITZU ENPRESA-EMPRESA DE CERTIFICACION Y SERVICIOS IZENPE S.A.,C=ES"
+				}
+			],
+			"clock": {
+				"statements": [
+					{
+						"source": "policy",
+						"accuracy_ms": 1000,
+						"document": "docs/terms/izenpe/2026-11-26_izenpe-politica-de-sellado-de-tiempo.pdf",
+						"url": "https://www.euskadi.eus/contenidos/informacion/dptsa/es_def/adjuntos/DOC_P_PC_TSA_v1.4.pdf",
+						"section": "§6.8.5 Sincronización del reloj con UTC",
+						"quote": "La TSA asegura la precisión de tiempo compatible con las normas de precisión de tiempo UTC mínimos de +/- 1 segundo. La Izenpe TSA no emitirá tokens de sello de tiempo si la precisión de tiempo no está asegurada",
+						"translation": "The TSA ensures time accuracy compatible with UTC time-accuracy standards of at least +/- 1 second. The Izenpe TSA will not issue time-stamp tokens if time accuracy is not assured.",
+						"found": "2026-11-27"
+					},
+					{
+						"source": "token",
+						"accuracy_ms": 1000,
+						"resolution_ms": 1000,
+						"observed": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "subscribers_only"
+					},
+					{
+						"code": "fees_above_quota"
+					}
+				],
+				"summary": "Policy 5.2: users are subscribers who accept the conditions of use; a monthly request limit applies above which the service has a cost (number not stated).",
+				"contact": "Izenpe",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.euskadi.eus/contenidos/informacion/dptsa/es_def/adjuntos/DOC_P_PC_TSA_v1.4.pdf",
+						"title": "Izenpe Politica de Sellado de Tiempo",
+						"version": "1.4 (2022-10-21)",
+						"lang": "es",
+						"archive": true
+					},
+					{
+						"url": "https://www.euskadi.eus/contenidos/informacion/dptsa/eu_def/adjuntos/DOC_P_PC_TSA_b1.5_eu.pdf",
+						"title": "Izenpe Denbora-zigilatze politika",
+						"version": "1.5 (2023-10-19)",
+						"lang": "eu",
+						"archive": true
+					}
+				],
+				"archive": "izenpe"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "belgium",
+			"name": "Belgian federal government TSA",
+			"operator": "Kingdom of Belgium",
+			"url": "http://tsa.belgium.be/connect",
+			"country": "BE",
+			"region": "eu",
+			"quality": "qualified",
+			"quality_evidence": {
+				"list_country": "BE",
+				"provider": "Kingdom of Belgium - Federal Government",
+				"service": "TSU 202301",
+				"matched": "signer",
+				"checked": "2026-11-26"
+			},
+			"algorithm": {
+				"signature": "ECDSA",
+				"key": "P-384",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIEaDCCA++gAwIBAgIUYgKXRHlVRnKUhBH9VqQi8YkYwxEwCgYIKoZIzj0EAwMwgbsxCzAJBgNVBAYTAkJFMREwDwYDVQQHDAhCcnVzc2VsczEwMC4GA1UECgwnS2luZ2RvbSBvZiBCZWxnaXVtIC0gRmVkZXJhbCBHb3Zlcm5tZW50MT8wPQYDVQQLDDZRVFNQOiBGUFMgUG9saWN5IGFuZCBTdXBwb3J0IC0gQk9TQSAoTlRSQkUtMDY3MTUxNjY0NykxDzANBgNVBAUTBjIwMjEwMTEVMBMGA1UEAwwMVGltZXN0YW1wIENBMB4XDTIyMTIwOTEwNTYwMloXDTI4MTIwOTEwNTYwMVowgYkxCzAJBgNVBAYTAkJFMREwDwYDVQQHDAhCcnVzc2VsczEsMCoGA1UECgwjUVRTUDogRlBTIFBvbGljeSBhbmQgU3VwcG9ydCAtIEJPU0ExGTAXBgNVBGEMEE5UUkJFLTA2NzE1MTY2NDcxHjAcBgNVBAMMFVRpbWVzdGFtcCBVbml0IDIwMjMwMTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABLmXpDLz9zw5cho43EAFbjEtjUpXD+tFEihjq7XzBldbtHQHV1cW9Ra+hpLjUa5CvJN+VWF9dEMECf1VZmAS/8ajggH/MIIB+zAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFOBOG9N1TbWHTgK2+qlaY8w8qpiZMHsGCCsGAQUFBwEBBG8wbTA6BggrBgEFBQcwAoYuaHR0cDovL2NydC5laWRwa2kuYmVsZ2l1bS5iZS90cy90c2NhMjAyMTAxLmNydDAvBggrBgEFBQcwAYYjaHR0cDovL29jc3AuZWlkcGtpLmJlbGdpdW0uYmUvZWlkLzAwVgYDVR0gBE8wTTBABgdgOA0GA4doMDUwMwYIKwYBBQUHAgEWJ2h0dHBzOi8vcmVwb3NpdG9yeS5laWRwa2kuYmVsZ2l1bS5iZS90czAJBgcEAIvsQAEBMBYGA1UdJQEB/wQMMAoGCCsGAQUFBwMIMG0GCCsGAQUFBwEDBGEwXzAIBgYEAI5GAQEwEwYGBACORgEGMAkGBwQAjkYBBgIwPgYGBACORgEFMDQwMhYsaHR0cHM6Ly9yZXBvc2l0b3J5LmVpZHBraS5iZWxnaXVtLmJlL3Bkcy10c3MTAmVuMD8GA1UdHwQ4MDYwNKAyoDCGLmh0dHA6Ly9jcmwuZWlkcGtpLmJlbGdpdW0uYmUvdHMvdHNjYTIwMjEwMS5jcmwwHQYDVR0OBBYEFJohWdg9YkmxbhVR1YZX+NeXq5aTMA4GA1UdDwEB/wQEAwIHgDAKBggqhkjOPQQDAwNnADBkAjAYALeaQLcKx7V9KnoYN36xjYXLzhbji3hkQMKqGQydMQjUrBp/xtr9UJjpd+qGxaoCMExzxfcWMa7bKav44FhXI9Mf8L5JVEpvzCwugzzjOVquOtX1m+DqAG7CQqhMweUVDQ==",
+					"sha256": "61726c187889a606dda86821a1faf3c5ff5f4a116254a2325893655c7e45f64f",
+					"source": "trusted-list",
+					"subject": "CN=Timestamp Unit 202301,organizationIdentifier=NTRBE-0671516647,O=QTSP: FPS Policy and Support - BOSA,L=Brussels,C=BE"
+				}
+			],
+			"probe": {
+				"interval_minutes": 360
+			},
+			"requests": {
+				"count": 48,
+				"period": "1 day",
+				"note": "No number published (terms: volume limits). Behind Cloudflare, which refused 4 probes per hour on 2026-11-28 (HTTP 429, no Retry-After). Our own conservative budget, not the operator's."
+			},
+			"clock": {
+				"statements": [
+					{
+						"source": "token",
+						"accuracy_ms": 1000,
+						"resolution_ms": 1000,
+						"observed": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "non_commercial"
+					},
+					{
+						"code": "volume_limit"
+					}
+				],
+				"summary": "Terms of use (2019): intended for non-commercial use; subject to volume limits (not stated), access may be denied for too large volumes; exceptions on request.",
+				"contact": "servicedesk.dto@bosa.fgov.be",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://repository.eid.belgium.be/downloads/timestamp/nl/timestamping.pdf",
+						"title": "Algemene gebruiksvoorwaarden Time Stamping Service",
+						"version": "2019-08-30",
+						"lang": "nl",
+						"archive": true
+					},
+					{
+						"url": "https://repository.eid.belgium.be/downloads/timestamp/fr/timestamping.pdf",
+						"title": "Conditions generales d'utilisation Time Stamping Authority",
+						"version": "2019-08-30",
+						"lang": "fr",
+						"archive": true
+					}
+				],
+				"archive": "belgium"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "portugal",
+			"name": "Cartão de Cidadão TSA",
+			"operator": "Portuguese Republic (IRN)",
+			"url": "http://ts.cartaodecidadao.pt/tsa/server",
+			"country": "PT",
+			"region": "eu",
+			"quality": "qualified",
+			"quality_evidence": {
+				"list_country": "PT",
+				"provider": "Instituto dos Registos e do Notariado I.P.",
+				"service": "Serviço de Validação Cronológica do Cartão de Cidadão 000015",
+				"matched": "signer",
+				"checked": "2026-11-26"
+			},
+			"algorithm": {
+				"signature": "RSA",
+				"key": "3072",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIItjCCBp6gAwIBAgIIbg32Nkxg3r0wDQYJKoZIhvcNAQELBQAwgcExCzAJBgNVBAYTAlBUMTMwMQYDVQQKDCpJbnN0aXR1dG8gZG9zIFJlZ2lzdG9zIGUgZG8gTm90YXJpYWRvIEkuUC4xHDAaBgNVBAsME0NhcnTDo28gZGUgQ2lkYWTDo28xFDASBgNVBAsMC3N1YkVDRXN0YWRvMUkwRwYDVQQDDEBFQyBkZSBBc3NpbmF0dXJhIERpZ2l0YWwgUXVhbGlmaWNhZGEgZG8gQ2FydMOjbyBkZSBDaWRhZMOjbyAwMDE4MB4XDTI2MDQzMDE0NDEyNloXDTMyMTAzMDE0NDEyNlowgcYxCzAJBgNVBAYTAlBUMRwwGgYDVQQKDBNDYXJ0w6NvIGRlIENpZGFkw6NvMSkwJwYDVQQLDCBTZXJ2acOnb3MgZG8gQ2FydMOjbyBkZSBDaWRhZMOjbzEhMB8GA1UECwwYVmFsaWRhw6fDo28gQ3Jvbm9sw7NnaWNhMUswSQYDVQQDDEJTZXJ2acOnbyBkZSBWYWxpZGHDp8OjbyBDcm9ub2zDs2dpY2EgZG8gQ2FydMOjbyBkZSBDaWRhZMOjbyAwMDAwMTUwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQDCYAqqyQz2pUTfXZmqo3uABDbd0iw4XFaGV/BJStRZBbUsF3I4LOvhOj+vM+LbpbipCIFSlex671k6HUERlQF5aApVZWCtJeJs0iMm8jT8m+65Rm6fhL2qqgn4f9BfKv8WcJp6cyF6z8fCuDdF4RL3EoT3I2T0Jy91mHMZAkDmDmCEnFEqVX4v46mpuK0HIrs+btYBqorbxBTM44ZmfV7wNdn4qivtyn/OYdw4/e9HsOcOGXPkONhAMStQM4yk6riWj1YxpDHEL3bauHYlPKtRsHRBvaHdlJnHixAxAJUuKnz3FM16xkL4yB4SLo5/MmVQS3dm9LGKLsMQCy6vK80Idqm0+n9dwRfj693A4OJxB+Kex3YiFlmaYdt8bpJKGbC1El1zJzJpHc45O4tC4trMSOr05TsDDyUze46vEnUXEbQHMj//zLRPSWP8/77lE/ZZjS/2c0J4V22Zg7BKvQMSPOPc+99gp140PBCtznFQoRS7bPh44XAMMNeumlSrhqsCAwEAAaOCAykwggMlMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUEwS8y2v/UhhAVV4fPDJhHkQqvRUwSwYIKwYBBQUHAQEEPzA9MDsGCCsGAQUFBzABhi9odHRwOi8vb2NzcC5hc2MuY2FydGFvZGVjaWRhZGFvLnB0L3B1YmxpY28vb2NzcDBvBgNVHS4EaDBmMGSgYqBghl5odHRwOi8vcGtpLmNhcnRhb2RlY2lkYWRhby5wdC9wdWJsaWNvL2xyYy9jY19zdWItZWNfY2lkYWRhb19hc3NpbmF0dXJhX2NybDAwMThfZGVsdGFfcDAwMjAuY3JsMIG6BgNVHSAEgbIwga8wVQYLYIRsAQEBAgQAAQcwRjBEBggrBgEFBQcCARY4aHR0cHM6Ly9wa2kuY2FydGFvZGVjaWRhZGFvLnB0L3B1YmxpY28vcG9saXRpY2FzL2NwLmh0bWwwVgYLYIRsAQEBAgQBAAcwRzBFBggrBgEFBQcCARY5aHR0cHM6Ly9wa2kuY2FydGFvZGVjaWRhZGFvLnB0L3B1YmxpY28vcG9saXRpY2FzL2Nwcy5odG1sMBYGA1UdJQEB/wQMMAoGCCsGAQUFBwMIMIHGBggrBgEFBQcBAwSBuTCBtjCBswYHBACBl14BAQyBp0J5IGluY2x1c2lvbiBvZiB0aGlzIHN0YXRlbWVudCB0aGUgaXNzdWVyIGNsYWltcyB0aGF0IHRoaXMgdGltZS1zdGFtcCB0b2tlbiBpcyBpc3N1ZWQgYXMgYSBxdWFsaWZpZWQgZWxlY3Ryb25pYyB0aW1lLXN0YW1wIGFjY29yZGluZyB0byB0aGUgUkVHVUxBVElPTiAoRVUpIE5vIDkxMC8yMDE0MGkGA1UdHwRiMGAwXqBcoFqGWGh0dHA6Ly9wa2kuY2FydGFvZGVjaWRhZGFvLnB0L3B1YmxpY28vbHJjL2NjX3N1Yi1lY19jaWRhZGFvX2Fzc2luYXR1cmFfY3JsMDAxOF9wMDAyMC5jcmwwHQYDVR0OBBYEFKgHkwPClmqov29m4MLSEbebjEDHMA4GA1UdDwEB/wQEAwIHgDANBgkqhkiG9w0BAQsFAAOCAgEAmLxMgyav9D+2UmUX9K9Ta8CacSD/ZRE8ENH4zm+qPwF2P2NWXg9mOYJaS0+CB36dowWfChoRmBD4iAE8cYSjSMV/jc+oi1KuZvLLTIRu+FB3qOEtla7+F5fu2ObaV3Kg/ngmNa/MHPjnU/kvU/nj32E4xp4q35tpS4VmdDHmPQlbJLo9EL9N/0j+6AzdUGZrqklDYKo08R06S4sG1/aM4V24RKsSWZHa5yLeWtF2CLZD0VaY8WhLrLx/QPCGJ9of03HtcZohpV3Fv+o4BERA666OefbwR79XMNUjQAKORThj6Ik+Tk1FTomLz597HcHlnAlYLYwnfA1x3mMjV+bKsiGSc+vlAx+hwz/ROfa7qY3yk0qNICtet3lc1WEc3v9+Om+R9wubVUt9LUE+o8dttDS64TCfZZ6fHybcW2OU5JnWAeUiyB24WiAgrGzSv1ixTeaVS2cUzbV4qG9RiKRPL6fMSFvfmDbQUX2uIhln88enpvKXfZTqan46iToKAZV6KUrtwXVcfWfGGOQcGiuWS0tzvsBypMlhDQoJAvPx/m5sciT75AKV4I9ThRooQXkj+ouhXzqpfGNp62CpbsbgKgWB8y26Wl3IixBwq78PI5/odw6N0sQrjevdRbOstZHMvi/33tG/pptM7cU3FBnJhEqnDKyT7QFArP87LFR96Q8=",
+					"sha256": "1d51eed589b9293393704d5e0dd1732fd127ea97dd1b0a97ed6aef25136bac17",
+					"source": "trusted-list",
+					"subject": "CN=Servi\\C3\\A7o de Valida\\C3\\A7\\C3\\A3o Cronol\\C3\\B3gica do Cart\\C3\\A3o de Cidad\\C3\\A3o 000015,OU=Valida\\C3\\A7\\C3\\A3o Cronol\\C3\\B3gica,OU=Servi\\C3\\A7os do Cart\\C3\\A3o de Cidad\\C3\\A3o,O=Cart\\C3\\A3o de Cidad\\C3\\A3o,C=PT"
+				}
+			],
+			"clock": {
+				"statements": [
+					{
+						"source": "policy",
+						"accuracy_ms": 1000,
+						"document": "docs/terms/portugal/2026-11-26_pol26-politica-de-selo-temporal-qualificado.pdf",
+						"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL26-Politica_de_selo_temporal_qualificado.pdf",
+						"section": "§3.5.4 Precisão",
+						"quote": "O campo accuracy representa o intervalo de confiança associado ao valor de genTime. A precisão: • não pode exceder 1 segundo, conforme ETSI EN 319 421; … Caso não seja possível assegurar esta precisão mínima, o selo temporal não pode ser emitido.",
+						"translation": "The accuracy field represents the confidence interval for genTime. The accuracy must not exceed 1 second, per ETSI EN 319 421; … if this minimum accuracy cannot be assured, the time-stamp cannot be issued.",
+						"found": "2026-11-27"
+					},
+					{
+						"source": "token",
+						"accuracy_ms": 1,
+						"resolution_ms": 10,
+						"observed": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "rate_limit",
+						"params": {
+							"count": 20,
+							"period": "20 min"
+						}
+					}
+				],
+				"summary": "Without authentication: natural persons, up to 20 requests per 20 minutes; exceeding it blocks for 24 hours. Unlimited use only with prior approval.",
+				"contact": "geral@irn.mj.pt",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL32.Declaracao_de_Divulgacao_de_Principios_da_Entidade_deValidacao_Cronologica_do_Cartao_de_Cidadao.pdf",
+						"title": "POL32 Declaracao de Divulgacao de Principios da Entidade de Validacao Cronologica",
+						"version": "7.0 (2026-02)",
+						"lang": "pt",
+						"archive": true
+					},
+					{
+						"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL31.Declaracao_de_Praticas_da_Entidade_de_Validacao_Cronologica_do_Cartao_de_Cidadao.pdf",
+						"title": "POL31 Declaracao de Praticas da Entidade de Validacao Cronologica",
+						"version": "6.0 (2026-02)",
+						"lang": "pt",
+						"archive": true
+					},
+					{
+						"url": "https://pki.cartaodecidadao.pt/publico/politicas/POL26-Politica_de_selo_temporal_qualificado.pdf",
+						"title": "POL26 Politica de selo temporal qualificado",
+						"version": "3.0 (2026-02)",
+						"lang": "pt",
+						"archive": true
+					},
+					{
+						"url": "http://www.cartaodecidadao.pt/index.php",
+						"title": "Cartao de Cidadao PKI portal",
+						"version": null,
+						"lang": "pt",
+						"archive": true
+					}
+				],
+				"archive": "portugal"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "dfn",
+			"name": "DFN-CERT Zeitstempeldienst",
+			"operator": "DFN-Verein",
+			"url": "http://zeitstempel.dfn.de",
+			"country": "DE",
+			"region": "eu",
+			"quality": "unknown",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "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",
+					"sha256": "3cdc2c9e9e5a36cb5888fd1796cb912f846253b682c1b32057532033510c7bb6",
+					"source": "first-use",
+					"subject": "CN=DFN-Verein Community Root CA 2022,OU=DFN-PKI,O=Verein zur Foerderung eines Deutschen Forschungsnetzes e. V.,C=DE"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "members_only"
+					},
+					{
+						"code": "network_restricted"
+					},
+					{
+						"code": "non_commercial"
+					}
+				],
+				"summary": "Commercial use is not permitted under the DFN-Verein statutes; use only within the statutes (publicly funded and non-profit research). Announced: access only from X-WiN addresses since 2026-06-23. Tokens chain to the DFN community PKI.",
+				"contact": "dfnpca@dfn-cert.de",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://doku.tid.dfn.de/de:dfnpki:zeitstempeldienst",
+						"title": "DFN Zeitstempeldienst",
+						"version": null,
+						"lang": "de",
+						"archive": true
+					},
+					{
+						"url": "https://doku.tid.dfn.de/de:dfnpki:zeitstempeldienst:faq",
+						"title": "DFN Zeitstempeldienst FAQ",
+						"version": null,
+						"lang": "de",
+						"archive": true
+					},
+					{
+						"url": "https://dfn.de/wp-content/uploads/2026/01/BT84_Forum_Sicherheit-DFN-PKI.pdf",
+						"title": "DFN-PKI Betriebstagung slides",
+						"version": "2026-03-17",
+						"lang": "de",
+						"archive": true
+					}
+				],
+				"archive": "dfn"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "cesnet",
+			"name": "CESNET TSA",
+			"operator": "CESNET",
+			"url": "https://tsa.cesnet.cz:3162/tsa",
+			"country": "CZ",
+			"region": "eu",
+			"quality": "unknown",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "4096",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIEDTCCAvWgAwIBAgIJAIf3+gBzaRRPMA0GCSqGSIb3DQEBBQUAMFwxEjAQBgoJkiaJk/IsZAEZFgJjejEZMBcGCgmSJomT8ixkARkWCWNlc25ldC1jYTESMBAGA1UEChMJQ0VTTkVUIENBMRcwFQYDVQQDEw5DRVNORVQgQ0EgUm9vdDAeFw0wOTAyMjQxMzE2MDJaFw0yOTAyMjQxMzE2MDJaMFwxEjAQBgoJkiaJk/IsZAEZFgJjejEZMBcGCgmSJomT8ixkARkWCWNlc25ldC1jYTESMBAGA1UEChMJQ0VTTkVUIENBMRcwFQYDVQQDEw5DRVNORVQgQ0EgUm9vdDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAPeL9R8QFCBHw/PlWt2wBnx0cCSiNAhlI7HInrzGmtHK/9MJQJpmcoToq91RY+hdo7sVddNqbz3F+oeiKavz3wpdCZJtaPI8Sv44OlCtnxeuw0LkSAAfG3maue7XI4jFqCU7/NxcoursXHDMCRLqeKHkast0b4i7d1KOdoc6hMNVaVc1UY/wyimM+PbhXRW4+iwnmJXlIqCumWaVKF0b1F0WK2LV5TRonsoFNPdVHBU795ObAXRsXWfiKwNKCX85l3AO37UN1wbQ7UvCzE88jYOanRxL1AKezCa1ca8AohqbqoVVtrRPUTMrlXG3JOBfRaG0+LPXxHwQ9zCjvV/9kFcCAwEAAaOB0TCBzjAdBgNVHQ4EFgQUnkEw48PVToyDjqM8yX+jbRNdhCUwgY4GA1UdIwSBhjCBg4AUnkEw48PVToyDjqM8yX+jbRNdhCWhYKReMFwxEjAQBgoJkiaJk/IsZAEZFgJjejEZMBcGCgmSJomT8ixkARkWCWNlc25ldC1jYTESMBAGA1UEChMJQ0VTTkVUIENBMRcwFQYDVQQDEw5DRVNORVQgQ0EgUm9vdIIJAIf3+gBzaRRPMA8GA1UdEwEB/wQFMAMBAf8wCwYDVR0PBAQDAgEGMA0GCSqGSIb3DQEBBQUAA4IBAQB+vy9hAwzjgjYTnTwfxK03Ze/07GnmulUxUIPOagHJvGQojnjN3BGnMoXNhQrhhCy1BfKt88sweN/ELkeOsgthbQ24lX7YdgPEPSwY2iIBE0NWxG87+z5hmfo+M69Q9WS8b5aSd4v5pSzT4+s6UW2lsddbdpnI4OwEEVdmj4e1w0trIAfPsFSKx5jMvC0KzoO04fSAjxTj2bn4orRVWlVGUYmQm/Gq0w//f84zox/g/XjE+kQ+eFOpNeeJC2Tpl04BByskoOw4LybIZ6iSdrUjoLgrK3R1geXo86Sx8QWEVVWM2+1UCVV3AMhYwQUbgasrEPkZ79od6exSUb+ZTpWc",
+					"sha256": "c0712e7f295d643e9aa6b72686dde19ab68169c22b63a13bf91580d9055262ab",
+					"source": "first-use",
+					"subject": "CN=CESNET CA Root,O=CESNET CA,DC=cesnet-ca,DC=cz"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "members_only"
+					}
+				],
+				"summary": "The service is intended for research and educational institutions and other registered users, free of charge. The documented URL uses port 5817; port 3162 is not documented.",
+				"contact": "support@cesnet.cz",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://pki.cesnet.cz/en/tsa-overview",
+						"title": "CESNET TSA overview",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "cesnet"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "lex-persona",
+			"name": "Lex Persona Sunnystamp",
+			"operator": "Lex Persona",
+			"url": "http://tsa.lex-persona.com/tsa",
+			"country": "FR",
+			"region": "eu",
+			"quality": "unknown",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "2048",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFlzCCA3+gAwIBAgIIMwWVcAp9M4swDQYJKoZIhvcNAQELBQAwWTELMAkGA1UEBhMCRlIxFDASBgNVBAoMC0xleCBQZXJzb25hMRcwFQYDVQQLDA4wMDAyIDQ4MDYyMjI1NzEbMBkGA1UEAwwSU3VubnlzdGFtcCBSb290IENBMB4XDTExMTAyNjEzMjYyNVoXDTMxMTAyNjEzMjYyNVowWTELMAkGA1UEBhMCRlIxFDASBgNVBAoMC0xleCBQZXJzb25hMRcwFQYDVQQLDA4wMDAyIDQ4MDYyMjI1NzEbMBkGA1UEAwwSU3VubnlzdGFtcCBSb290IENBMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAoKyOEx+rvhXgXfhviW+MAi022izm5mlmiUTeE4ykhpasrjxnkvXRoAoB8L+enSfip9BMAKRrVBm7mk+JcPJhf53bRlIbolT50tt9SysuNYo8rCrLS6G3Aof3KFNuU1Ke/OEDvu8m7wOuREdfORTrvJ1hMckYgWC3HNRov/9J8iesA3b95mYbus0FDxJgplS90HlFe8bN9lI1pZEtR2m6590+30Hy1eWDLUigX6uYcj8M59xS7YIaslZAvehA6rV4D3AeDpQjNrw0QlxFEczS/ATx4dKr+8Rkr2/DY7Tk1jnhrEM3E0hX9a2e2m2/PCfKslYQmtDISAR1+7jEa6DOoVua19HkFgCt8YdHy9tt9o/l/Th7TWXtptWpc2a2VHfNluRUigAPryLfmbggBIfsFz8Iz4OHE5EAMpoYwyvnL0poy9XQ2XfsVxbq0njQqJSyQ6TuL0+GY9noH94KZsmzBpwV+cCaKdTsBW807TZXFwm2YioTT5mOkJB99vranmJR8KuiXB/ARJeS+FMLGMe1HhEwebSxNeWyJvFAMTgNwbyyBuaKXIiF3BBRDPOg2T8sw9VMMg2sFEsq9cavxMJhHAGM0UGXDO8kDIvLrmBSeKuAcrEuip6Om4qeC30YEZ24+uI2hgFYvRTnfon6fCHDE6xFR/RcfE6dsv3Y1JiUjA0CAwEAAaNjMGEwHQYDVR0OBBYEFAE6Y39vs+p0gmGPPOIQ4zQCSf6IMA8GA1UdEwEB/wQFMAMBAf8wHwYDVR0jBBgwFoAUATpjf2+z6nSCYY884hDjNAJJ/ogwDgYDVR0PAQH/BAQDAgEGMA0GCSqGSIb3DQEBCwUAA4ICAQAaf98ZDsdi1CrH/iFrv1yZo4rHgaJXlK6voGxeRszfd7aSs3raHadMubT6buu6Cd765PQpi9O5ZXPKhxywlI3AMx2DdZsfFlV05dfPHQD+EEIawBiUG0bHq8CeRtNDk9xJfZMiMkFDN/hol3NC3+Ci1caUjyheql2UVnfzcF7E5gVAb12uOxHSIKZU8Hp0Lm7UZroPWvFRSoasQ9Gbiiisnb1dXMk06sEJoG1k08bLxkLvn+Kk5WZHv0EjkOTPpljKnux8uNIhf+kq4CpP+AvdXsjancGeBYYruTZT8ruoCfQ8q6nQ4fFfXmUmDlENkcStmotiwOnO3LVEbQufE2FzdGed8R1Wgsvs7RjSUifEJEjSCwfjtRNZ4C/Wi2Q9JvUoMY1nHh8ow979Xw7mpj6DKBpYo43iwOlN1Z5W3giokgDfg/wlbfMqvtEHYeF/S6+Ze8hbqdVnJMNbwkIsOYDZL2y9EnKAlYejBE/3veqJKniiQFqUO7zUPjz8ZcV6Efm/SN9QpQfMIvashk+yR66WG+WK1u2yxY6aLu2rGNjcbZ2vKf+uEpKL5MEj9YUMPGYw7nY2pYwKomj0W8jHMpIL+KyxBhfhMl/IU8FIH6X3W7mqO4IflGCEe74ORTxm84UPNZwXP3dBb15jnqkU8QFCJoYZTN0w0NyfCPxLJ8qksQ==",
+					"sha256": "7c36f2c8423de181dfafae8c82f8118b76b9a1c423df4bd8112fa93eeb9f2fd4",
+					"source": "first-use",
+					"subject": "CN=Sunnystamp Root CA,OU=0002 480622257,O=Lex Persona,C=FR"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "contract_required"
+					}
+				],
+				"summary": "The Sunnystamp G1 policy describes an internal service, not offered to the public, accessed only through the platform; the qualified SunTSA requires a contract and authenticated requests. No document names this endpoint.",
+				"contact": "tsa@sunnystamp.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://goodflag.com/lptsp/",
+						"title": "Lex Persona / Goodflag TSP repository",
+						"version": null,
+						"lang": "fr",
+						"archive": true
+					}
+				],
+				"archive": "lex-persona"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "apple",
+			"name": "Apple Timestamp Signer",
+			"operator": "Apple",
+			"url": "http://timestamp.apple.com/ts01",
+			"country": "US",
+			"region": "americas",
+			"quality": "unknown",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "2048",
+				"digest": "SHA-1"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIEuzCCA6OgAwIBAgIBAjANBgkqhkiG9w0BAQUFADBiMQswCQYDVQQGEwJVUzETMBEGA1UEChMKQXBwbGUgSW5jLjEmMCQGA1UECxMdQXBwbGUgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkxFjAUBgNVBAMTDUFwcGxlIFJvb3QgQ0EwHhcNMDYwNDI1MjE0MDM2WhcNMzUwMjA5MjE0MDM2WjBiMQswCQYDVQQGEwJVUzETMBEGA1UEChMKQXBwbGUgSW5jLjEmMCQGA1UECxMdQXBwbGUgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkxFjAUBgNVBAMTDUFwcGxlIFJvb3QgQ0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDkkakJH5HbHkdQ6wXtXnmELes2oldMVeyLGYne+Uts9QerIjAC6Bg++FAJ039BqJj50cpmnCRrEdCju+QbKsMflZ56DKRHi1vUFjczy8QPTc4UadHJGXL1XQ7Vf1+b8iUDulWPTV0N8WQ1IxVLFVkds5T39pyez1C6wVhQZ48ItCD3y6wsIG9wtj8BMIy3Q88PnT3zK0koGsj+zrW5DtleHNbLPbU6rfQPDgCSC7EhFi501TwN22IWq6NxkkdTVcGvL0Gz+PvjcM3mo0xFfh9Ma1CWQYnEdGILEINBhzOKgbEwWOxaBDKMaLOPHd5lc/9nXmW8Sdh2nzMUZaF3lMktAgMBAAGjggF6MIIBdjAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUK9BpR5R2Cf70a40uQKb3R01/CF4wHwYDVR0jBBgwFoAUK9BpR5R2Cf70a40uQKb3R01/CF4wggERBgNVHSAEggEIMIIBBDCCAQAGCSqGSIb3Y2QFATCB8jAqBggrBgEFBQcCARYeaHR0cHM6Ly93d3cuYXBwbGUuY29tL2FwcGxlY2EvMIHDBggrBgEFBQcCAjCBthqBs1JlbGlhbmNlIG9uIHRoaXMgY2VydGlmaWNhdGUgYnkgYW55IHBhcnR5IGFzc3VtZXMgYWNjZXB0YW5jZSBvZiB0aGUgdGhlbiBhcHBsaWNhYmxlIHN0YW5kYXJkIHRlcm1zIGFuZCBjb25kaXRpb25zIG9mIHVzZSwgY2VydGlmaWNhdGUgcG9saWN5IGFuZCBjZXJ0aWZpY2F0aW9uIHByYWN0aWNlIHN0YXRlbWVudHMuMA0GCSqGSIb3DQEBBQUAA4IBAQBcNplMLXi37Yyb3PN3m/J20ncwT8EfhYOFG5k9RzfyqZtAjizUsZAS2L70c5vu0mQPy3lPNNiiPvl4/2vIB+x9OYOLUyDTOMSxv5pPCmv/K/xZpwUJfBdAVhEedNO3iyM7R6PVbyTi69G3cN8PReEnyvFteO3ntRcXqNx+IjXKJdXZD9Zr1KIkIxH3oayPc4FgxhtbCS+SsvhESPBgOJ4V9T0mZyCKM2r3DYLP3uujL/lTaltkwGMzd/c6ByxW69oPIQ7aunMZT7XZNn/Bh1XZp5m5MkL72NVxnn6hUrcbvZNCJBIqxw8dtk2cXmPIS4AXUKqK1drk/NAJBzewdXUh",
+					"sha256": "b0b1730ecbc7ff4505142c49f1295e6eda6bcaed7e2c68c5be91b5a11001f024",
+					"source": "first-use",
+					"subject": "CN=Apple Root CA,OU=Apple Certification Authority,O=Apple Inc.,C=US"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "prohibited",
+				"dedicated": "prohibited",
+				"conditions": [
+					{
+						"code": "purpose_code_signing"
+					}
+				],
+				"summary": "Apple Timestamp CPS 2.10.1: time-stamp responses signed by Timestamp Signing Certificates may only be used or relied upon by Apple; all subscribers and relying parties are internal to Apple. Also signs with SHA-1.",
+				"contact": "policy_authority@apple.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://images.apple.com/certificateauthority/pdf/Apple_Timestamp_CPS_v2.0.pdf",
+						"title": "Apple Timestamp CPS",
+						"version": "2.0",
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "apple"
+			},
+			"technical_block": "weak_algorithm",
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "signfiles",
+			"name": "Signfiles Free TSA Server",
+			"operator": "Signfiles",
+			"url": "http://ca.signfiles.com/TSAServer.aspx",
+			"country": "ZZ",
+			"region": "other",
+			"quality": "unknown",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "2048",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIDPTCCAiWgAwIBAgIRAIRL9xsBJ8SqD6MdqLJpWLswDQYJKoZIhvcNAQELBQAwNjEaMBgGA1UECgwRd3d3LnNpZ25maWxlcy5jb20xGDAWBgNVBAMMD0ZyZWUgVFNBIFNlcnZlcjAeFw0xODA1MzAwNjU1MTNaFw0zMzA1MzAwNjU1MTNaMDYxGjAYBgNVBAoMEXd3dy5zaWduZmlsZXMuY29tMRgwFgYDVQQDDA9GcmVlIFRTQSBTZXJ2ZXIwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCRGpFVaUlbkRQc7I7Nxz4tyaN6BVcOuSPpbkU9u6+C3/A8kLyg/50psO+GLfjahBr6zWi4oPD1RIidqIkOEMQq3ZafFWhforo650ZdBG9zAeyGJKuw5GdQF9SR6lIs2pBpzkCtHcgIpgcBN7TOoW7M6wjZZM3R15+prNdqV9HFRCehUhMj86KJ8+AiQWC3uNUjer+LPKE8dNKyHQ2h4yqhyhBzd4JLWz4kZ4RiXfrAuVFE8NWxDqqwq1oIIFX+M0Yz8EUMCJ5fD02vTT7I3goj8bmlZKM4r6mApKJFKctUT8ZayNTvrvRthfwHx69ylHfDRDUJls9qe+ioW6rLyIoRAgMBAAGjRjBEMAsGA1UdDwQEAwIHgDAWBgNVHSUBAf8EDDAKBggrBgEFBQcDCDAdBgNVHQ4EFgQUtZBZVmNh2cNqfNK7E1bTCkqAiN4wDQYJKoZIhvcNAQELBQADggEBADzHiEClLVVWWq3KLhO16EHzMY9zEflqwgAQOskDOW+iIdjFYOhjn8A3MnP46IzlpLUiyDhNn3GIS8ruF/mSq6JRoRFkJAdSpF40uNUdYYs9P0j/dkIjsc6PY71lNWkACGknR9PV9tS0M+OuDzBo/fvW4yDcj/hTbflQ5wnGY7xeJXyX3S4q+oj/Fqi5VKOghjW4Y7DDs6zcH3xYKOh4n7EdM9lwsBB+bCotWUHyNbgGBr+SwMnpSszcBj/iYmV3xPKoK/sW/2nqi5+xRjeVVZFi/3n3lDsVK4QFjJehcw3dK9k4ixgflUBjuIomWthqx9jmPSu+i3PpPsLn+bzT10I=",
+					"sha256": "584d39e068fca14f178efdd4d15c8fa8c762b10804fe66f08666bc585882d175",
+					"source": "first-use",
+					"subject": "CN=Free TSA Server,O=www.signfiles.com"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "purpose_testing"
+					}
+				],
+				"summary": "No formal terms. The operator (Secure Soft SRL) presents the endpoint as a demo for testing its TSA product before purchase; the current demo page names a different endpoint.",
+				"contact": "office@tsaserver.com",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://tsaserver.com/",
+						"title": "TSA Server product page",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.signfiles.com/legal-notes/",
+						"title": "Signfiles legal notes",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "signfiles"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "mesign",
+			"name": "MeSign Time Stamping",
+			"operator": "MeSince",
+			"url": "http://tsa.mesign.com",
+			"country": "CN",
+			"region": "asia",
+			"quality": "unknown",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "2048",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFbDCCA1SgAwIBAgIQP+8jnszAMf3fZk46Fya4xDANBgkqhkiG9w0BAQsFADBQMQswCQYDVQQGEwJDTjEjMCEGA1UECgwaTWVTaW5jZSBUZWNobm9sb2d5IExpbWl0ZWQxHDAaBgNVBAMME01lU2luY2UgSWRlbnRpdHkgQ0EwHhcNMTgwMTIyMDcwMTAxWhcNNDMwMTIyMDcwMTAxWjBQMQswCQYDVQQGEwJDTjEjMCEGA1UECgwaTWVTaW5jZSBUZWNobm9sb2d5IExpbWl0ZWQxHDAaBgNVBAMME01lU2luY2UgSWRlbnRpdHkgQ0EwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQDLFDyWtldMGEcx6up7MPrBD+VEYUHojqcfDufZj2wtmdWx5cvHy/nn+cE9pKGZI5Qkm4zJCVqgE2i01K6cxT9tg6Fs5EyG1NUbf6t+DZ9U5WDFRNUbR36TzTndxvOkxvZm9Z9tRnus60NZB/1H8rSEkUSGx/lhSoe7bZVlmjN+aC/YrsYzNTzn4i8iCdoo6SUZ2e4AtMdkvz5Qk+8lYf/ho04jNyEZwqGYDJOB7scVN5N45S2qfspCN+feIqBcI0drNCyME/iCAQnHYe5hdl6N2TaIs1f+DmKCp53oWli5en6Ktkspuno4KivJx7/iOZ0IE69sPO5wl3Ixe2irlGksm97a9yeu8q5nRnO3/rmqjvDOEV98D09ehDOJCZo0IQaBLh8POFLb0PgT+5J2gcVV3yvc5FbkhpFwoUkyym2DFX/DsRmWVSbMYAH98CW8Q8wsCklyuK1msaYdwuTyD+rKzcxiHbKIesVr8lwDvCi7TY0CfX7kAzvOAMTtsAc5G+H+HLUCTjaMRpU1jFf3zI7jtV1CjBRW0U8/P0jWh1evA8ftZZCH19dSTjKd0NGQOk3RUw88Da5Wl1PX+CVwUSniiMC9fImNaDciTthQk3Unrth1gVM/zZPchSUoNKIjdSMArVC6LcxsyFF6qVhbiyV9oAw8vYHccEXFQNm2G4tzDQIDAQABo0IwQDAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUyxbMG1ftiJ4ERWMkRO/OrsfUgJIwDQYJKoZIhvcNAQELBQADggIBAFtKFRe+HONk6j7Snnh3YnY2/1+NGkKxuaMuLOz8h9ziY5gE6PBiq4F6AWwPdw/XHunKLN5NIhADepKRMb6uzyoFKvW2GNKxeFX013Rsku1NP8GiN/UXycodnquN1JZR7uoLi/+ZC21H0mS2XQwL555oKAUVeFG0RPKXSJ6Or6vQ9ZK/VkKakMrCOf+CX+rnnKX9om9sa8PhaYHlkFoNEx5CFAv99FpqiPq/weevHhcn642NqB+5oOghyHv1PdhvCX3qLizzr49BfIe8Ix8HXYTiP1edXcCVj0lwKPoKVyMlqqsk/dInV+3c7URL8PMwyZsegJ2iyehrb009ndXt2Y5evXzdA7ouKB39tOvBYWhKHlktaPz1lINFUU980gL4D1qLzK4f26XwZkY/970ZsgH6OI7mTwNKrSVWXqXk/Nlh/zmINYW1Dlyd0nZAwzAzWTCRuC+7S7c0bfqvOzeWg9IQc2NJCzYCgollp8ZNKuUBrHGdfbFYse+JVclRpqEm5P6QtJbMRfgfERHQFZroY4+0fM+qQjLluBZ25CXz/cNJ41ByVM0cnKFkBq/zd8pyhrxTf35xEFZ3TkL7I5OUunf86O2vlT+KQIDVAoq3XJibN5w0Cuvo8E8f+FhVsafLDCkMWZdoHuwd3M9Ok93suS6WK0zFSJeKT8U10uVcU0CW",
+					"sha256": "16cba76d5f2f898fe0d36ce3a321fa341521c16a1303d08e43453354e6d3e5f5",
+					"source": "first-use",
+					"subject": "CN=MeSince Identity CA,O=MeSince Technology Limited,C=CN"
+				}
+			],
+			"clock": {
+				"statements": [
+					{
+						"source": "token",
+						"accuracy_ms": 1501,
+						"resolution_ms": 1000,
+						"observed": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "conditioned",
+				"dedicated": "conditioned",
+				"conditions": [
+					{
+						"code": "rate_limit",
+						"params": {
+							"count": 20,
+							"period": "1 day"
+						}
+					},
+					{
+						"code": "personal_use_only"
+					}
+				],
+				"summary": "Free but limited to 20 calls per IP address per day, framed for individual Adobe Reader users; service providers are directed to paid packages.",
+				"contact": "https://www.mesign.com/en-us/tsa/index.html",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.mesign.com/en-us/tsa/index.html",
+						"title": "MeSign TSA page (en)",
+						"version": null,
+						"lang": "en",
+						"archive": true
+					},
+					{
+						"url": "https://www.mesign.com/zh-cn/tsa/index.html",
+						"title": "MeSign TSA page (zh)",
+						"version": null,
+						"lang": "zh",
+						"archive": true
+					}
+				],
+				"archive": "mesign"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "wotrus",
+			"name": "WoTrus Time Stamping",
+			"operator": "WoTrus",
+			"url": "http://tsa.wotrus.com",
+			"country": "CN",
+			"region": "asia",
+			"quality": "unknown",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "2048",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFUDCCAzigAwIBAgIQCgBMfkQUio+QLIQMeebw2DANBgkqhkiG9w0BAQsFADBCMQswCQYDVQQGEwJDTjEaMBgGA1UECgwRV29UcnVzIENBIExpbWl0ZWQxFzAVBgNVBAMMDkNBIFdvVHJ1cyBSb290MB4XDTE4MDEyMjA2MTYxNloXDTQzMDEyMjA2MTYxNlowQjELMAkGA1UEBhMCQ04xGjAYBgNVBAoMEVdvVHJ1cyBDQSBMaW1pdGVkMRcwFQYDVQQDDA5DQSBXb1RydXMgUm9vdDCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAKQLhZMzzxkAYnotlyve7cZYOUzbFb9jdTxGfYaMC+l0WoVgge3CmyS9Sjr22RRFmYzjpDfTJn6FCBZTJeqjtHtMYEe3zDJ/FAJ5HO2KP1hhL542NU5bIHJ0j7xSZyC93vXsJAMWe8NLArLn78T63P3CuD7VJ+1gr9kisc7e6GFF9OYok3QPfl0OA5KY1V9IK8bLUmEdM8nVaZKXvBHAaYQ2609Q+QCkubom51fogUrOlfgFyMR3ZhijmcYKsTz72+MDZVvTMKV120j1xI+vaKZ+2fDsv94m2BQbUmVa2GEs+kKQc8IGn36RdtzMQdIvd93eOEG+NkmQHQsXKFO+uUMLAcwLIhyxlZdUmavW31V266arC7PVfUKIn++yWrq8uXUPd2tKqqqwe+gF3R1L4LgZjNFuL/jvFFaTb4Laot0R6eOsiagWwj+NIp9b0Y6RvEbTMqEu9lFSacS2ILE62A2VR5e4Q7wnbU8u1Yg0xpJqwW5JkfFcd4C1lpPVhsWxk509o13uGxsKqkSKSbkTmsMToehpEJnLo/D/FVWMd7n/52SMgETc++Qb90Ykv1O9H26UbpwjzV6G6u2nkDzUKzUMXDwyZvallJQQNzjXHlqHOiNBDDrLPFR+ZcOR5i1xprZzwq4qdcppZiQE3b8TCmcFGQfx6gx+156RoY9Mv6TLAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBSBOnh1wSVdpOvyFcw2FAL+XPE2GDANBgkqhkiG9w0BAQsFAAOCAgEAbq8Ws08WiSVhyEhX6iFrA/Ni/4qhP3oOMbr6xAP9OoXqCeVhsvvnbBUYr1MJyjECjfEpefRpco5Qe3vGMe++FvLRhlFjfFHyuq4FmBGdMn1NSTC2hl3cR0yCMHyRf62brv/l/oOK+anT3UZ3hA6z3cKoCKe94gvZ0zxTRCWjF7g7KT98KQtaMFLlmuAVcPYi7gm4iVDt+D3/p2enpZM3pNFsQIw20CZVSlggHgeXyyViNIXptpb0sOJ4PHJDSLoduKDP+dinUtRBTjUKp6KxJMikTFHOHBbKFhZrtW/jxLF9MqVQNNsuWxMbhBEMFRKSLV4KIS4lmc9JYmbqs2ps6AYtiZ/jAfXat7mpfE9Kt4LFcP/EYdBHIEYx+KqPzlEhZlRSFwIylh3gBOLatKLC77qtGGKTwrssNMsxotuLIGNAdPNGZFvkQjBXAFQBWrKPOmsTMd8TinmtC0j/mxBLyOdUvQZEdqvsoKXR+iRES4bZs1dG9d87bx8bA+LnXbc0vtsZXTx4JYxTXG1DfCIRie2pOTgoJZd7uEZcEvxwuMWLzrmgtAjuzettWQQChRqn0wTay5CnZjAWRzp5tVJJdF2/gCGe25wjkqS/4K/R/52dxIYtV9g4V51+63QnAbma5Pe+UQOmhkRyepYImdacTSwPC7TYmh7LFfk4nJ6DqCo=",
+					"sha256": "f2a39e3514aeaa48716e93f0cb776bebc88e9de415c0c1a0e3c36ad01aa06751",
+					"source": "first-use",
+					"subject": "CN=CA WoTrus Root,O=WoTrus CA Limited,C=CN"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "no_terms_found",
+				"public": null,
+				"dedicated": null,
+				"conditions": [],
+				"summary": "No current terms for this endpoint. The free offer (100 signings per IP per day, at /rfc3161) survives only in an HTML comment; the visible page offers paid access after a signed agreement.",
+				"contact": "+86 755 26027842",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.wosign.com/solution/tsa-timestamp.htm",
+						"title": "WoSign TSA timestamp solution page",
+						"version": null,
+						"lang": "zh",
+						"archive": true
+					},
+					{
+						"url": "https://download.wotrus.com/wotrus/cp-cps/webtrust/wotrus-global-cps-v2.0.pdf",
+						"title": "WoTrus global CPS",
+						"version": "2.0",
+						"lang": "en",
+						"archive": true
+					}
+				],
+				"archive": "wotrus"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "gdca",
+			"name": "GDCA Timestamp",
+			"operator": "GDCA",
+			"url": "http://timestamp.gdca.com.cn/tsa",
+			"country": "CN",
+			"region": "asia",
+			"quality": "public-ca",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "2048",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "MIIFiDCCA3CgAwIBAgIIfQmX/vBH6nowDQYJKoZIhvcNAQELBQAwYjELMAkGA1UEBhMCQ04xMjAwBgNVBAoMKUdVQU5HIERPTkcgQ0VSVElGSUNBVEUgQVVUSE9SSVRZIENPLixMVEQuMR8wHQYDVQQDDBZHRENBIFRydXN0QVVUSCBSNSBST09UMB4XDTE0MTEyNjA1MTMxNVoXDTQwMTIzMTE1NTk1OVowYjELMAkGA1UEBhMCQ04xMjAwBgNVBAoMKUdVQU5HIERPTkcgQ0VSVElGSUNBVEUgQVVUSE9SSVRZIENPLixMVEQuMR8wHQYDVQQDDBZHRENBIFRydXN0QVVUSCBSNSBST09UMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA2aMW8Mh0dHeb7zMNOwZ+Vfy1YI92hhJCfVZmPoiC7XJjDp6L3TQsAlFRwxn9WVSEyfFrs0yw6ehGXTjGoqcuEVe6ghWinI9tsJlKCvLriXBjTnnEt1u9ol2x8kECK62pOqPseQrsXzrj/e+APK00mxqriCZ7VqKChh/rNYmDf1+uKU49tm7srsHwJ5uu4/Ts765/94Y9cnrrpftZTqfrlYwiOXnhLQiPzLyRuEH3FMEjqcOtmkVEs7LXLM3GKeJQEK5cy4KOFxg2fZfmiJqwTTQJ9Cy5WmYqsBebnh52nUpmMUHfP/vFBu8btn4aRjb3ZGM74zkYI+dndRTVdVeSN72+ahsmUPI2JgaQxXABZG12ZuGR224HwGGALrIuL4xwp9E7PLOR5G62xDtw8mySlwnNR30YwPO7ng/Wi64HtloPzgsMR6flPri9fcebNaBhlzpBdRfMK5Z3KpIhHtmVdiBnaM8Nvd/WHwlqmuLMc3GkL30SgLdTMEZeS1SZD2fJpcjyIMGC7J0R38IC+xo70e0gmu9lZJIQDSri3nDxGGeCjGHeuLzRL5z7D9Ar7Rt2ueQ5Vfj4oR24qoAATILnsn8JuLwwoC8N9VKejveSswoAHQBUlwbgsQfZxw9cZX08bVlX5O2ljelAU58VS6Bx9hoh49pwBiFYFIeFd3mqgnkCAwEAAaNCMEAwHQYDVR0OBBYEFOLJQJ9NzuiaoXzPDj9lxSmIahlRMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgGGMA0GCSqGSIb3DQEBCwUAA4ICAQDRSVfgp8xoWLoBDysZzY2wYUWsEe1jUGn4H3++Fo/9nesLqjJHdtJnJO29fDMylyrHBYZmDRd9FBUb1Ov9H5r2XpdptxolpAqzkT9fNqyL7FeoPueBihhXOYV0GkLH6VsTX4/5COmSdI31R9KrO9b7eGZONn356ZLpBN79SWP8bfsUcZNnL0dKt7n/HipzcEYwv1ryL3ml4Y0M2fmyYzeMN2WFcGpcWwlyua1jPLHd+PwyvzeG5LuOmCd+uh8W4XAR8gPfJWIyJyYYMoSf/wA6E7qaTfRPuBRwIrHKK5DOKcFw9C+df/KQHtZa37dG/OaG+svgIHZ6uqbL9XzeYqWxi+7egmaKTjowHz+Ay60nugxe19CxVsp3cbK1daFQqUBDF8Io2c9Si1vIY9RCPqAzekYu9wogRlR+ak8x8YF+QnQ4ZXMn7sZ8uI7XpTrXmKGcjBBV09tL7ECQ8s1uV9JiDnxXk7Gnbc2dg7sq5+W2O3FYrf3RRbxake5TFW/TRQl1brqQXR4EzzffHqhmsYzmIGrv/EhOdJhCrylvLmrH+33RZjEizIYAfmaDDEL0vTSSwxrqT8p+ck0LcIymSLumoRT2+1hEmRSuqguTaaApJUqlyyvdimYHFngVV3Eb7PVHhPOeMTd61X8kreS8/f3MboPoDKi3QWwH3b08hpcv0g==",
+					"sha256": "bfff8fd04433487d6a8aa60c1a29767a9fc2bbb05e420f713a13b992891d3893",
+					"source": "system-store",
+					"subject": "CN=GDCA TrustAUTH R5 ROOT,O=GUANG DONG CERTIFICATE AUTHORITY CO.\\,LTD.,C=CN"
+				}
+			],
+			"clock": {
+				"statements": []
+			},
+			"aliases": [],
+			"terms": {
+				"status": "no_terms_found",
+				"public": null,
+				"dedicated": null,
+				"conditions": [],
+				"summary": "No terms or limits for the free endpoint. GDCA guides call it the free timestamp address for signing PDFs with GDCA certificates; the CPS describes timestamps for electronic signatures and related business.",
+				"contact": "sslsales@gdca.com.cn",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://www.gdca.com.cn/export/sites/default/customer_service/.content/attachments/GDCA-CP-and-CPS-V6.7.pdf",
+						"title": "GDCA CP and CPS",
+						"version": "6.7",
+						"lang": "zh",
+						"archive": true
+					},
+					{
+						"url": "https://www.trustauth.cn/pdf-guide/23753.html",
+						"title": "GDCA PDF signing guide",
+						"version": null,
+						"lang": "zh",
+						"archive": true
+					}
+				],
+				"archive": "gdca"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		},
+		{
+			"id": "georgia",
+			"name": "Georgian Public Service Development Agency TSA",
+			"operator": "Georgia (Ministry of Justice)",
+			"url": "http://tsa.cra.ge/signserver/tsa?workerName=qtsa",
+			"country": "GE",
+			"region": "europe",
+			"quality": "unknown",
+			"quality_evidence": null,
+			"algorithm": {
+				"signature": "RSA",
+				"key": "2048",
+				"digest": "SHA-256"
+			},
+			"trust_anchors": [
+				{
+					"der": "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",
+					"sha256": "8105b5eb95fc6147c6a10a2be9829e7ac42f0bf36d139e39a3cf341061bbc9e7",
+					"source": "first-use",
+					"subject": "C=GE,O=Ministry of Justice of Georgia,OU=Public Service Development Agency,CN=SDA TimeStamping CA G2"
+				}
+			],
+			"probe": {
+				"interval_minutes": 360
+			},
+			"requests": {
+				"count": 96,
+				"period": "1 day",
+				"note": "No number published (order No. 315: volume limits). Our own conservative budget, not the operator's."
+			},
+			"clock": {
+				"statements": [
+					{
+						"source": "regulation",
+						"accuracy_ms": 1000,
+						"document": "docs/terms/georgia/2026-11-27_order-no-315-of-the-minister-of-justice-of-georgia-consolidated.html",
+						"url": "https://matsne.gov.ge/ka/document/view/4240656",
+						"section": "Order No. 315, Chapter V, Art. 28 §2",
+						"quote": "დროის კვალიფიციური აღნიშვნის საერთაშორისო კოორდინირებული დროიდან (UTC) დასაშვები გადახრა მაქსიმუმ 1 წამია.",
+						"translation": "The permissible deviation of the qualified time-stamp from Coordinated Universal Time (UTC) is at most 1 second.",
+						"found": "2026-11-27"
+					}
+				]
+			},
+			"aliases": [],
+			"terms": {
+				"status": "reviewed",
+				"public": "permitted",
+				"dedicated": "permitted",
+				"conditions": [
+					{
+						"code": "volume_limit"
+					}
+				],
+				"summary": "Order No. 315 of the Minister of Justice, Art. 29: qualified time-stamping with limited throughput is available permanently and free of charge, without application; guaranteed throughput can be bought by legal entities. Third-party use and resale are not addressed. Not confirmed that tsa.cra.ge is the service meant.",
+				"contact": "https://sda.gov.ge",
+				"reviewed": "2026-11-26",
+				"sources": [
+					{
+						"url": "https://matsne.gov.ge/ka/document/view/4240656",
+						"title": "Order No. 315 of the Minister of Justice of Georgia (consolidated)",
+						"version": "2025-10-02",
+						"lang": "ka",
+						"archive": true
+					}
+				],
+				"archive": "georgia"
+			},
+			"technical_block": null,
+			"default": false,
+			"enabled": true
+		}
+	],
+	"beacon": {
+		"drand": {
+			"chain": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+			"genesis_s": 1692803367,
+			"period_s": 3,
+			"endpoints": [
+				"https://api.drand.sh",
+				"https://api2.drand.sh",
+				"https://drand.cloudflare.com"
+			]
+		}
+	},
+	"anchoring": {
+		"opentimestamps": {
+			"calendars": [
+				"https://a.pool.opentimestamps.org",
+				"https://b.pool.opentimestamps.org",
+				"https://a.pool.eternitywall.com"
+			],
+			"allowed_calendar_domains": [
+				".opentimestamps.org",
+				".eternitywall.com",
+				".catallaxy.com"
+			],
+			"block_explorers": [
+				"https://blockstream.info/api",
+				"https://mempool.space/api"
+			]
+		}
+	},
+	"time": {
+		"ntp": [
+			{
+				"host": "ptbtime1.ptb.de",
+				"operator": "PTB",
+				"note": "Physikalisch-Technische Bundesanstalt, realises UTC(PTB); stratum 1"
+			},
+			{
+				"host": "ptbtime2.ptb.de",
+				"operator": "PTB",
+				"note": "second PTB server; counts as the same operator"
+			},
+			{
+				"host": "time.nist.gov",
+				"operator": "NIST",
+				"note": "US National Institute of Standards and Technology, UTC(NIST); stratum 1"
+			},
+			{
+				"host": "sth1.ntp.se",
+				"operator": "Netnod",
+				"note": "Swedish national time (UTC(SP)); stratum 1"
+			},
+			{
+				"host": "time.cloudflare.com",
+				"operator": "Cloudflare",
+				"note": "anycast; no leap smearing"
+			}
+		],
+		"roughtime": [
+			{
+				"host": "roughtime.int08h.com",
+				"port": 2002,
+				"operator": "int08h",
+				"public_key": "AW5uAoTSTDfG5NfY1bTh08GUnOqlRb+HVhbJ3ODJvsE=",
+				"version": "0x8000000c",
+				"source": "https://raw.githubusercontent.com/cloudflare/roughtime/master/ecosystem.json"
+			},
+			{
+				"host": "roughtime.se",
+				"port": 2002,
+				"operator": "roughtime.se",
+				"public_key": "S3AzfZJ5CjSdkJ21ZJGbxqdYP/SoE8fXKY0+aicsehI=",
+				"version": "0x8000000c",
+				"source": "https://raw.githubusercontent.com/cloudflare/roughtime/master/ecosystem.json"
+			},
+			{
+				"host": "time.txryan.com",
+				"port": 2002,
+				"operator": "txryan",
+				"public_key": "iBVjxg/1j7y1+kQUTBYdTabxCppesU/07D4PMDJk2WA=",
+				"version": "0x8000000c",
+				"source": "https://raw.githubusercontent.com/cloudflare/roughtime/master/ecosystem.json"
+			}
+		],
+		"min_agreeing": 3,
+		"min_roughtime_agreeing": 2,
+		"max_uncertainty_ms": 250
+	}
+}

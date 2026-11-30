@@ -41,7 +41,7 @@ describe('POST /stamps', () => {
 		const receipt = Receipt.parse(r.json);
 		expect(receipt.hashes.map((h) => h.hash)).toEqual([HASH]);
 		expect(receipt.request).toMatchObject({ quorum: 3, on_shortfall: 'fail', authorities: ['alpha', 'alpha2', 'beta', 'delta', 'gamma'] });
-		expect((await verifyReceipt(receipt, { trust: w.container.registry.trustList() })).valid).toBe(true);
+		expect((await verifyReceipt(receipt, { ...w.container.registry.verifier() })).valid).toBe(true);
 	});
 
 	it('accepts several lines of sha256sum output as one request', async () => {
@@ -50,7 +50,7 @@ describe('POST /stamps', () => {
 		expect(r.status).toBe(201);
 		expect(r.json.hashes.map((h: { hash: string }) => h.hash).sort()).toEqual([HASH, other].sort());
 		expect(r.json.tree.size).toBe(2);
-		expect((await verifyReceipt(Receipt.parse(r.json), { trust: w.container.registry.trustList(), documentHashes: [HASH, other] })).valid).toBe(true);
+		expect((await verifyReceipt(Receipt.parse(r.json), { ...w.container.registry.verifier(), documentHashes: [HASH, other] })).valid).toBe(true);
 	});
 
 	it('accepts what curl -d sends by default', async () => {
@@ -113,6 +113,9 @@ describe('limits', () => {
 	it('rate limits per client address and says when to retry', async () => {
 		const tight = makeWorld({ rateLimitPerMinute: 60, rateLimitBurst: 2 });
 		setContainer(tight.container);
+		// Frozen time: at 60 per minute a slow stamp (over 1 s) would otherwise refill the bucket.
+		const frozen = Date.now();
+		tight.clock.now = () => frozen + tight.clock.offset;
 		try {
 			const statuses = [];
 			for (let i = 0; i < 3; i++) statuses.push((await call(postStamp as Handler, '/api/v1/stamps', text(HASH), {}, '198.51.100.7')).status);
@@ -162,12 +165,12 @@ describe('registry and service endpoints', () => {
 
 	it('health follows an authority going down and coming back', async () => {
 		w.tsas.gamma.mode = 'down';
-		w.clock.offset += 16 * 60_000; // the next probe round is due
+		w.clock.offset += 20 * 60_000; // the next probe round is due (15 min + 10 % jitter)
 		await w.container.health.probeAll();
 		expect(w.container.health.of('gamma')).toMatchObject({ state: 'down', latency_ms: null });
 		expect(w.container.health.of('gamma').error).toBeTruthy();
 		w.tsas.gamma.mode = 'ok';
-		w.clock.offset += 16 * 60_000;
+		w.clock.offset += 20 * 60_000; // beyond 15 min + 10 % jitter
 		await w.container.health.probeAll();
 		expect(w.container.health.of('gamma').state).toBe('up');
 		expect(w.container.health.of('gamma').checks).toBeGreaterThan(w.container.health.of('gamma').successes);

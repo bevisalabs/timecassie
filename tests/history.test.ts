@@ -62,7 +62,7 @@ describe('SQLite health history', () => {
 	});
 
 	it('survives closing and reopening the file', () => {
-		const path = join(mkdtempSync(join(tmpdir(), 'timething-history-')), 'health.sqlite');
+		const path = join(mkdtempSync(join(tmpdir(), 'timecassie-history-')), 'health.sqlite');
 		const first = new SqliteHealthHistory(path);
 		first.record(probe(42));
 		first.close();
@@ -72,7 +72,7 @@ describe('SQLite health history', () => {
 	});
 
 	it('refuses a database written by a newer schema', async () => {
-		const path = join(mkdtempSync(join(tmpdir(), 'timething-history-')), 'health.sqlite');
+		const path = join(mkdtempSync(join(tmpdir(), 'timecassie-history-')), 'health.sqlite');
 		const { DatabaseSync } = await import('node:sqlite');
 		const db = new DatabaseSync(path);
 		db.exec('PRAGMA user_version = 99');
@@ -89,12 +89,17 @@ describe('health monitor and history', () => {
 		const before = { beta: w.container.health.of('beta'), gamma: w.container.health.of('gamma') };
 		expect(before.gamma).toMatchObject({ state: 'down', error: 'network' });
 
-		const restarted = new HealthMonitor(w.container.registry, { stamp: async () => Promise.reject(new Error('unused')) }, { now: () => Date.now() }, w.container.history, {
+		const restarted = new HealthMonitor(w.container.registry, { stamp: async () => Promise.reject(new Error('unused')) }, { now: () => Date.now(), status: w.clock.status }, w.container.history, {
 			intervalMinutes: 15,
 			maxTimeShiftMs: 3000,
 			retentionDays: 90
 		});
-		expect(restarted.of('beta')).toEqual(before.beta);
+		// Everything but the due time comes back as it was; the due time is one interval
+		// (±10 % jitter) after the last check.
+		expect({ ...restarted.of('beta'), next_check_ms: null }).toEqual({ ...before.beta, next_check_ms: null });
+		const due = restarted.of('beta').next_check_ms! - before.beta.checked_ms!;
+		expect(due).toBeGreaterThanOrEqual(0.9 * 15 * 60_000);
+		expect(due).toBeLessThanOrEqual(1.1 * 15 * 60_000);
 		expect(restarted.of('gamma')).toMatchObject({ state: 'down', error: 'network', checks: 1, successes: 0 });
 		expect(restarted.of('epsilon').state).toBe('not_contacted');
 	});
@@ -105,7 +110,9 @@ describe('health monitor and history', () => {
 		const [bucket] = w.container.history.buckets('beta', Date.now() - H, Date.now() + H, 2 * H);
 		expect(bucket.offset!.low).toBeLessThanOrEqual(bucket.offset!.avg);
 		expect(bucket.offset!.high).toBeGreaterThanOrEqual(bucket.offset!.avg);
-		expect(bucket.offset!.high - bucket.offset!.low).toBeLessThan(3000);
+		// whole-second tokens stating ±1 s: 1 s resolution + 2 × 1 s accuracy + latency
+		expect(bucket.offset!.high - bucket.offset!.low).toBeGreaterThanOrEqual(2999);
+		expect(bucket.offset!.high - bucket.offset!.low).toBeLessThan(4000);
 	});
 
 	it('classifies failures into codes, never keeping foreign text', () => {
